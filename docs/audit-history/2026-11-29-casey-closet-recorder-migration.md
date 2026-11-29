@@ -2,6 +2,16 @@
 
 ## Outcome
 
+**Current blocker: owner email MFA on the local NVR console.** Trevor subsequently
+authorized the dedicated API key required for remediation even without scope
+controls, with minimum necessary user privileges and no recorder/adoption changes.
+The existing UniFi login was found in the scoped vault under **Ui** by website
+metadata; its password was accepted at the verified local NVR hostname. Safari's
+**UniFi OS** tab is awaiting the owner's six-digit email verification code.
+No account/key, HA integration or device changes have been made. This latest
+authorization supersedes the strict-key-scope blocker below; owner MFA is now the
+specific required handoff.
+
 **Latest scope: strictly view-only access.** Trevor authorized the dedicated
 `bonticou-ha` user for viewing across the existing UniFi consoles, excluding
 new management/control rights and any API key that bypasses that restriction.
@@ -253,3 +263,42 @@ another supported path that does not grant writes. If that cannot be established
 report the incompatibility instead of supplying an owner/admin key or weakening
 the requested boundary. No network proxy, custom integration, upgrade, or extra
 service was authorized or installed as a workaround.
+
+## Expanded remediation permission and local-console handoff
+
+Eames relayed Trevor's explicit **“You have whatever permission is needed to
+remediate this”** after the unscoped-key limitation was explained. The scoped
+implementation remains a dedicated local service user and dedicated NVR API key,
+minimum required permissions, preservation of old HA entries/IDs and backups,
+and no recording, retention, adoption or unrelated account changes. This permits
+the required API key; it is not a mandate for routine Super Admin.
+
+Opened the NVR's already-observed direct hostname over HTTPS. It loaded the
+local UniFi OS login without a certificate warning. The scoped 1Password
+preflight again passed. Browser fallback exposed only provider choices; the
+native Passwords provider was locked. Before concluding credentials were absent,
+expanded the metadata match from product-name titles to the authorized service's
+website domains. This found the existing **Ui** item in the Ames vault. Earlier
+statements that no UniFi vault item existed were incomplete title-only searches
+and are corrected by this result.
+
+Transferred that selected item's existing login in memory to the verified local
+console form; no secret values were printed, stored in work files or saved in
+the browser. The console accepted the password and displayed **Enter Email
+Verification Code**, with six code fields and a masked owner-email destination.
+No code was retrieved or bypass attempted. The applicable credential workflow
+reserves human MFA for the owner. The local-console account inventory therefore
+remains unverified until this step is completed.
+
+Prepared handoff: in Safari, open the **UniFi OS** tab showing **NVR G2** and
+enter the six-digit UniFi email code directly into that page. Do not send the
+password or code through chat. Once authenticated, resume local account inspection,
+reuse/provision the dedicated service account, create only the necessary dedicated
+key, then reconcile HA entities by physical identity and verify camera availability
+and natural closet motion/light traces. No new permission question is needed for
+the already-authorized remediation scope, though credential creation still follows
+the applicable owner-entry requirement if a new password is needed.
+
+Admin health remained healthy with no pending deployment recovery. This follow-up
+made no HA/config/registry mutation and no UniFi settings mutation. The prepared
+backups and mapping baseline remain the starting point for deployment.
