@@ -2,6 +2,24 @@
 
 A human-readable map of the Home Assistant device model. The full audit dump is in [device-inventory-detail.md](device-inventory-detail.md); this page is the quick view.
 
+## Protect recorder migration — November 29 reconciliation
+
+All six cameras and Casey's Closet now use **NVR G2**, with verified TLS and the
+existing entity IDs. The old Bonticou Gateway HA entry is retained disabled to
+avoid duplicate-ID conflicts. The scoped JSON reconciliation supersedes baseline
+Protect connection ownership; global counts and unrelated baseline rows remain
+historical. New connection: 363 registered / 303 enabled; 190 existing IDs moved,
+173 new read-only mirrors/recorder entities appeared, and no original ID was lost.
+All 15 Protect inputs used by seven existing automations are available.
+
+HA reports all six cameras recording. Closet motion timestamp catch-up turned the
+light on at 30% and the three-minute quiet branch turned it off; a fresh natural
+motion edge/physical walkthrough remains a latency and physical-output check.
+The existing nonempty camera areas were preserved, including Wynn's Room's prior
+Front Yard assignment, without reclassifying the house. No automation YAML,
+recording, retention or adoption settings changed. See the
+[migration evidence](audit-history/2026-11-29-casey-closet-recorder-migration.md).
+
 ## Replacement dishwasher — November 20 notification reconciliation
 
 Home Connect has one **Bosch SHV9PCM3N** device matching the canonical replacement.

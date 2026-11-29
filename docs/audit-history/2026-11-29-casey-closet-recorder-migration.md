@@ -2,7 +2,38 @@
 
 ## Outcome
 
-**Current status: service account works; dedicated key ready for action-time
+**Current status: NVR migration completed; HA motion-to-light and quiet shutoff
+verified.** Trevor's action-time confirmation was relayed by Eames for
+CASEY-CLOSET-20261129. The dedicated **Home Assistant — NVR G2** key was created
+once and transferred privately into HA with the verified local service account.
+TLS certificate verification is enabled. All six camera entities report recording;
+the closet motion, timestamp, battery and detection switch are available. The
+existing automation accepted a real recent motion timestamp on reconnection,
+turned the light on at 30% at 15:55:33 Eastern, and issued its three-minute quiet
+shutoff at 15:58:33. This establishes timestamp catch-up and the HA command/state
+path, not an independently observed new post-reconnection motion edge or a visual
+inspection of the physical bulb.
+
+The old gateway HA entry is preserved but disabled: leaving it loaded caused
+confirmed duplicate-unique-ID conflicts. Reloading the new entry transferred 190
+existing entity IDs automatically, including all six cameras and all 15 Protect
+inputs used by seven automations. No automation YAML or recorder settings changed.
+The old entry retains 210 disabled records; these are recovery/history remnants,
+not 210 newly broken devices. New read-only mirrors and recorder telemetry account
+for 173 additional registered entities. All 400 original IDs remain registered.
+
+Core configuration validation passed. The 2,454 unrelated entity records and 280
+unrelated device records matched the pre-migration backup exactly. Existing entity
+names, areas, labels, aliases and hidden settings were preserved. Three nonempty
+camera device-area assignments were copied to the new device records, including
+the pre-existing Wynn's Room → Front Yard assignment; its correctness was not
+reinterpreted during this repair. The dedicated key has the approved unscoped,
+Never Expires access; the local user remains View Only. No recording, retention,
+adoption, firmware or recorder-device settings were changed.
+
+## Earlier checkpoints (superseded by the outcome above)
+
+**Earlier status: service account works; dedicated key ready for action-time
 confirmation.** Owner completed account creation. Local readback verifies
 `bonticou-ha` / Bonticou HA, Active, Local Account Only, Protect View Only and
 Control Plane View Only. Its concealed password is saved in the existing Ames
@@ -13,7 +44,7 @@ has not been pressed. The computer-use security-access rule requires confirmatio
 at that action, even with prior remediation authorization. HA migration is still
 pending; no higher service-user role or recorder change was made.
 
-**Current prepared handoff: new local service-account password and Save.** Eames
+**Earlier prepared handoff: new local service-account password and Save.** Eames
 reported owner MFA completion; the authenticated local NVR dashboard was verified.
 The local People inventory, with no filters selected, contains only the owner.
 `bonticou-ha` is now verified absent from that local inventory. In the same Safari
@@ -23,7 +54,7 @@ password was entered and Save remains disabled. Owner password entry/submission
 is required by the computer-use credential rule; account creation and HA migration
 are not yet completed. The API-key authorization remains in force.
 
-**Current blocker: owner email MFA on the local NVR console.** Trevor subsequently
+**Earlier blocker: owner email MFA on the local NVR console.** Trevor subsequently
 authorized the dedicated API key required for remediation even without scope
 controls, with minimum necessary user privileges and no recorder/adoption changes.
 The existing UniFi login was found in the scoped vault under **Ui** by website
@@ -33,7 +64,7 @@ No account/key, HA integration or device changes have been made. This latest
 authorization supersedes the strict-key-scope blocker below; owner MFA is now the
 specific required handoff.
 
-**Latest scope: strictly view-only access.** Trevor authorized the dedicated
+**Earlier scope: strictly view-only access.** Trevor authorized the dedicated
 `bonticou-ha` user for viewing across the existing UniFi consoles, excluding
 new management/control rights and any API key that bypasses that restriction.
 The installed HA integration requires an API key, but the inspected NVR key
@@ -43,7 +74,7 @@ People list alone does **not** establish absence from the local-account store;
 earlier statements that the account was absent were too strong. The prior login
 failure remains verified.
 
-**Latest status, approximately 15:16 Eastern:** Trevor expanded the scope to
+**Earlier status, approximately 15:16 Eastern:** Trevor expanded the scope to
 all migrated cameras and the closet. The migration is now blocked by the
 missing dedicated local HA account on UNVR G2, not by the earlier scope limit.
 The existing Protect credentials failed the new recorder's login; the NVR user
@@ -403,3 +434,76 @@ approved credential storage; never put it in audit text, tool output or Git.
 No HA/configuration deployment or recorder/device setting changes occurred in
 this follow-up. Existing backups, physical-identity mappings and seven automation
 dependency baselines remain available for reconciliation after connection.
+
+## Completed migration and verification — approximately 15:51–16:00 Eastern
+
+- Verified the API-key inventory was empty immediately before creation. Created
+  exactly one key with the approved name; the final inventory shows that one key
+  and Never expiry. The value was read from the one-time display into memory,
+  pasted only into HA's API-key field and cleared from working variables. The
+  display was dismissed; no secret was written to Git or shown in the handoff.
+- Scoped 1Password preflight and current Ui-item retrieval supplied only the
+  existing local service password. Browser password saving was declined. HA
+  stores its integration credentials normally; the key was not added to the
+  read-only CLI vault through a permission expansion.
+- HA setup reported success for NVR G2 using local-user plus API-key mode and
+  verified TLS. Registry/config-entry readback confirms one new NVR entry, not
+  the temporary duplicate rows seen during frontend initialization.
+- Initial setup generated duplicate entity errors because the unavailable old
+  entities were still loaded. Disabled only the old Protect HA entry through its
+  normal UI, retained its credentials/devices/registries, and reloaded the NVR
+  entry. Source-reviewed registry behavior cleared config-entry disable flags
+  on transferred entities. No raw storage mutation or Core restart was used.
+- New connection: 363 registered entities, 303 enabled and 60 integration-disabled.
+  Old retained connection: 210 records, 181 config-entry-disabled and 29 already
+  integration-disabled. All 400 original entity IDs still exist; 190 moved to the
+  NVR. None of the seven dependent automation definitions needed remapping.
+- All six existing camera IDs report recording: Front Yard, Garage, Mechanical
+  room, Mud room, Play Room and Wynn's Room. This verifies HA state availability,
+  not camera frame playback or recorder-retention integrity.
+- All 15 exact Protect references across the seven affected automations returned
+  usable states, including baby-cry, motion/person/vehicle, closet motion timestamp
+  and its motion-detection switch. No synthetic detections or test notifications
+  were sent and no camera/sensor control was exercised manually.
+- The 15:54:42 real closet motion timestamp became available at 15:55:33. The
+  normal timestamp branch stamped its durable helper, found the light off,
+  called light.turn_on at 30%, and observed it on after the first attempt. No
+  Lutron recovery reload or failure alert was needed. At 15:58:33 the quiet branch
+  completed light.turn_off with the existing two-second transition. The concurrent
+  light-recovered trigger was skipped by the existing single-run mode, not a
+  failure of the motion action.
+- During initial setup, the UI briefly disconnected and logs showed broad device
+  timeouts. It recovered without intervention; admin health then reported normal
+  API access/no recovery journal and real config validation returned ok. Do not
+  attribute every coincident integration timeout to this migration without more
+  evidence.
+- Live automations.yaml compared byte-for-byte equal to its pre-migration backup.
+  No YAML deployment plan was needed. Raw full recovery files remain privately
+  on HA; sanitized inventory reconciliation and this audit are the durable repo
+  evidence. The unrelated dirty AGENTS.md and scratch/unrelated audit files were
+  preserved.
+
+### Remaining verification limits
+
+A new natural post-reconnection motion edge and physical walkthrough remain useful
+for latency/physical-light confirmation. The observed event was caught up during
+reload, so do not claim instant streaming delivery from that trace alone. Disabled
+old-entry records should remain until separately authorized cleanup; re-enabling
+that entry can recreate duplicate-ID conflicts. The prior delayed-feed/Lutron
+history remains relevant if symptoms recur. Do not broaden the service-user role
+or change recorder settings as preventive cleanup.
+
+### Final readback and repository checks
+
+- Final Template readback: all 15 dependent inputs still usable, closet last-motion
+  timestamp unchanged, and closet light **off** after the quiet shutoff.
+- Unrelated config-entry comparison found only Ring token and Generac refresh-token
+  fields plus their modified timestamps changed, consistent with runtime credential
+  refresh; values were not printed or copied to the report. All other unrelated
+  entry fields matched. Old Protect remains disabled; new NVR enabled with TLS.
+- Targeted inventory JSON parses; inventory coverage check passed for all 181 active
+  control references. The reconciliation explicitly leaves unrelated/global base
+  counts historical. No secret/private host identifiers are included in that record.
+- Read back the outcome, inventory summary and index; focused Git whitespace checks
+  passed. No automation YAML change, Core restart or recorder configuration change
+  was required.
