@@ -2,6 +2,13 @@
 
 ## Outcome
 
+**Latest status, approximately 15:16 Eastern:** Trevor expanded the scope to
+all migrated cameras and the closet. The migration is now blocked by the
+missing dedicated local HA account on UNVR G2, not by the earlier scope limit.
+The existing Protect credentials failed the new recorder's login; the NVR user
+list shows only the owner. No integration was added and no bindings changed.
+See the follow-up below for the attempted path, checks and next requirement.
+
 The closet sensor is working on UNVR G2, but Home Assistant still binds it to
 the former Bonticou Gateway Protect connection. No replacement live HA sensor
 was verified. A Casey-only YAML remap would therefore be speculative and would
@@ -78,3 +85,85 @@ mutation or deployment occurred, so no configuration reload/check was needed.
 Documentation diff and whitespace checked before the focused commit. Unrelated
 worktree changes were preserved. The repair remains blocked on the explicitly
 excluded shared integration scope, not on missing admin MCP access.
+
+## Follow-up: isolated-path review and expanded migration authorization
+
+Eames relayed Trevor's further instructions under the same reference: first
+investigate a genuinely isolated addition, then **“Fix all”** and **“all the
+cameras need to be brought over too.”** The latter supersedes the Casey-only
+limit. Preserve entity names/IDs and automation dependencies; do not change
+recorder settings, retention or adoption, perform destructive cleanup, or
+broaden account permissions without approval. No outbound message was sent.
+
+### Baseline and supported-path findings
+
+- Saved private baseline extracts of all 400 Protect entity records and eight
+  device records, including unique IDs, HA IDs, ownership and customizations.
+  Captured exact references in seven live automations: Wynn noise detection,
+  latest camera motion, both closet rules, Wynn quiet-off, garage auto-off and
+  away-motion security. Substring-only matches were excluded.
+- HA's template helper returned 317 Protect entities, all `unavailable` before
+  setup. The registry has 80 disabled entries; three additional registry entries
+  were not returned by the helper. Do not equate this with 400 active failures.
+- Saved the configuration-entry, entity-registry, device-registry and live
+  automation originals in a private, mode-0600 backup on the HA host. Credential
+  data remains there; no credential-bearing backup was copied into Git.
+- Read the official source tagged for the reported Core 2026.9.2 version.
+  This is version-matched upstream source, **not a byte comparison with installed
+  Python files**, which the available admin interface does not expose. The
+  installed setup UI independently confirms full/local-user and limited/API-key
+  connection modes, and no per-device selection before authentication.
+- The [configuration flow](https://raw.githubusercontent.com/home-assistant/core/2026.9.2/homeassistant/components/unifiprotect/config_flow.py)
+  rejects a different recorder identity during reconfiguration. The
+  [entity implementation](https://raw.githubusercontent.com/home-assistant/core/2026.9.2/homeassistant/components/unifiprotect/entity.py)
+  uses physical MAC plus entity key, not recorder identity, for unique IDs.
+  The [entity registry](https://raw.githubusercontent.com/home-assistant/core/2026.9.2/homeassistant/helpers/entity_registry.py)
+  can update an existing matching entity's owning config entry during creation.
+  A new recorder connection is therefore not guaranteed to be isolated from
+  old camera bindings. Preserving IDs must be verified after registration.
+- The installed API-key-only setup explicitly supports cameras, lights and the
+  alarm manager; it does not supply the closet motion entities. Neither it nor
+  the [full setup implementation](https://raw.githubusercontent.com/home-assistant/core/2026.9.2/homeassistant/components/unifiprotect/__init__.py)
+  established an already-authorized sensor-only path. The later expanded scope
+  permits migration of all seven physical devices, subject to access limits.
+
+### Credential attempt and exact blocker
+
+The required scoped 1Password preflight passed for the Ames vault. No UniFi item
+was found. The saved Home Assistant login was rejected at the verified local HA
+address; no password was changed or saved. The existing authenticated HA origin
+subsequently recovered, allowing the supported integration setup UI to be used.
+
+The old Protect entry already contains a dedicated local username, password and
+API key. These were transferred in memory to the discovered UNVR G2 setup form,
+without printing or saving their values. Verification started enabled. The HA
+discovery flow itself tried the verified direct-domain route and then its local-IP
+fallback; no persistent SSL setting was changed. Both login endpoints returned
+HTTP 499, surfaced as **Failed to connect**. No repeated credential guesses were
+made. This failure alone does not prove the precise credential error.
+
+The authenticated UNVR G2 **People** page then showed only the owner and no
+dedicated HA local account. Together with the failed existing login, this makes
+the missing local account the actionable blocker. The failed setup form was
+closed. Provisioning a local integration account/API key on the new recorder
+would create security-sensitive access and requires the approval explicitly
+reserved by the current instructions. No such account or key was created.
+
+### Verification and narrow next step
+
+After the failed attempt, byte comparisons against the on-host baseline show
+**core.config_entries, core.entity_registry, core.device_registry and
+automations.yaml unchanged**. Admin config check returned `ok`. There was no
+deployment, integration reload, Core restart, recorder mutation, camera adoption,
+entity remapping or physical device command. No motion/light success is claimed.
+
+The narrow next step is owner-approved provisioning of a dedicated local HA
+integration account on UNVR G2 and its required API key, scoped to the intended
+Protect devices and matching only the permissions needed for the existing
+integration behavior. Credential creation must use the applicable secure owner
+handoff; do not send credentials through chat. Once available, resume the existing
+full-feature setup, compare the saved unique-ID/HA-ID mappings and automation
+references, and verify all seven devices plus a natural closet motion/light trace.
+Leave the old gateway entry and recorder settings untouched until a separately
+verified need arises. A physically unplugged camera may remain offline; it must
+be distinguished from a failed migration at that stage.
