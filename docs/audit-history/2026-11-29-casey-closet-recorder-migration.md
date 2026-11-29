@@ -2,6 +2,16 @@
 
 ## Outcome
 
+**Latest scope: strictly view-only access.** Trevor authorized the dedicated
+`bonticou-ha` user for viewing across the existing UniFi consoles, excluding
+new management/control rights and any API key that bypasses that restriction.
+The installed HA integration requires an API key, but the inspected NVR key
+form exposes no read-only scope. No qualifying key was established and nothing
+was provisioned. See the final permission review below. Correction: the cloud
+People list alone does **not** establish absence from the local-account store;
+earlier statements that the account was absent were too strong. The prior login
+failure remains verified.
+
 **Latest status, approximately 15:16 Eastern:** Trevor expanded the scope to
 all migrated cameras and the closet. The migration is now blocked by the
 missing dedicated local HA account on UNVR G2, not by the earlier scope limit.
@@ -167,3 +177,79 @@ references, and verify all seven devices plus a natural closet motion/light trac
 Leave the old gateway entry and recorder settings untouched until a separately
 verified need arises. A physically unplugged camera may remain offline; it must
 be distinguished from a failed migration at that stage.
+
+## View-only permission review — subsequent instruction
+
+Trevor, through Eames, explicitly authorized viewing access for `bonticou-ha`
+across UniFi, preserving prior authorized permissions. The instruction excludes
+new Full Management, Super Admin, write/device control, owner-credential sharing
+and cloud exposure, and specifically prohibits supplying an API key that grants
+more than viewing. This supersedes any earlier proposal for broader privileges.
+
+### What was inspected, without saving
+
+- UNVR G2 Add Person supports **Local Only**, username/password and **Custom**
+  admin privileges. Its app categories are Management & People and Protect.
+  Staged the non-secret username and inspected these role choices; no password
+  was entered and Add Person was not submitted.
+- Management & People **View** displays People, Updates and Storage as View,
+  with Console and Backup unchecked. Protect **View** displays Devices,
+  Recordings, System Settings, Find Anything, Alarms, Case Manager, Sensors and
+  System Logs as View and Recording Settings unchecked, but **Live Video Feed
+  is labeled Edit**. The meaning/effective rights of that Edit label were not
+  validated, so the preset was not assumed to satisfy the strict constraint.
+- Protect **Custom** exposes All devices (9) versus Specify, Livestream,
+  Livestream Audio, PTZ Control, Playback, Playback Audio, Playback Download,
+  Delete Footage, Edit Device Settings and Remove Device. It also has application
+  permissions for Alarm Manager, Find Anything and Case Manager. This can
+  distinguish camera viewing from explicit PTZ/settings/deletion, but full
+  sensor-view coverage and effective permissions still need account readback.
+- The NVR's integration list reports **API Key (0)**. Its Create New API Key
+  form offers Name, Description and Expiry only: no permission scope, read-only
+  option, device restriction or account selector. The form was canceled without
+  creating anything. No key or owner credential was supplied to HA.
+- The gateway's cloud People view lists four people and supports Management &
+  People, Network and Protect. It did not show the service username. No existing
+  user, role or gateway permission was changed.
+
+### Evidence limits and compatibility
+
+The [current HA documentation](https://www.home-assistant.io/integrations/unifiprotect/)
+states that both connection modes require an API key, that key creation requires
+an administrator, and that a less-privileged local user can limit private-API
+entities. The installed 2026.9.2 setup form independently requires an API key.
+The current documentation lists newer API-only sensor support; do not substitute
+it for the older installed form/source's capabilities.
+
+The integration code owner's [permission discussion](https://github.com/home-assistant/core/issues/149762)
+describes the lack of restricted/read-only keys in August 2025. That is dated
+supporting evidence, not an effective-permission test of this NVR. Today's
+unscoped creation form offers no demonstrated way to meet the strict key limit.
+No write request was made to test permissions and no broad key was created as
+an experiment. Consequently a compliant HA credential set is **not established**;
+a view-only local role alone is not sufficient evidence that the required API
+key is also view-only.
+
+The same HA documentation directs local-user creation through the local console
+portal rather than the cloud/app People view. Therefore the earlier cloud-list
+observation cannot conclusively establish whether `bonticou-ha` exists locally.
+The correct finding is that the stored login failed on UNVR G2 and no working
+local account was verified. Any provisioning must first check local-console
+identity to avoid replacing/resetting an existing account.
+
+### Status and next requirement
+
+No account, password, key, role, integration or device settings were created or
+changed. Unsaved account and key forms were closed. Account provisioning and HA
+migration both remain incomplete; no motion/light verification is claimed.
+
+For account-only work, verify the local-console account list, then prepare
+explicit viewing permissions with PTZ, device editing, deletion and management
+excluded. A new password's entry and submission require owner handoff under the
+computer-use credential rule; this is separate from Trevor's business approval.
+Do not reset the old account or downgrade any existing role without authority.
+For HA migration, first establish a provider-supported read-only API key or
+another supported path that does not grant writes. If that cannot be established,
+report the incompatibility instead of supplying an owner/admin key or weakening
+the requested boundary. No network proxy, custom integration, upgrade, or extra
+service was authorized or installed as a workaround.

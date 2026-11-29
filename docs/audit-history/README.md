@@ -1,6 +1,6 @@
 # Audit History
 
-- [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): sensor/cameras moved to UNVR G2 but HA remains on old gateway; expanded migration authorized, existing credentials rejected and dedicated NVR local account absent; baseline/backups saved, no live configuration changes.
+- [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): sensor/cameras moved to UNVR G2 but HA remains on old gateway; existing login rejected, migration now constrained to view-only; no scoped API key verified, local-account absence unproven; backups saved, no live configuration changes.
 
 - [2026-11-20 Dishwasher completion notification](2026-11-20-dishwasher-notifications.md): quiet ProgramFinished-only push, durable cycle/attempt guards, conservative interruption suppression; no fault alert; natural cycle and phone receipt pending.
 
