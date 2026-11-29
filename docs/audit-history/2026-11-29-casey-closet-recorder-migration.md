@@ -2,6 +2,16 @@
 
 ## Outcome
 
+**Current prepared handoff: new local service-account password and Save.** Eames
+reported owner MFA completion; the authenticated local NVR dashboard was verified.
+The local People inventory, with no filters selected, contains only the owner.
+`bonticou-ha` is now verified absent from that local inventory. In the same Safari
+session, the new-account form is prepared with username `bonticou-ha`, Local
+Account Only, Custom roles, Protect View Only and Control Plane View Only. No
+password was entered and Save remains disabled. Owner password entry/submission
+is required by the computer-use credential rule; account creation and HA migration
+are not yet completed. The API-key authorization remains in force.
+
 **Current blocker: owner email MFA on the local NVR console.** Trevor subsequently
 authorized the dedicated API key required for remediation even without scope
 controls, with minimum necessary user privileges and no recorder/adoption changes.
@@ -302,3 +312,45 @@ the applicable owner-entry requirement if a new password is needed.
 Admin health remained healthy with no pending deployment recovery. This follow-up
 made no HA/config/registry mutation and no UniFi settings mutation. The prepared
 backups and mapping baseline remain the starting point for deployment.
+
+## Local account verified and creation form prepared
+
+Eames reported completing the waiting MFA challenge using the owner's provided
+code. Verified the local HTTPS NVR G2 Protect dashboard in the same Safari tab;
+no further login or code was requested. The dashboard reports Protect 7.3.74 and
+UniFi OS 6.0.19. No version, retention or recording settings were changed.
+
+Opened the local console's People page. It shows one Native/Active owner and
+no service user, with no permission/source/status filters selected. This local
+evidence now supports the account-absence finding that the earlier cloud view
+could not establish.
+
+Prepared, but did not submit, Add New Person:
+
+| Field | Prepared value |
+| --- | --- |
+| Account type | Admin category, to expose application roles; not Full Access |
+| Local Account Only | Checked |
+| Username | `bonticou-ha` |
+| Role | Custom |
+| Protect | View Only |
+| Control Plane | View Only |
+| Password | Empty; owner entry required |
+
+The installed local UI differs from the cloud UI and explicitly labels both
+application roles View Only. No Full Access or Super Admin was selected. These
+are unsaved form values, not verified effective account permissions. The Save
+button is disabled until the required password is entered.
+
+The computer-use rule for new authentication credentials requires the owner to
+perform password entry, confirmation and submission. Trevor's business approval
+is already sufficient; this handoff is not another permission request. The ready
+UI is Safari's local **Dashboard | NVR G2** tab, Add New Person form. Enter a strong
+password and Save, retaining it securely in an Ames-vault service-account item for
+authorized HA setup; do not send the password through chat. After owner completion,
+read back the saved role/account, obtain the dedicated API key already authorized,
+and continue HA registry reconciliation and device/trace verification. No key was
+created prematurely while the service account remained unsaved.
+
+No HA, recorder, device, adoption or persistent UniFi account changes were made
+in this step. The authenticated local session and prepared form remain ready.
