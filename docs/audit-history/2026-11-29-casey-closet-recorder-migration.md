@@ -2,6 +2,17 @@
 
 ## Outcome
 
+**Current status: service account works; dedicated key ready for action-time
+confirmation.** Owner completed account creation. Local readback verifies
+`bonticou-ha` / Bonticou HA, Active, Local Account Only, Protect View Only and
+Control Plane View Only. Its concealed password is saved in the existing Ames
+vault **Ui** item. A credential-isolated service login succeeded and read all six
+cameras plus Casey's Closet, all CONNECTED. The dedicated API-key form is prepared
+as **Home Assistant — NVR G2**, with the provider default Never Expires; Create
+has not been pressed. The computer-use security-access rule requires confirmation
+at that action, even with prior remediation authorization. HA migration is still
+pending; no higher service-user role or recorder change was made.
+
 **Current prepared handoff: new local service-account password and Save.** Eames
 reported owner MFA completion; the authenticated local NVR dashboard was verified.
 The local People inventory, with no filters selected, contains only the owner.
@@ -354,3 +365,41 @@ created prematurely while the service account remained unsaved.
 
 No HA, recorder, device, adoption or persistent UniFi account changes were made
 in this step. The authenticated local session and prepared form remain ready.
+
+## Saved account verified; dedicated key staged
+
+After Trevor's Done message, local console readback verified the saved active
+account, display name Bonticou HA and username `bonticou-ha`, Local Account Only,
+with View Only for Protect and Control Plane. The saved role appears as the
+View Only preset rather than Custom; its displayed per-application permissions
+match the prepared viewing levels. No role change was made in this step.
+
+The scoped 1Password preflight passed. Fresh inspection of the selected **Ui**
+item's field metadata found the newly added concealed field labeled
+`bonticou-ha`; no new separate item was necessary. Retrieved that one field in
+memory and tested the service account through the verified local HTTPS login
+and read-only Protect bootstrap endpoint. Login returned HTTP 200. The account
+is not owner; its camera permissions are read/readmedia/readlive and its sensor
+permission is read. Provider defaults also include self-user management and
+live-view creation; it has no camera/sensor write permission in the returned
+effective list. No write/device-action request was sent.
+
+The service account sees six cameras—Front Yard, Garage, Mechanical room, Wynn's
+Room, Mud room and Play Room—and Casey's Closet USL Motion. All seven report
+CONNECTED. This establishes service-account access, not HA integration success,
+stream playback or natural motion-to-light behavior. No HA entity IDs have yet
+been migrated and the existing closet recovery controls are not claimed to work
+with a read-only local account.
+
+The local NVR Integrations page still shows API Key (0). Prepared its Create New
+API Key form with name **Home Assistant — NVR G2**, a migration-specific
+description and the provider default **Never Expires**. No scope control exists.
+The broad key necessity was already authorized, but the computer-use tool's
+security-sensitive-access category requires confirmation at the final action.
+The form remains ready at **Create**; no key was generated or disclosed. After
+confirmation, keep the generated value in memory for the HA setup form and use
+approved credential storage; never put it in audit text, tool output or Git.
+
+No HA/configuration deployment or recorder/device setting changes occurred in
+this follow-up. Existing backups, physical-identity mappings and seven automation
+dependency baselines remain available for reconciliation after connection.

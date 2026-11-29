@@ -1,6 +1,6 @@
 # Audit History
 
-- [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): MFA complete; local service user verified absent, local-only custom viewing account form prepared for owner password entry/Save; required dedicated API key authorized, backups/mappings saved, no HA or recorder settings changed.
+- [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): local-only viewing service account saved and login/read permissions verified for all six cameras and closet sensor; dedicated key form ready for action-time confirmation; HA migration pending, backups/mappings preserved.
 
 - [2026-11-20 Dishwasher completion notification](2026-11-20-dishwasher-notifications.md): quiet ProgramFinished-only push, durable cycle/attempt guards, conservative interruption suppression; no fault alert; natural cycle and phone receipt pending.
 
