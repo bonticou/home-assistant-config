@@ -3019,3 +3019,32 @@
   max_exceeded: silent
   trace:
     stored_traces: 20
+
+- id: master_bathroom_lights_30_minute_auto_off
+  alias: "Master Bathroom — Lights Off After 30 Minutes"
+  description: "Each main, vanity, or shower light turns off after 30 minutes continuously on. No motion sensor."
+  triggers:
+    - trigger: state
+      entity_id:
+        - light.master_bathroom_main_lights
+        - light.master_bathroom_vanity_lights
+        - light.master_bathroom_shower_lights
+      to: "on"
+      for: "00:30:00"
+    - trigger: time_pattern
+      minutes: "/1"
+  actions:
+    - variables:
+        overdue: >-
+          {{ expand('light.master_bathroom_main_lights',
+                    'light.master_bathroom_vanity_lights',
+                    'light.master_bathroom_shower_lights')
+             | selectattr('state', 'eq', 'on')
+             | selectattr('last_changed', 'le', now() - timedelta(minutes=30))
+             | map(attribute='entity_id') | list }}
+    - condition: template
+      value_template: "{{ overdue | count > 0 }}"
+    - action: light.turn_off
+      target:
+        entity_id: "{{ overdue }}"
+  mode: single
