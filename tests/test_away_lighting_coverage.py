@@ -80,14 +80,29 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(render(self.sensors[1]['state']), 1)
         self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), new.entity_id)
 
-    def test_expected_evening_lights_do_not_trigger_or_appear(self):
-        _, _, render, targets = self.context(dict.fromkeys(
-            ['switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'], 'on'))
-        self.assertEqual(render(self.sensors[1]['state']), 0)
-        self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), '')
-        self.assertEqual(render(self.sensors[1]['attributes']['names']), '')
-        self.assertTrue({'switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'} <= targets.keys())
-        _, _, render, _ = self.context({'switch.front_foyer_sconces': 'on', 'light.kitchen_main': 'on'})
+    def test_evening_exemptions_follow_each_existing_schedule(self):
+        door = ['switch.front_foyer_sconces', 'switch.master_lantern']
+        art = 'light.stairs_front_stairs'
+        lights = door + [art]
+        for door_state, art_state, listed in (
+            ('on', 'on', []), ('on', 'off', [art]), ('off', 'on', door),
+            ('off', 'off', lights), ('unavailable', 'unknown', lights),
+        ):
+            with self.subTest(door=door_state, art=art_state):
+                values = dict.fromkeys(lights, 'on')
+                values['binary_sensor.door_lights_schedule_active'] = door_state
+                values['binary_sensor.front_stairs_schedule_active'] = art_state
+                _, _, render, targets = self.context(values)
+                self.assertEqual(render(self.sensors[1]['state']), len(listed))
+                self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']),
+                                 '||'.join(e for e in targets if e in listed))
+                self.assertEqual(render(self.sensors[1]['attributes']['names']),
+                                 '||'.join(label for e, label in targets.items() if e in listed))
+                self.assertTrue(set(lights) <= targets.keys())
+        _, _, render, _ = self.context({
+            'switch.front_foyer_sconces': 'on', 'light.kitchen_main': 'on',
+            'binary_sensor.door_lights_schedule_active': 'on',
+        })
         self.assertEqual(render(self.sensors[1]['state']), 1)
         self.assertEqual(render(self.sensors[1]['attributes']['names']), 'Kitchen Main')
 

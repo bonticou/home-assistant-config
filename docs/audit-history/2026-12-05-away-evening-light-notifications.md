@@ -10,3 +10,7 @@ Deployment f4c91a5bac89426e8e9717a94b22cb0d passed Core config validation and co
 
 Trevor confirmed the Front Stairs dimmer controls the gallery-style light over artwork on the stairs and asked to call it Art Light. The follow-up change added exactly that existing entity to the notification exclusions and applied “Art Light” in the Lights dashboard and household lighting inventory. The underlying entity ID, evening schedule, lock and garage alerts, and explicit all-lights-off command are unchanged. The same 11 focused tests passed with the combined exclusions; a normal kitchen light still counts.
 Follow-up deployment 988416cd329a4575b917142a95559862 passed Core validation and completed template-only reload; separate live file readback matched both reviewed files and both security rules remained enabled. No restart, light command, or test notification.
+
+## Exempt only while scheduled
+
+Trevor clarified that the three loads should count if on outside their schedules. Use each existing schedule sensor as the source of truth; only an explicit active schedule excludes its lights. Unknown or unavailable schedules do not hide an on light. Tests cover both schedules active, each separately active, both inactive, unavailable schedules, unrelated lights, and unchanged inventory. Deployment 94832ade0bae4c5ba3ab3e09a6003a6b passed Core validation, confirmed live readback, and completed template-only reload. No schedule or security automation was changed, and no light or test push was triggered.

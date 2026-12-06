@@ -8,8 +8,13 @@ sensor:
     state: ready
     icon: mdi:lightbulb-group-outline
     attributes:
-      # Expected lighting is ignored by away notifications, not by the inventory.
-      away_notification_exclusions: "{{ ['switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'] }}"
+      # Only an active schedule exempts a light; unknown schedules do not.
+      away_notification_exclusions: >
+        {% set door = ['switch.front_foyer_sconces', 'switch.master_lantern']
+           if is_state('binary_sensor.door_lights_schedule_active', 'on') else [] %}
+        {% set art = ['light.stairs_front_stairs']
+           if is_state('binary_sensor.front_stairs_schedule_active', 'on') else [] %}
+        {{ door + art }}
       targets: >
         {% set known = {
           "light.back_patio_light": "Back Patio Light",
