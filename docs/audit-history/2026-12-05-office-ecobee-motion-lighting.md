@@ -1,0 +1,7 @@
+# Office Ecobee motion lighting
+
+Trevor asked for fresh office Ecobee motion after dark to turn on the office uplights and bring the Lutron main lights up to 30%. Built a pending rule to use a real off-to-on transition and the sun's below-horizon state. It respects the existing lighting pause and vacation control and leaves an already-on dimmer at its chosen level. Either light can operate independently. It adds no automatic shutoff.
+
+The previous inventory identifies Office Motion as HomeKit Device. The live entity registry and integrations have no office Ecobee motion/occupancy or office thermostat entry. The office thermostat also was not advertising as a HomeKit accessory in the local browse. The live Recorder shows the office Lutron is available; the office uplight TP-Link switch was unavailable on the latest recorded state. A network device listing by itself is not a motion input. No change to thermostat, Wi-Fi, plugs, or away-security rules was made.
+
+The admin bridge prepared, but did not apply, a one-rule diff against the exact live automation file. Candidate rule is saved locally in the scoped office Ecobee scratch directory. Parsed comparison preserved all existing automations, and the rule simulation passed dark/day, sensor loss and restoration, pause/vacation, independent failure and already-on cases. On reconnection, verify actual HomeKit motion entity and a real transition, restore the uplight switch, rebase on a fresh live read, then deploy and verify with the narrow automation reload.
