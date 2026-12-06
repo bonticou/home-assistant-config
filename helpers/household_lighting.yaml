@@ -1,5 +1,5 @@
 # Shared physical lighting inventory for away reminders and their explicit action.
-# Includes scheduled/night/vacation lights by Trevor's November 18 instruction.
+# Full physical inventory remains available for explicit all-lights-off.
 # Group aliases and equipment/status LEDs are not household lighting loads.
 # Keep unknown/unavailable members: they must never disappear from verification.
 sensor:
@@ -8,6 +8,8 @@ sensor:
     state: ready
     icon: mdi:lightbulb-group-outline
     attributes:
+      # Expected lighting is ignored by away notifications, not by the inventory.
+      away_notification_exclusions: "{{ ['switch.front_foyer_sconces', 'switch.master_lantern'] }}"
       targets: >
         {% set known = {
           "light.back_patio_light": "Back Patio Light",
@@ -70,20 +72,20 @@ sensor:
     state: >
       {% set ns = namespace(ids=[]) %}
       {% for entity in state_attr('sensor.household_lighting_inventory', 'targets') | default({}, true) %}
-        {% if is_state(entity, 'on') %}{% set ns.ids = ns.ids + [entity] %}{% endif %}
+        {% if entity not in (state_attr('sensor.household_lighting_inventory', 'away_notification_exclusions') | default([], true)) and is_state(entity, 'on') %}{% set ns.ids = ns.ids + [entity] %}{% endif %}
       {% endfor %}
       {{ ns.ids | count }}
     attributes:
       entity_ids: >
         {% set ns = namespace(ids=[]) %}
         {% for entity in state_attr('sensor.household_lighting_inventory', 'targets') | default({}, true) %}
-          {% if is_state(entity, 'on') %}{% set ns.ids = ns.ids + [entity] %}{% endif %}
+          {% if entity not in (state_attr('sensor.household_lighting_inventory', 'away_notification_exclusions') | default([], true)) and is_state(entity, 'on') %}{% set ns.ids = ns.ids + [entity] %}{% endif %}
         {% endfor %}
         {{ ns.ids | join('||') }}
       names: >
         {% set ns = namespace(names=[]) %}
         {% for entity, label in (state_attr('sensor.household_lighting_inventory', 'targets') | default({}, true)).items() %}
-          {% if is_state(entity, 'on') %}{% set ns.names = ns.names + [label] %}{% endif %}
+          {% if entity not in (state_attr('sensor.household_lighting_inventory', 'away_notification_exclusions') | default([], true)) and is_state(entity, 'on') %}{% set ns.names = ns.names + [label] %}{% endif %}
         {% endfor %}
         {{ ns.names | join('||') }}
       unavailable_entity_ids: >

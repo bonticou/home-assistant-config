@@ -47,7 +47,9 @@ class CoverageTests(unittest.TestCase):
                     pass
             return value
         targets = render(self.sensors[0]['attributes']['targets'])
-        context['state_attr'] = lambda e, a: targets if (e, a) == ('sensor.household_lighting_inventory', 'targets') else None
+        attrs = {'targets': targets, 'away_notification_exclusions':
+                 render(self.sensors[0]['attributes']['away_notification_exclusions'])}
+        context['state_attr'] = lambda e, a: attrs.get(a) if e == 'sensor.household_lighting_inventory' else None
         return states, context, render, targets
 
     def test_complete_verified_physical_inventory(self):
@@ -77,6 +79,17 @@ class CoverageTests(unittest.TestCase):
         self.assertNotIn(led.entity_id, targets)
         self.assertEqual(render(self.sensors[1]['state']), 1)
         self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), new.entity_id)
+
+    def test_expected_front_door_lights_do_not_trigger_or_appear(self):
+        _, _, render, targets = self.context(dict.fromkeys(
+            ['switch.front_foyer_sconces', 'switch.master_lantern'], 'on'))
+        self.assertEqual(render(self.sensors[1]['state']), 0)
+        self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), '')
+        self.assertEqual(render(self.sensors[1]['attributes']['names']), '')
+        self.assertTrue({'switch.front_foyer_sconces', 'switch.master_lantern'} <= targets.keys())
+        _, _, render, _ = self.context({'switch.front_foyer_sconces': 'on', 'light.kitchen_main': 'on'})
+        self.assertEqual(render(self.sensors[1]['state']), 1)
+        self.assertEqual(render(self.sensors[1]['attributes']['names']), 'Kitchen Main')
 
     def test_unknown_and_unavailable_are_not_off_or_dropped(self):
         _, _, _, targets = self.context()
