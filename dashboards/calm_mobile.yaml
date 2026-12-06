@@ -7394,7 +7394,7 @@ views:
                   style: *lights_button_style
               - type: custom:mushroom-light-card
                 entity: light.stairs_front_stairs
-                name: Front Stairs
+                name: Art Light
                 icon: mdi:circle
                 tap_action:
                   <<: *lights_transition_tap_action

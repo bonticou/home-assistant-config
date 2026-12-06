@@ -80,13 +80,13 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(render(self.sensors[1]['state']), 1)
         self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), new.entity_id)
 
-    def test_expected_front_door_lights_do_not_trigger_or_appear(self):
+    def test_expected_evening_lights_do_not_trigger_or_appear(self):
         _, _, render, targets = self.context(dict.fromkeys(
-            ['switch.front_foyer_sconces', 'switch.master_lantern'], 'on'))
+            ['switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'], 'on'))
         self.assertEqual(render(self.sensors[1]['state']), 0)
         self.assertEqual(render(self.sensors[1]['attributes']['entity_ids']), '')
         self.assertEqual(render(self.sensors[1]['attributes']['names']), '')
-        self.assertTrue({'switch.front_foyer_sconces', 'switch.master_lantern'} <= targets.keys())
+        self.assertTrue({'switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'} <= targets.keys())
         _, _, render, _ = self.context({'switch.front_foyer_sconces': 'on', 'light.kitchen_main': 'on'})
         self.assertEqual(render(self.sensors[1]['state']), 1)
         self.assertEqual(render(self.sensors[1]['attributes']['names']), 'Kitchen Main')
@@ -95,7 +95,7 @@ class CoverageTests(unittest.TestCase):
         _, _, _, targets = self.context()
         values = {e:'off' for e in targets}
         values.update({'switch.flower_lamp':'unavailable', 'switch.master_lantern':'unknown',
-                       'light.front_foyer_chandelier':'on', 'light.stairs_front_stairs':'on',
+                       'light.front_foyer_chandelier':'on', 'light.kitchen_main':'on',
                        'light.wynn_s_room_chandelier':'on'})
         _, _, render, _ = self.context(values)
         self.assertEqual(render(self.sensors[1]['state']), 3)

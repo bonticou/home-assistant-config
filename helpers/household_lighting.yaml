@@ -9,7 +9,7 @@ sensor:
     icon: mdi:lightbulb-group-outline
     attributes:
       # Expected lighting is ignored by away notifications, not by the inventory.
-      away_notification_exclusions: "{{ ['switch.front_foyer_sconces', 'switch.master_lantern'] }}"
+      away_notification_exclusions: "{{ ['switch.front_foyer_sconces', 'switch.master_lantern', 'light.stairs_front_stairs'] }}"
       targets: >
         {% set known = {
           "light.back_patio_light": "Back Patio Light",
@@ -39,7 +39,7 @@ sensor:
           "light.office_office_main_lights": "Office Office Main Lights",
           "light.ratgdo32_4536e8_light": "Trevor's garage opener light",
           "light.ratgdo32disco_c26634_light": "Casey's garage opener light",
-          "light.stairs_front_stairs": "Stairs Front Stairs",
+          "light.stairs_front_stairs": "Art Light",
           "light.upstairs_hallway_main_lights": "Upstairs Hallway Main Lights",
           "light.vestibule_main_lights": "Vestibule Main Lights",
           "light.wynn_s_room_ceiling_lights": "Wynn S Room Ceiling Lights",
