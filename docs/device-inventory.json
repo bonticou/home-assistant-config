@@ -65090,5 +65090,20 @@
       "already_on": "leave alone",
       "verification": "deployed/enabled; natural cycle pending"
     }
+  },
+  "master_evening_motion_lighting": {
+    "verified_on": "2026-12-12",
+    "sensor": "binary_sensor.master_motion_2",
+    "mode": "Evening",
+    "brightness_percent": 20,
+    "quiet_minutes": 30,
+    "targets": [
+      "light.master_bedroom_lantern",
+      "light.master_bedroom_sconce_l",
+      "light.master_bedroom_sconce_r"
+    ],
+    "sconces": "Existing linked pair; both must be off; left commands drive existing sync",
+    "ownership": "Only acknowledged automation-started cycles; relinquish on mode/scene/manual changes",
+    "status": "Deployed and enabled; natural physical cycle pending"
   }
 }

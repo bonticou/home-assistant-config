@@ -2,6 +2,15 @@
 
 A human-readable map of the Home Assistant device model. The full audit dump is in [device-inventory-detail.md](device-inventory-detail.md); this page is the quick view.
 
+## Master Evening motion — December 12
+
+Master thermostat motion now brings the bedroom lantern and linked sconces to
+20% while Evening is selected, only when the respective target is off (both
+sconces must be off). Automation-owned cycles shut off after 30 minutes clear;
+manual changes and Bedtime/Sleep take precedence. Both rules are deployed/enabled;
+natural physical verification remains pending. See the
+[implementation evidence](audit-history/2026-12-12-master-evening-motion-lighting.md).
+
 ## Office ecobee — December 11 pairing
 
 Office ECB601 is paired locally through HomeKit Device, assigned to Office, with
