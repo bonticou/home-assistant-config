@@ -62,3 +62,28 @@ and may leave the light on; the existing house shutdown rules remain. Unreported
 physical interventions cannot be detected. The 100 ms observer lead is not a
 scheduling guarantee. Rollback uses the guarded deployment journal and an
 automation reload; do not overwrite subsequent unrelated changes.
+
+## Follow-up: brighter levels and five-second fade
+
+Trevor observed the lantern working but no visible sconce output. Retained traces
+at 23:34:27 UTC show the motion rule commanding left to 20%, left reporting on
+at brightness 51, and the existing synchronization rule bringing right to the
+same reported level. This confirms software acknowledgment, not visible bulb
+output; a low-level bulb limitation remains a hypothesis.
+
+Trevor then requested lantern 30%, sconces 50%, and explicitly a five-second
+fade. Both motion commands now use those levels and transition 5. Ownership
+checks use the corresponding brightness ranges and wait five seconds after the
+first acknowledgment for the fade to settle. The sconce follower uses transition
+5 only for an off-to-on event whose context matches the motion automation;
+ordinary manual pairing and turn-off retain transition 0. Evening-only admission,
+already-on protection, and the 30-minute quiet period remain unchanged.
+
+18 motion-template cases and eight synchronization tests passed. Reviewed MCP
+plan/deployment `7af84df5e6c8495ea264880c0d5aa198` applied with successful real
+configuration validation and automation reload. Live readback SHA-256:
+`bcf49a42ddecf978a1017d7f66c9d4eca9042ea9362d72eca6a5aca1d1ab2965`.
+No lights were actuated for a test. Physical fade and visible output at the new
+levels await the next natural entry. Reload drops any prior in-memory motion
+ownership, so an already-running old cycle does not retain its shutdown timer;
+existing house shutdown rules remain available.

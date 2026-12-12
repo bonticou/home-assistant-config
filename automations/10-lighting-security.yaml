@@ -3160,7 +3160,7 @@
 - id: master_evening_motion_lantern
   alias: "Lights — Master Evening Motion Lantern"
   description: >-
-    Master thermostat motion brings off bedroom lights to 20% during Evening.
+    Master thermostat motion brings off bedroom lights to 30% with a five-second fade during Evening.
     Only an owned cycle shuts off after 30 minutes clear. Scene/manual changes
     release ownership; the existing paired-sconce rule controls the follower.
   triggers:
@@ -3198,6 +3198,8 @@
                    and wait.trigger.to_state.context.id == owner_context }}
             - variables:
                 on_stamp: "{{ wait.trigger.to_state.last_changed.isoformat() }}"
+            # Allow the commanded fade to settle before checking the final level.
+            - delay: 5
             # Recompute the remaining clear interval on every sensor/light/mode update.
             # Unknown/unavailable never counts as clear. Reload/restart drops ownership.
             - repeat:
@@ -3209,7 +3211,7 @@
                          and not is_state('script.lights_all_off_scene', 'on')
                          and is_state('light.master_bedroom_lantern', 'on')
                          and states.light.master_bedroom_lantern.last_changed.isoformat() == on_stamp
-                         and 49 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 53 }}
+                         and 74 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 79 }}
                   - wait_for_trigger:
                       - trigger: state
                         entity_id:
@@ -3235,7 +3237,7 @@
                          and not is_state('script.lights_all_off_scene', 'on'))
                          or not is_state('light.master_bedroom_lantern', 'on')
                          or states.light.master_bedroom_lantern.last_changed.isoformat() != on_stamp
-                         or not (49 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 53)
+                         or not (74 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 79)
                          or (a.state == 'off'
                              and as_timestamp(now()) - [as_timestamp(a.last_changed),
                                  as_timestamp(on_stamp)] | max >= 1800) }}
@@ -3247,7 +3249,7 @@
                          and not is_state('script.lights_all_off_scene', 'on')
                          and is_state('light.master_bedroom_lantern', 'on')
                    and states.light.master_bedroom_lantern.last_changed.isoformat() == on_stamp
-                   and 49 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 53
+                   and 74 <= state_attr('light.master_bedroom_lantern', 'brightness') | int(0) <= 79
                    and a.state == 'off'
                    and as_timestamp(now()) - [as_timestamp(a.last_changed),
                        as_timestamp(on_stamp)] | max >= 1800 }}
@@ -3268,7 +3270,8 @@
               target:
                 entity_id: light.master_bedroom_lantern
               data:
-                brightness_pct: 20
+                brightness_pct: 30
+                transition: 5
   mode: single
   max_exceeded: silent
   trace:
@@ -3277,7 +3280,7 @@
 - id: master_evening_motion_sconces
   alias: "Lights — Master Evening Motion Sconces"
   description: >-
-    Master thermostat motion brings off bedroom lights to 20% during Evening.
+    Master thermostat motion brings off bedroom lights to 50% with a five-second fade during Evening.
     Only an owned cycle shuts off after 30 minutes clear. Scene/manual changes
     release ownership; the existing paired-sconce rule controls the follower.
   triggers:
@@ -3319,6 +3322,8 @@
                    and wait.trigger.to_state.context.id == owner_context }}
             - variables:
                 on_stamp: "{{ wait.trigger.to_state.last_changed.isoformat() }}"
+            # Allow the commanded fade to settle before checking the final level.
+            - delay: 5
             # Recompute the remaining clear interval on every sensor/light/mode update.
             # Unknown/unavailable never counts as clear. Reload/restart drops ownership.
             - repeat:
@@ -3330,7 +3335,7 @@
                          and not is_state('script.lights_all_off_scene', 'on')
                          and is_state('light.master_bedroom_sconce_l', 'on')
                          and states.light.master_bedroom_sconce_l.last_changed.isoformat() == on_stamp
-                         and 49 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 53 }}
+                         and 125 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 130 }}
                   - wait_for_trigger:
                       - trigger: state
                         entity_id:
@@ -3356,7 +3361,7 @@
                          and not is_state('script.lights_all_off_scene', 'on'))
                          or not is_state('light.master_bedroom_sconce_l', 'on')
                          or states.light.master_bedroom_sconce_l.last_changed.isoformat() != on_stamp
-                         or not (49 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 53)
+                         or not (125 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 130)
                          or (a.state == 'off'
                              and as_timestamp(now()) - [as_timestamp(a.last_changed),
                                  as_timestamp(on_stamp)] | max >= 1800) }}
@@ -3368,7 +3373,7 @@
                          and not is_state('script.lights_all_off_scene', 'on')
                          and is_state('light.master_bedroom_sconce_l', 'on')
                    and states.light.master_bedroom_sconce_l.last_changed.isoformat() == on_stamp
-                   and 49 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 53
+                   and 125 <= state_attr('light.master_bedroom_sconce_l', 'brightness') | int(0) <= 130
                    and a.state == 'off'
                    and as_timestamp(now()) - [as_timestamp(a.last_changed),
                        as_timestamp(on_stamp)] | max >= 1800 }}
@@ -3390,7 +3395,8 @@
               target:
                 entity_id: light.master_bedroom_sconce_l
               data:
-                brightness_pct: 20
+                brightness_pct: 50
+                transition: 5
   mode: single
   max_exceeded: silent
   trace:

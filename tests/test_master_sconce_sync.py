@@ -20,7 +20,7 @@ SCENES = ('script.lights_all_off_scene', 'script.lights_bedtime_scene')
 
 def state(value, brightness=None, **attributes):
     attributes['brightness'] = brightness
-    return SimpleNamespace(state=value, attributes=attributes)
+    return SimpleNamespace(state=value, attributes=attributes, context=SimpleNamespace(id="manual"))
 
 
 class Harness:
@@ -28,8 +28,10 @@ class Harness:
         self.target = target
         self.active_scene = active_scene
         self.env = NativeEnvironment()
+        states = lambda entity: self.target.state
+        states.automation = SimpleNamespace(lights_master_evening_motion_sconces=SimpleNamespace(context=SimpleNamespace(id="motion")))
         self.env.globals.update(
-            states=lambda entity: self.target.state,
+            states=states,
             state_attr=lambda entity, attr: self.target.attributes.get(attr),
             is_state=lambda entity, value: (
                 ('on' if entity == self.active_scene else 'off') == value
@@ -88,6 +90,12 @@ class SconceSyncTests(unittest.TestCase):
                         data['brightness'] = brightness
                     self.assertEqual(Harness(follower).run(source, before, after),
                                      [{'action': action, 'data': data}])
+
+    def test_motion_start_fades_follower(self):
+        current = state("on", 128)
+        current.context.id = "motion"
+        calls = Harness(state("off")).run(LEFT, state("off"), current)
+        self.assertEqual(calls[0]["data"]["transition"], 5)
 
     def test_equal_targets_do_not_echo(self):
         for source in (LEFT, RIGHT):

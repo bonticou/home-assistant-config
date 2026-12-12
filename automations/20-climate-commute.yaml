@@ -69,7 +69,11 @@
               data:
                 entity_id: "{{ target_entity }}"
                 brightness: "{{ source_brightness }}"
-                transition: 0
+                transition: >-
+                  {{ 5 if trigger.from_state.state == 'off'
+                     and trigger.to_state.context.id ==
+                       states.automation.lights_master_evening_motion_sconces.context.id
+                     else 0 }}
         - conditions:
             - condition: template
               value_template: "{{ source_state == 'off' }}"
