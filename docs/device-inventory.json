@@ -65080,6 +65080,15 @@
       "remote_temperature_f": 62.4,
       "remote_battery_percent": 100
     },
-    "limits": "Current mode selector unknown; no HVAC action or automation change performed. Hallway remains unpaired. Base inventory totals not refreshed."
+    "limits": "Current mode selector unknown; no HVAC action or automation change performed. Hallway remains unpaired. Base inventory totals not refreshed.",
+    "motion_lighting": {
+      "automation": "automation.lights_office_motion_after_dark",
+      "target": "light.office_office_main_lights",
+      "brightness_percent": 20,
+      "darkness": "sun below horizon",
+      "both_motion_sensors_clear_minutes": 15,
+      "already_on": "leave alone",
+      "verification": "deployed/enabled; natural cycle pending"
+    }
   }
 }

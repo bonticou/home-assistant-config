@@ -9,7 +9,11 @@ Office ECB601 is paired locally through HomeKit Device, assigned to Office, with
 63.1°F / 42% RH, heating toward its existing 65°F target; remote sensor 62.4°F
 and 100% battery. Motion and occupancy are exposed on both devices. Current mode
 selector reads unknown; HVAC heat/action and temperature readings are usable.
-No thermostat commands or automation edits were made. Hallway remains unpaired;
+No thermostat commands were made. Office motion lighting is now enabled: either
+motion sensor, after sunset, Main at 20%, off after both are clear for 15 minutes,
+only for an automation-owned cycle. Natural testing remains pending. See the
+[lighting evidence](audit-history/2026-12-11-office-ecobee-motion-light.md).
+Hallway remains unpaired;
 Apple Home re-exposure is not yet configured. Base totals remain historical.
 
 ## Protect recorder migration — November 29 reconciliation

@@ -3048,3 +3048,111 @@
       target:
         entity_id: "{{ overdue }}"
   mode: single
+
+- id: office_ecobee_motion_main_light
+  alias: "Lights — Office Motion After Dark"
+  description: >-
+    Either Office ecobee motion sensor starts a 20% main-light assist after sunset.
+    Only an acknowledged automation-owned on cycle is shut off, after both sensors
+    have been clear for 15 minutes. Manual off/on or brightness changes release it.
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.office_office_motion
+        - binary_sensor.office_motion_2
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: sun.sun
+      state: below_horizon
+    - condition: state
+      entity_id: light.office_office_main_lights
+      state: 'off'
+  actions:
+    - variables:
+        off_stamp: "{{ states.light.office_office_main_lights.last_changed.isoformat() }}"
+        owner_context: "{{ context.id }}"
+    # Observe the first transition before issuing the asynchronous Lutron command.
+    - parallel:
+        - sequence:
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: light.office_office_main_lights
+                  to: null
+              timeout: '00:00:10'
+              continue_on_timeout: false
+            - condition: template
+              value_template: >-
+                {{ wait.trigger.from_state is not none and wait.trigger.to_state is not none
+                   and wait.trigger.from_state.state == 'off'
+                   and wait.trigger.from_state.last_changed.isoformat() == off_stamp
+                   and wait.trigger.to_state.state == 'on'
+                   and wait.trigger.to_state.context.id == owner_context }}
+            - variables:
+                on_stamp: "{{ wait.trigger.to_state.last_changed.isoformat() }}"
+            # Recompute the remaining clear interval on every sensor/light update.
+            # Unknown/unavailable never counts as clear. Reload/restart drops ownership.
+            - repeat:
+                sequence:
+                  - condition: template
+                    value_template: >-
+                      {{ is_state('light.office_office_main_lights', 'on')
+                         and states.light.office_office_main_lights.last_changed.isoformat() == on_stamp
+                         and 49 <= state_attr('light.office_office_main_lights', 'brightness') | int(0) <= 53 }}
+                  - wait_for_trigger:
+                      - trigger: state
+                        entity_id:
+                          - binary_sensor.office_office_motion
+                          - binary_sensor.office_motion_2
+                          - light.office_office_main_lights
+                    timeout:
+                      seconds: >-
+                        {% set a = states.binary_sensor.office_office_motion %}
+                        {% set b = states.binary_sensor.office_motion_2 %}
+                        {% if a.state == 'off' and b.state == 'off' %}
+                          {{ [0.1, 900 - (as_timestamp(now()) -
+                             [as_timestamp(a.last_changed), as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max)] | max }}
+                        {% else %}86400{% endif %}
+                    continue_on_timeout: true
+                until:
+                  - condition: template
+                    value_template: >-
+                      {% set a = states.binary_sensor.office_office_motion %}
+                      {% set b = states.binary_sensor.office_motion_2 %}
+                      {{ not is_state('light.office_office_main_lights', 'on')
+                         or states.light.office_office_main_lights.last_changed.isoformat() != on_stamp
+                         or not (49 <= state_attr('light.office_office_main_lights', 'brightness') | int(0) <= 53)
+                         or (a.state == 'off' and b.state == 'off'
+                             and as_timestamp(now()) - [as_timestamp(a.last_changed),
+                                 as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max >= 900) }}
+            - condition: template
+              value_template: >-
+                {% set a = states.binary_sensor.office_office_motion %}
+                {% set b = states.binary_sensor.office_motion_2 %}
+                {{ is_state('light.office_office_main_lights', 'on')
+                   and states.light.office_office_main_lights.last_changed.isoformat() == on_stamp
+                   and 49 <= state_attr('light.office_office_main_lights', 'brightness') | int(0) <= 53
+                   and a.state == 'off' and b.state == 'off'
+                   and as_timestamp(now()) - [as_timestamp(a.last_changed),
+                       as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max >= 900 }}
+            - action: light.turn_off
+              target:
+                entity_id: light.office_office_main_lights
+        - sequence:
+            - delay:
+                milliseconds: 100
+            - condition: template
+              value_template: >-
+                {{ is_state('light.office_office_main_lights', 'off')
+                   and states.light.office_office_main_lights.last_changed.isoformat() == off_stamp
+                   and is_state('sun.sun', 'below_horizon') }}
+            - action: light.turn_on
+              target:
+                entity_id: light.office_office_main_lights
+              data:
+                brightness_pct: 20
+  mode: single
+  max_exceeded: silent
+  trace:
+    stored_traces: 20
