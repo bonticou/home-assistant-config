@@ -64999,5 +64999,87 @@
       "sensor.wynn_s_room_recording_mode"
     ],
     "audit": "audit-history/2026-11-29-casey-closet-recorder-migration.md"
+  },
+  "office_ecobee_reconciliation": {
+    "verified_on": "2026-12-11",
+    "connection": "HomeKit Device",
+    "thermostat_model": "ECB601",
+    "thermostat_area": "Office",
+    "remote_sensor_model": "EBERS41",
+    "entities": [
+      {
+        "entity_id": "binary_sensor.office_occupancy_2",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "binary_sensor.office_motion_2",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "sensor.office_battery",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "sensor.office_temperature",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "button.office_identify_2",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "binary_sensor.office_office_motion",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "binary_sensor.office_office_occupancy",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "sensor.office_office_current_temperature",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "sensor.office_office_current_humidity",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "switch.office_office_mute",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "switch.office_office_airplay_enable",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "button.office_office_identify",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "button.office_office_clear_hold",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "select.office_office_temperature_display_units",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "select.office_office_current_mode",
+        "disabled_by": null
+      },
+      {
+        "entity_id": "climate.office_office",
+        "disabled_by": null
+      }
+    ],
+    "observed": {
+      "thermostat_temperature_f": 63.1,
+      "humidity_percent": 42,
+      "target_f": 65,
+      "hvac_action": "heating",
+      "remote_temperature_f": 62.4,
+      "remote_battery_percent": 100
+    },
+    "limits": "Current mode selector unknown; no HVAC action or automation change performed. Hallway remains unpaired. Base inventory totals not refreshed."
   }
 }

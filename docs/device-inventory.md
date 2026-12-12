@@ -2,6 +2,16 @@
 
 A human-readable map of the Home Assistant device model. The full audit dump is in [device-inventory-detail.md](device-inventory-detail.md); this page is the quick view.
 
+## Office ecobee — December 11 pairing
+
+Office ECB601 is paired locally through HomeKit Device, assigned to Office, with
+11 entities plus five from its EBERS41 remote sensor. Live readings: thermostat
+63.1°F / 42% RH, heating toward its existing 65°F target; remote sensor 62.4°F
+and 100% battery. Motion and occupancy are exposed on both devices. Current mode
+selector reads unknown; HVAC heat/action and temperature readings are usable.
+No thermostat commands or automation edits were made. Hallway remains unpaired;
+Apple Home re-exposure is not yet configured. Base totals remain historical.
+
 ## Protect recorder migration — November 29 reconciliation
 
 All six cameras and Casey's Closet now use **NVR G2**, with verified TLS and the
