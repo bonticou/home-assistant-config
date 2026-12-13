@@ -3401,3 +3401,107 @@
   max_exceeded: silent
   trace:
     stored_traces: 20
+
+- id: office_ecobee_motion_uplights
+  alias: "Lights — Office Uplights Motion After Dark"
+  description: >-
+    Either Office ecobee motion sensor turns off uplights on after sunset.
+    Only an acknowledged automation-owned cycle shuts off after both sensors
+    stay clear for 15 minutes. Already-on and manual off/on cycles are preserved.
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.office_office_motion
+        - binary_sensor.office_motion_2
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: sun.sun
+      state: below_horizon
+    - condition: state
+      entity_id: switch.office_uplights
+      state: 'off'
+  actions:
+    - variables:
+        off_stamp: "{{ states.switch.office_uplights.last_changed.isoformat() }}"
+        owner_context: "{{ context.id }}"
+    # Observe the first transition before issuing the asynchronous Kasa command.
+    - parallel:
+        - sequence:
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: switch.office_uplights
+                  to: null
+              timeout: '00:00:10'
+              continue_on_timeout: false
+            - condition: template
+              value_template: >-
+                {{ wait.trigger.from_state is not none and wait.trigger.to_state is not none
+                   and wait.trigger.from_state.state == 'off'
+                   and wait.trigger.from_state.last_changed.isoformat() == off_stamp
+                   and wait.trigger.to_state.state == 'on'
+                   and wait.trigger.to_state.context.id == owner_context }}
+            - variables:
+                on_stamp: "{{ wait.trigger.to_state.last_changed.isoformat() }}"
+            # Recompute the remaining clear interval on every sensor/light update.
+            # Unknown/unavailable never counts as clear. Reload/restart drops ownership.
+            - repeat:
+                sequence:
+                  - condition: template
+                    value_template: >-
+                      {{ is_state('switch.office_uplights', 'on')
+                         and states.switch.office_uplights.last_changed.isoformat() == on_stamp }}
+                  - wait_for_trigger:
+                      - trigger: state
+                        entity_id:
+                          - binary_sensor.office_office_motion
+                          - binary_sensor.office_motion_2
+                          - switch.office_uplights
+                    timeout:
+                      seconds: >-
+                        {% set a = states.binary_sensor.office_office_motion %}
+                        {% set b = states.binary_sensor.office_motion_2 %}
+                        {% if a.state == 'off' and b.state == 'off' %}
+                          {{ [0.1, 900 - (as_timestamp(now()) -
+                             [as_timestamp(a.last_changed), as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max)] | max }}
+                        {% else %}86400{% endif %}
+                    continue_on_timeout: true
+                until:
+                  - condition: template
+                    value_template: >-
+                      {% set a = states.binary_sensor.office_office_motion %}
+                      {% set b = states.binary_sensor.office_motion_2 %}
+                      {{ not is_state('switch.office_uplights', 'on')
+                         or states.switch.office_uplights.last_changed.isoformat() != on_stamp
+                         or (a.state == 'off' and b.state == 'off'
+                             and as_timestamp(now()) - [as_timestamp(a.last_changed),
+                                 as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max >= 900) }}
+            - condition: template
+              value_template: >-
+                {% set a = states.binary_sensor.office_office_motion %}
+                {% set b = states.binary_sensor.office_motion_2 %}
+                {{ is_state('switch.office_uplights', 'on')
+                   and states.switch.office_uplights.last_changed.isoformat() == on_stamp
+                   and a.state == 'off' and b.state == 'off'
+                   and as_timestamp(now()) - [as_timestamp(a.last_changed),
+                       as_timestamp(b.last_changed), as_timestamp(on_stamp)] | max >= 900 }}
+            - action: switch.turn_off
+              target:
+                entity_id: switch.office_uplights
+        - sequence:
+            - delay:
+                milliseconds: 100
+            - condition: template
+              value_template: >-
+                {{ is_state('switch.office_uplights', 'off')
+                   and states.switch.office_uplights.last_changed.isoformat() == off_stamp
+                   and is_state('sun.sun', 'below_horizon') }}
+            - action: switch.turn_on
+              target:
+                entity_id: switch.office_uplights
+  mode: single
+  max_exceeded: silent
+  trace:
+    stored_traces: 20
+
