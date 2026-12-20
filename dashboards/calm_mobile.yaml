@@ -11042,7 +11042,7 @@ views:
             ]]]
         tap_action:
           action: url
-          url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+          url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
         styles:
           <<: &wine_screener_card_styles
             card:
@@ -11291,7 +11291,7 @@ views:
                 entity_id: sensor.wine_collection_snapshot
             hold_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
           - type: template
             icon: mdi:bottle-wine-outline
             icon_color: teal
@@ -11300,7 +11300,7 @@ views:
               {{ (total | int ~ ' total') if total is not none else '92 total' }}
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
           - type: template
             icon: mdi:glass-wine
             icon_color: pink
@@ -11309,7 +11309,7 @@ views:
               {{ (ready | int ~ ' ready now') if ready is not none else '70 ready now' }}
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
           - type: template
             icon: mdi:check-decagram-outline
             icon_color: amber
@@ -11318,7 +11318,7 @@ views:
               {{ (mature | int ~ ' mature') if mature is not none else '19 mature' }}
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
           - type: template
             icon: mdi:chart-line
             icon_color: blue
@@ -11327,7 +11327,7 @@ views:
               {{ (stabilizing | int ~ ' stabilizing') if stabilizing is not none else '35 stabilizing' }}
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
           - type: template
             icon: mdi:timer-sand
             icon_color: purple
@@ -11336,7 +11336,7 @@ views:
               {{ (hold | int ~ ' hold') if hold is not none else '12 hold' }}
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
 
       - type: grid
         columns: 2
@@ -11371,7 +11371,7 @@ views:
                 ]]]
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
             styles: *wine_screener_card_styles
             extra_styles: *wine_screener_card_extra
           - type: custom:button-card
@@ -11423,7 +11423,7 @@ views:
                 ]]]
             tap_action:
               action: url
-              url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+              url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
             styles: *wine_screener_card_styles
             extra_styles: *wine_screener_card_extra
 
@@ -11485,7 +11485,7 @@ views:
             ]]]
         tap_action:
           action: url
-          url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+          url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
         styles:
           <<: *wine_screener_card_styles
           grid:
@@ -11534,7 +11534,7 @@ views:
             ]]]
         tap_action:
           action: url
-          url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+          url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
         styles:
           <<: *wine_screener_card_styles
           grid:
@@ -11583,7 +11583,7 @@ views:
             ]]]
         tap_action:
           action: url
-          url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+          url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
         styles:
           <<: *wine_screener_card_styles
           grid:
@@ -11654,7 +11654,7 @@ views:
             ]]]
         tap_action:
           action: url
-          url_path: https://docs.google.com/spreadsheets/d/1XBYnqfFw7ggvTGqqeNdX6AaFtzQNf_lKnQHAzyPPA58/edit?usp=sharing
+          url_path: https://drive.google.com/file/d/1QUTqoGaUKtB8NF6mIte6ET7r7gpiLQgB/view?usp=drivesdk
         styles:
           <<: *wine_screener_card_styles
           grid:
