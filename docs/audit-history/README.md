@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-20 Somm full-screen menu](2026-12-20-somm-fullscreen-menu.md): approved soft pills and authenticated full-screen Wine/Mezcal menu; PDF retained as a link; live browser checks passed, physical iPhone gestures untested.
+
 - [2026-12-20 Somm menu inventory link](2026-12-20-somm-menu-inventory-link.md): Wine inventory actions open the stable private menu PDF; refresh and inventory authority preserved; live config and click destination verified.
 
 - [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): dedicated key created after confirmation; six cameras and closet connected with verified TLS and preserved entity IDs; real motion timestamp catch-up turned the closet light on, three-minute quiet shutoff verified; old conflicting HA entry retained disabled.
