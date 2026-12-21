@@ -26,6 +26,20 @@ const styles = `
     --calm-nav-height: 58px;
     --calm-nav-accent: #efcd96;
   }
+  .toolbar > .action-items > ha-dropdown:has(> #dashboardmenu) {
+    /* Keep a readable surface if backdrop filtering is unavailable. */
+    --card-background-color: var(--secondary-background-color, #0f172a);
+    --wa-color-surface-border: var(--divider-color, #334155);
+    --ha-color-on-neutral-normal: var(--secondary-text-color, #cbd5e1);
+    --wa-color-neutral-fill-normal: var(--divider-color, #293548);
+  }
+  @supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
+    .toolbar > .action-items > ha-dropdown:has(> #dashboardmenu)::part(menu) {
+      background-color: color-mix(in srgb, var(--card-background-color) 78%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+  }
   .calm-plaque, .calm-nav-label { display: none; }
   ha-tab-group-tab:has(> .calm-nav-symbol) > ha-icon { display: none; }
   .calm-nav-symbol { display: inline-grid; place-items: center; vertical-align: middle; }
@@ -48,11 +62,11 @@ const styles = `
       display: grid;
       place-items: center;
       grid-area: 1 / 2;
-      width: 62px;
-      height: 37px;
+      width: 68px;
+      height: 41px;
       color: #d0d8df;
     }
-    .calm-plaque svg { width: 62px; height: 37px; display: block; }
+    .calm-plaque svg { width: 100%; height: 100%; display: block; }
     .toolbar:has(> .calm-plaque) > ha-tab-group {
       grid-area: 2 / 1 / 2 / 4;
       width: 100%;

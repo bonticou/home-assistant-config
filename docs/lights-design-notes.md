@@ -233,7 +233,7 @@ shared guide’s hierarchy and restraint rules to give the mark its own space
 and keep the selected tab easy to identify.
 
 The live module is `www/calm-mobile-soft-line.js`. Register
-`/local/calm-mobile-soft-line.js?v=2` as a JavaScript module under
+`/local/calm-mobile-soft-line.js?v=5` as a JavaScript module under
 Settings → Dashboards → Resources after restoring the file on a new instance.
 It decorates the native six tabs on `/calm-mobile`, preserving their labels
 for assistive technology, tab navigation and the dashboard menu. The narrow
@@ -299,3 +299,32 @@ Trevor also asked to use the 45 on the iPhone app's opening screen. The iOS
 companion app bundles its launch image in the app and shows it before the
 dashboard loads. Replacing it requires a custom app build.
 [Home Assistant iOS launch storyboard](https://github.com/home-assistant/iOS/blob/main/Sources/App/Resources/Base.lproj/LaunchScreen.storyboard)
+
+### Frosted menu and larger plaque
+
+Trevor reported that the dashboard was visible through the three-dot menu and
+asked for blur confined to the box. The native dropdown uses the theme's
+translucent card color by default. The shared header module now gives its
+menu surface a 16-pixel backdrop blur and a 78% midnight tint, with an opaque
+fallback. The border uses the theme divider color and the highlighted row
+keeps the menu text and icons readable. The blur is on the dropdown's menu
+part, leaving the rows sharp and the dashboard outside the menu clear.
+Butterick's guidance on restrained borders supports using the tinted surface
+and a quiet edge to separate the menu from the page.
+[Rules and borders](https://practicaltypography.com/rules-and-borders.html)
+
+Trevor also asked for a slightly larger sign that takes up about the same
+overall space. The Stepped frame uses a 68 × 41 CSS-pixel box within the
+existing header row, using the space around the 45 for the larger drawing.
+
+Admin deployments `6f26daa6e61046b5afdd9695da38da48`,
+`512ce317fc5f49d7b6d4b676bffda2a5`, and
+`0b08591ff3c24e0fa7f0cb19878864b6` passed configuration validation and exact
+file readback. The final resource is `v=5`. Live Safari at about 384 CSS pixels
+showed the Home dashboard blurred through the menu and sharp outside it.
+All six menu items fit, keyboard focus moved between them, and Escape closed
+the menu. At about 320 CSS pixels the larger plaque fit above all six tabs
+on Lights. The iPhone companion app was unavailable for direct inspection.
+The theme colors give an estimated 8.47:1 label contrast over a white
+backdrop, or 6.62:1 in the focused row. Rolling back the last deployment and
+incrementing the resource version restores the opaque menu.
