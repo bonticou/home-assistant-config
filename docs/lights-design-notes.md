@@ -614,3 +614,11 @@ above **History details**. Both fit when expanded at 320 CSS pixels.
 Trevor confirmed Quick check with clock markers. The preview positions
 Noon, 6 PM, Midnight and 6 AM at their times in the rolling window, with
 Now at the right edge. Browser checks confirmed legibility at 320 pixels.
+
+Trevor moved “Last 24 hours” to the disclosure and removed the duplicate
+heading above the timeline. The approved Quick check sheet is live via
+deployment `3e0ee80c813b45c8912d4cc0114018d1` and the Casey resource `v=6`.
+The rolling timeline places local-time marks where there is room and shows
+gaps in recorded presence. Home Assistant validation, exact file readback,
+local timeline checks and the phone-width Safari disclosure check passed.
+The three original shortcut destinations were verified in the YAML.

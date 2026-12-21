@@ -2971,18 +2971,14 @@ views:
           entity_id: device_tracker.unifi_default_42_15_78_4a_d9_f8
         title: Casey
         dismiss_icon: mdi:close
-        initial_style: wide
-        popup_styles: &calm_popup_styles
+        popup_styles:
           - style: all
             styles: |
-              :host {
-                --primary-text-color: #f8fafc;
-                --secondary-text-color: #cbd5e1;
-              }
               ha-dialog {
-                --mdc-dialog-scrim-color: rgba(15, 23, 42, 0.44);
-                --dialog-backdrop-filter: blur(28px) saturate(180%);
-                --ha-dialog-border-radius: 30px;
+                --ha-dialog-surface-background: #0f1a29;
+                --dialog-backdrop-filter: none;
+                --mdc-dialog-scrim-color: rgba(2, 6, 14, 0.68);
+                --ha-dialog-border-radius: 23px;
               }
         card:
           type: vertical-stack
@@ -2990,131 +2986,83 @@ views:
             - type: custom:mushroom-template-card
               entity: device_tracker.unifi_default_42_15_78_4a_d9_f8
               primary: >-
-                {% set entity = 'device_tracker.unifi_default_42_15_78_4a_d9_f8' %}
-                {% if is_state(entity, 'home') %}
-                  Casey is home
-                {% elif is_state(entity, 'not_home') %}
-                  Casey is away
-                {% else %}
-                  Casey is {{ states(entity) | replace('_', ' ') | title }}
-                {% endif %}
+                {% set presence = states('device_tracker.unifi_default_42_15_78_4a_d9_f8') %}
+                {{ 'Home' if presence == 'home' else 'Away' if presence == 'not_home' else 'Presence unavailable' }}
               secondary: >-
-                {% set entity = 'device_tracker.unifi_default_42_15_78_4a_d9_f8' %}
-                {% set checked = relative_time(states[entity].last_updated) %}
-                {% set source = state_attr(entity, 'source_type') %}
-                {% if source == 'router' %}
-                  Router presence · last checked {{ checked }} ago
-                {% elif source == 'gps' %}
-                  GPS presence · last checked {{ checked }} ago
-                {% else %}
-                  Presence signal · last checked {{ checked }} ago
-                {% endif %}
-              icon: >-
-                {% set entity = 'device_tracker.unifi_default_42_15_78_4a_d9_f8' %}
-                {{ 'mdi:home-heart' if is_state(entity, 'home') else 'mdi:home-export-outline' }}
-              icon_color: >-
-                {% set entity = 'device_tracker.unifi_default_42_15_78_4a_d9_f8' %}
-                {{ 'teal' if is_state(entity, 'home') else 'grey' }}
-              multiline_secondary: true
-              fill_container: true
+                {% set tracker = states['device_tracker.unifi_default_42_15_78_4a_d9_f8'] %}
+                {% if tracker and tracker.state in ['home', 'not_home'] %}
+                  Since {{ as_local(tracker.last_changed).strftime('%-I:%M %p') if as_local(tracker.last_changed).date() == now().date() else as_local(tracker.last_changed).strftime('%b %-d, %-I:%M %p') }} · Home Wi-Fi
+                {% else %}Home Wi-Fi{% endif %}
               tap_action:
                 action: none
               card_mod:
-                style: &calm_popup_hero_style |
+                style: |
                   ha-card {
-                    border: none;
-                    box-shadow: 0 20px 44px rgba(2, 8, 23, 0.28);
-                    padding: 24px 22px 18px;
-                    border-radius: 28px;
-                    border: 1px solid rgba(148, 163, 184, 0.22);
-                    background:
-                      radial-gradient(circle at top right, rgba(45, 212, 191, 0.16), transparent 34%),
-                      linear-gradient(180deg, rgba(15, 23, 42, 0.90), rgba(15, 23, 42, 0.76));
-                    color: #f8fafc;
-                    --card-primary-color: #f8fafc;
-                    --card-secondary-color: #cbd5e1;
-                    --primary-text-color: #f8fafc;
-                    --secondary-text-color: #cbd5e1;
+                    border: 1px solid #293649;
+                    border-radius: 16px;
+                    background: radial-gradient(ellipse at 78% 0, #1b3244, #121d2c 74%);
+                    box-shadow: none;
                   }
-                  mushroom-shape-icon {
-                    --shape-color: rgba(255, 255, 255, 0.08) !important;
-                    --icon-color: #f8fafc !important;
+                  [slot="primary"] {
+                    font-size: 25px;
+                    font-weight: 620;
+                    line-height: 1.25;
                   }
-                  .primary {
-                    color: #f8fafc !important;
-                    font-size: 32px !important;
-                    font-weight: 560 !important;
-                    letter-spacing: 0;
-                  }
-                  .secondary {
-                    color: #cbd5e1 !important;
-                    font-size: 14px !important;
-                    line-height: 1.5 !important;
-                    opacity: 1 !important;
+                  [slot="secondary"] {
+                    color: #adb9ca;
+                    font-size: 12px;
                   }
             - type: horizontal-stack
               cards:
                 - type: custom:button-card
-                  name: Call Casey
-                  show_name: false
-                  icon: mdi:phone
+                  name: Call
+                  icon: mdi:phone-outline
                   tap_action:
                     action: url
                     url_path: "tel:+19084618400"
-                  styles: &casey_action_button_styles
+                  styles: &casey_quick_action
                     card:
-                      - border: 1px solid rgba(148, 163, 184, 0.20)
-                      - box-shadow: 0 14px 28px rgba(2, 8, 23, 0.20)
-                      - border-radius: 24px
-                      - padding: 12px 10px
-                      - min-height: 58px
-                      - background: linear-gradient(180deg, rgba(22, 101, 52, 0.34), rgba(15, 23, 42, 0.72))
+                      - background: '#172638'
+                      - border: "1px solid #293649"
+                      - border-radius: 12px
+                      - min-height: 44px
+                      - padding: 3px 4px
+                      - box-shadow: none
+                    grid:
+                      - grid-template-areas: '"i n"'
+                      - grid-template-columns: 16px max-content
+                      - justify-content: center
+                      - column-gap: 5px
+                    img_cell:
+                      - width: 16px
                     icon:
-                      - color: '#4ade80'
-                      - width: 28px
+                      - width: 16px
                     name:
-                      - color: '#f8fafc'
-                      - font-size: 14px
-                      - font-weight: 700
-                      - letter-spacing: 0
+                      - font-size: 12px
+                      - font-weight: 600
                 - type: custom:button-card
-                  name: Text Casey
-                  show_name: false
+                  name: Text
                   icon: mdi:message-text-outline
                   tap_action:
                     action: url
                     url_path: "sms:+19084618400"
                   styles:
-                    <<: *casey_action_button_styles
-                    card:
-                      - border: 1px solid rgba(148, 163, 184, 0.20)
-                      - box-shadow: 0 14px 28px rgba(2, 8, 23, 0.20)
-                      - border-radius: 24px
-                      - padding: 12px 10px
-                      - min-height: 58px
-                      - background: linear-gradient(180deg, rgba(37, 99, 235, 0.34), rgba(15, 23, 42, 0.72))
-                    icon:
-                      - color: '#38bdf8'
-                      - width: 28px
+                    <<: *casey_quick_action
                 - type: custom:button-card
-                  name: Track Casey
-                  show_name: false
-                  icon: mdi:map-marker-radius-outline
+                  name: Find My
+                  icon: mdi:map-marker-outline
                   tap_action:
                     action: url
                     url_path: "findmy://friends"
                   styles:
-                    <<: *casey_action_button_styles
-                    card:
-                      - border: 1px solid rgba(148, 163, 184, 0.20)
-                      - box-shadow: 0 14px 28px rgba(2, 8, 23, 0.20)
-                      - border-radius: 24px
-                      - padding: 12px 10px
-                      - min-height: 58px
-                      - background: linear-gradient(180deg, rgba(124, 58, 237, 0.30), rgba(15, 23, 42, 0.72))
+                    <<: *casey_quick_action
                     icon:
-                      - color: '#c4b5fd'
-                      - width: 28px
+                      - width: 16px
+                      - color: 'var(--calm-pale-yellow, #efcd96)'
+                    name:
+                      - font-size: 12px
+                      - font-weight: 600
+                      - color: 'var(--calm-pale-yellow, #efcd96)'
             - type: custom:casey-presence-timeline-card
               entity: device_tracker.unifi_default_42_15_78_4a_d9_f8
               hours: 24
@@ -3312,7 +3260,18 @@ views:
         title: Weather
         dismiss_icon: mdi:close
         initial_style: wide
-        popup_styles: *calm_popup_styles
+        popup_styles: &calm_popup_styles
+          - style: all
+            styles: |
+              :host {
+                --primary-text-color: #f8fafc;
+                --secondary-text-color: #cbd5e1;
+              }
+              ha-dialog {
+                --mdc-dialog-scrim-color: rgba(15, 23, 42, 0.44);
+                --dialog-backdrop-filter: blur(28px) saturate(180%);
+                --ha-dialog-border-radius: 30px;
+              }
         card:
           type: vertical-stack
           cards:
@@ -4869,7 +4828,38 @@ views:
               tap_action:
                 action: none
               card_mod:
-                style: *calm_popup_hero_style
+                style: &calm_popup_hero_style |
+                  ha-card {
+                    border: none;
+                    box-shadow: 0 20px 44px rgba(2, 8, 23, 0.28);
+                    padding: 24px 22px 18px;
+                    border-radius: 28px;
+                    border: 1px solid rgba(148, 163, 184, 0.22);
+                    background:
+                      radial-gradient(circle at top right, rgba(45, 212, 191, 0.16), transparent 34%),
+                      linear-gradient(180deg, rgba(15, 23, 42, 0.90), rgba(15, 23, 42, 0.76));
+                    color: #f8fafc;
+                    --card-primary-color: #f8fafc;
+                    --card-secondary-color: #cbd5e1;
+                    --primary-text-color: #f8fafc;
+                    --secondary-text-color: #cbd5e1;
+                  }
+                  mushroom-shape-icon {
+                    --shape-color: rgba(255, 255, 255, 0.08) !important;
+                    --icon-color: #f8fafc !important;
+                  }
+                  .primary {
+                    color: #f8fafc !important;
+                    font-size: 32px !important;
+                    font-weight: 560 !important;
+                    letter-spacing: 0;
+                  }
+                  .secondary {
+                    color: #cbd5e1 !important;
+                    font-size: 14px !important;
+                    line-height: 1.5 !important;
+                    opacity: 1 !important;
+                  }
             - type: custom:mushroom-template-card
               entity: binary_sensor.garage_close_hazard_active
               primary: Watched signals
