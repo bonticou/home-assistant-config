@@ -775,3 +775,9 @@ scene service targets matched the prior YAML after resolving aliases.
 Deployment `53c9870b3c8b4b959b38c6c58f0616a4` passed HA validation and exact
 readback. Safari at 390 CSS pixels verified the layout, quiet borders,
 inset close and backdrop dismissal. The scene scripts were not run in QA.
+
+Trevor switched the live popup to Scene list. Evening, TV, Bedtime and
+All off use full-width rows with aligned labels and quiet separators.
+Deployment `5026fe0318c540f7b65cede3501bcf92` passed HA validation and
+exact readback. Safari at 390 CSS pixels verified the four rows and
+backdrop dismissal. The four existing scene targets were checked in YAML.

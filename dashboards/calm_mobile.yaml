@@ -1228,57 +1228,61 @@ views:
               title: Lights
               card_mod:
                 style: *home_somm_heading
-            - type: custom:button-card
-              name: Evening
-              label: Soft evening glow
-              icon: mdi:weather-sunset
-              entity: input_select.lighting_active_scene
-              show_state: false
-              show_label: true
-              tap_action:
-                action: call-service
-                service: script.turn_on
-                service_data:
-                  entity_id: script.lights_evening_scene
-              styles: &home_lights_scene_button_styles
-                card:
-                  - min-height: 62px
-                  - padding: 9px 11px
-                  - border-radius: 13px
-                  - border: '1px solid #6d5d45'
-                  - background: linear-gradient(110deg, #2c2626, #18212e)
-                  - box-shadow: none
-                  - text-align: left
-                grid:
-                  - grid-template-areas: '"i n" "i l"'
-                  - grid-template-columns: 20px minmax(0, 1fr)
-                  - grid-template-rows: min-content min-content
-                  - column-gap: 9px
-                  - align-content: center
-                icon:
-                  - width: 18px
-                  - color: 'var(--calm-pale-yellow, #efcd96)'
-                name:
-                  - justify-self: start
-                  - font-size: 14px
-                  - font-weight: 550
-                label:
-                  - justify-self: start
-                  - margin-top: 2px
-                  - color: '#aebacc'
-                  - font-size: 11px
-                  - line-height: 1.3
-                  - white-space: normal
-              state:
-                - value: "Evening"
-                  styles:
-                    card:
-                      - border: '1px solid #aa8c60'
-                      - background: '#352b27'
-            - type: grid
-              columns: 2
-              square: false
+            - type: vertical-stack
+              card_mod:
+                style: |
+                  :host {
+                    --vertical-stack-card-gap: 0px;
+                    --stack-card-gap: 0px;
+                  }
               cards:
+                - type: custom:button-card
+                  name: Evening
+                  label: Soft evening glow
+                  icon: mdi:weather-sunset
+                  entity: input_select.lighting_active_scene
+                  show_state: false
+                  show_label: true
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.lights_evening_scene
+                  styles: &home_lights_scene_button_styles
+                    card:
+                      - min-height: 55px
+                      - padding: 9px 11px
+                      - border-radius: 0
+                      - border: 0
+                      - border-bottom: '1px solid #283242'
+                      - background: transparent
+                      - box-shadow: none
+                      - text-align: left
+                    grid:
+                      - grid-template-areas: '"i n" "i l"'
+                      - grid-template-columns: 20px minmax(0, 1fr)
+                      - grid-template-rows: min-content min-content
+                      - column-gap: 9px
+                      - align-content: center
+                    icon:
+                      - width: 18px
+                      - color: 'var(--calm-pale-yellow, #efcd96)'
+                    name:
+                      - justify-self: start
+                      - font-size: 14px
+                      - font-weight: 550
+                    label:
+                      - justify-self: start
+                      - margin-top: 2px
+                      - color: '#aebacc'
+                      - font-size: 11px
+                      - line-height: 1.3
+                      - white-space: normal
+                  state:
+                    - value: "Evening"
+                      styles:
+                        card:
+                          - background: '#352b27'
                 - type: custom:button-card
                   name: TV
                   label: TV lighting
@@ -1293,14 +1297,6 @@ views:
                       entity_id: script.lights_tv_scene
                   styles:
                     <<: *home_lights_scene_button_styles
-                    card: &lights_quick_secondary_surface
-                      - min-height: 57px
-                      - padding: 9px 10px
-                      - border-radius: 13px
-                      - border: '1px solid #283242'
-                      - background: '#142130'
-                      - box-shadow: none
-                      - text-align: left
                     icon:
                       - width: 18px
                       - color: '#93ccd8'
@@ -1308,7 +1304,6 @@ views:
                     - value: "TV"
                       styles:
                         card:
-                          - border: '1px solid #608b9a'
                           - background: '#1b3040'
                 - type: custom:button-card
                   name: Bedtime
@@ -1324,7 +1319,6 @@ views:
                       entity_id: script.lights_bedtime_scene
                   styles:
                     <<: *home_lights_scene_button_styles
-                    card: *lights_quick_secondary_surface
                     icon:
                       - width: 18px
                       - color: '#b0a5e0'
@@ -1332,41 +1326,36 @@ views:
                     - value: "Bedtime"
                       styles:
                         card:
-                          - border: '1px solid #8579ad'
                           - background: '#28273d'
-            - type: custom:button-card
-              name: All off
-              icon: mdi:lightbulb-off-outline
-              entity: input_select.lighting_active_scene
-              show_state: false
-              tap_action:
-                action: call-service
-                service: script.turn_on
-                service_data:
-                  entity_id: script.lights_all_off_scene
-              styles:
-                <<: *home_lights_scene_button_styles
-                card:
-                  - min-height: 44px
-                  - padding: 5px 11px
-                  - border: 1px solid transparent
-                  - border-radius: 13px
-                  - background: transparent
-                  - box-shadow: none
-                grid:
-                  - grid-template-areas: '"i n"'
-                  - grid-template-columns: 20px minmax(0, 1fr)
-                  - column-gap: 9px
-                  - align-items: center
-                icon:
-                  - width: 18px
-                  - color: '#aebacc'
-              state:
-                - value: "All off"
+                - type: custom:button-card
+                  name: All off
+                  label: House lights down
+                  icon: mdi:lightbulb-off-outline
+                  entity: input_select.lighting_active_scene
+                  show_state: false
+                  show_label: true
+                  tap_action:
+                    action: call-service
+                    service: script.turn_on
+                    service_data:
+                      entity_id: script.lights_all_off_scene
                   styles:
+                    <<: *home_lights_scene_button_styles
                     card:
-                      - border: '1px solid #4b5e74'
-                      - background: '#172536'
+                      - min-height: 55px
+                      - padding: 9px 11px
+                      - border: 0
+                      - background: transparent
+                      - box-shadow: none
+                      - text-align: left
+                    icon:
+                      - width: 18px
+                      - color: '#aebacc'
+                  state:
+                    - value: "All off"
+                      styles:
+                        card:
+                          - background: '#172536'
 
       - type: custom:popup-card
         popup_card_id: climate-quick-popup
