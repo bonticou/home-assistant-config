@@ -233,12 +233,12 @@ shared guide’s hierarchy and restraint rules to give the mark its own space
 and keep the selected tab easy to identify.
 
 The live module is `www/calm-mobile-soft-line.js`. Register
-`/local/calm-mobile-soft-line.js?v=1` as a JavaScript module under
+`/local/calm-mobile-soft-line.js?v=2` as a JavaScript module under
 Settings → Dashboards → Resources after restoring the file on a new instance.
-It decorates only the native six tabs on `/calm-mobile`, preserving their
-labels for assistive technology, tab navigation, sidebar control and dashboard
-menu. The narrow layout centers the plaque above a full-width row with six
-visible labels. The existing YAML icons are the fallback. To undo the change,
+It decorates the native six tabs on `/calm-mobile`, preserving their labels
+for assistive technology, tab navigation and the dashboard menu. The narrow
+layout centers the plaque above a full-width row with six visible labels.
+The existing YAML icons are the fallback. To undo the whole Soft line change,
 remove the resource registration, refresh the dashboard and use the guarded
 admin rollback for the module if needed.
 
@@ -263,7 +263,6 @@ The original sign is the visual authority. The checked Vignelli and Butterick
 principles support preserving the sign's hierarchy and the space around its
 lettering. The private, front-facing study was inspected at full size and at
 phone width. Its close-up shows the same numeral paths as the full plaque.
-The refinement is under review. The live dashboard still uses the earlier mark.
 
 ### Monochrome block logo options
 
@@ -279,4 +278,24 @@ neutral, with its moldings doing the work of the original color and relief.
 The three treatments are shown centered above the Soft line tabs at the same
 62-pixel width, with an enlargement for inspecting the molding. Browser checks
 at 320 and 390 pixels confirmed the marks fit and stay centered with the menu
-glyph omitted. These are design options for review.
+glyph omitted.
+
+### Live Stepped frame
+
+Trevor chose Stepped frame and asked to remove the upper-left menu icon. The
+mobile header uses the selected two-rail molding and the traced 45 at
+62 × 37 CSS pixels in cool silver. The narrow layout hides the left menu
+button. The right dashboard menu and the six labeled tabs remain available.
+
+Admin deployment `a8dff8c955b34496a02a72cd19d67163` passed Home Assistant
+validation and exact file readback. The resource advanced to `v=2`. At about
+320 CSS pixels, live Safari showed the centered plaque, all six labels and
+the right menu, with the left button absent. Navigation from Lights to Wine
+and back passed. Direct inspection in the iOS companion app was unavailable.
+To restore the preceding mark, use the guarded rollback for this deployment
+and increment the resource version to load the restored module.
+
+Trevor also asked to use the 45 on the iPhone app's opening screen. The iOS
+companion app bundles its launch image in the app and shows it before the
+dashboard loads. Replacing it requires a custom app build.
+[Home Assistant iOS launch storyboard](https://github.com/home-assistant/iOS/blob/main/Sources/App/Resources/Base.lproj/LaunchScreen.storyboard)
