@@ -793,3 +793,14 @@ the shared visual guide's hierarchy and grouping principles, equipment
 activity and humidity share a quiet line, while Kitchen's control-sensor
 role appears with its reading. At 320 CSS pixels both mockups fit with
 their disclosures expanded, and simulated target adjustment worked.
+
+Trevor declined both initial thermostat layouts and asked for a stronger
+design pass. Thermostat face treats the popup as an appliance, with one
+large current reading and direct target controls beneath it. Temperature
+rail shows the gap from the floor average to the target on a labeled
+scale. Room readings brings the Kitchen control sensor and Dining Room
+readings forward in a table with aligned temperatures and humidity. The
+shared guide's hierarchy and alignment principles distinguish measurements,
+equipment activity, and controls without stacking framed surfaces.
+Browser checks at 320 CSS pixels covered layout, room disclosure, simulated
+target changes, and dismissal. These are design proposals.
