@@ -781,3 +781,15 @@ All off use full-width rows with aligned labels and quiet separators.
 Deployment `5026fe0318c540f7b65cede3501bcf92` passed HA validation and
 exact readback. Safari at 390 CSS pixels verified the four rows and
 backdrop dismissal. The four existing scene targets were checked in YAML.
+
+### Main Floor thermostat popup concepts
+
+Trevor specified that the Main Floor popup should retain the Ecobee
+influence. Thermostat glance keeps the large, centered current reading and
+labels it as the floor average. Side by side compares the reading and
+target and opens with the room sensors visible. Both use the established
+midnight panel, one inset close button, and restrained color. Following
+the shared visual guide's hierarchy and grouping principles, equipment
+activity and humidity share a quiet line, while Kitchen's control-sensor
+role appears with its reading. At 320 CSS pixels both mockups fit with
+their disclosures expanded, and simulated target adjustment worked.
