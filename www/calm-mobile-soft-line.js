@@ -102,6 +102,14 @@ const styles = `
       line-height: 12px;
       white-space: nowrap;
     }
+    .toolbar:has(> .calm-plaque) ha-tab-group-tab:has(> .calm-nav-symbol):focus-visible {
+      --wa-focus-ring: none;
+    }
+    .toolbar:has(> .calm-plaque) ha-tab-group-tab:focus-visible > .calm-nav-label {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
     .toolbar:has(> .calm-plaque) ha-tab-group-tab:is([active], [aria-selected="true"]) .calm-nav-symbol {
       color: var(--calm-nav-accent);
       background: #251f1d;

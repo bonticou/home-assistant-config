@@ -233,7 +233,7 @@ shared guide’s hierarchy and restraint rules to give the mark its own space
 and keep the selected tab easy to identify.
 
 The live module is `www/calm-mobile-soft-line.js`. Register
-`/local/calm-mobile-soft-line.js?v=5` as a JavaScript module under
+`/local/calm-mobile-soft-line.js?v=6` as a JavaScript module under
 Settings → Dashboards → Resources after restoring the file on a new instance.
 It decorates the native six tabs on `/calm-mobile`, preserving their labels
 for assistive technology, tab navigation and the dashboard menu. The narrow
@@ -503,3 +503,25 @@ change to the greeting and weather cards, and device inventory coverage
 passed. Safari verification at approximately 320 and 384 CSS pixels showed
 the italic greeting beside 42°, with “Feels like 42° · 61% humidity” beneath
 the Chestnut Ridge phrase. Both weather taps opened the forecast.
+
+### Cameras section concepts
+
+Trevor liked the camera grid and asked for mockups that carry forward the
+Chestnut Ridge weather card's visual language. The comparison uses the same
+six camera views and the same Garage event across the three designs.
+
+- **Status card** matches the weather card's midnight gradient, 18-pixel
+  corners and two-line hierarchy. The location leads and the elapsed time
+  sits below it. Camera names sit at a consistent edge over a fade.
+- **Motion tile** brings the last motion event into its camera's caption.
+  The grid keeps all six positions stable. A door event with no matching
+  tile would still need a section-level status line.
+- **Featured** gives the latest camera more space, with its location and
+  elapsed time in a weather-style caption. The other five remain in the
+  grid. The feature's position would change as new events arrive.
+
+The copy hierarchy and common alignment follow the shared style guide and
+[Butterick's spacing guidance](https://practicaltypography.com/space-above-and-below.html).
+The carousel passed its static check and all six previews and captions fit
+in each variant across 320-, 390- and 736-pixel browser viewports. The camera
+layouts are proposals.
