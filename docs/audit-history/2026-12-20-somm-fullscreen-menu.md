@@ -70,3 +70,12 @@ Native deployment/config validation and exact live readback passed without reloa
 PDF v12 suppresses a group separator/gap when the group begins a page while retaining in-page regional/state rules and headings with their first entries. The document reduces from 37 to 36 pages; all 36 rendered pages were reviewed, all 34 continuation page-start checks pass, and editorial identities/quantities/exclusions are unchanged. Verified v11 was archived before in-place replacement; Drive hash, private ownership and folders were read back.
 
 Trevor also directed main Somm to refresh paired menus after completed inventory additions/removals. Main Somm saved actual adoption and a checked post-inventory runbook; it distinguishes verified Sheet success, HA snapshot/menu and PDF outcomes, preserves bottle-write approval, and installs no arbitrary external-Sheet watcher or polling schedule. No bottle transaction or detail edits were performed by this release. Detailed receipts remain in Somm's private record. Existing unrelated edits preserved; local commit only, no public push.
+
+
+## Concise Saint-Émilion guest labels
+
+Trevor found the newly detailed Grand Cru qualifier on Mondot inconsistent and unnecessary for the guest menu. Saint-Émilion guest labels now omit that qualifier consistently on Mondot and Larcis Ducasse in regional/readiness views and the matched PDF. This is a presentation rule only: precise source appellations,all inventory identities/quantities/phases and other bottle/spirit details remain. The source Sheet was not edited. The rule is shared by the maintained builders;other classification identities are not blanket-stripped.
+
+Native scoped deployment/config validation and exact live readback passed without reload/restart. Safari verified both wine views and the simplified Mondot line;the task tab was closed,seven original tabs and starting Tools/template work preserved. Existing styles,fonts,logo,sort behavior,CSP/sandbox and other dashboard settings are unchanged. All 125 Somm tests,Node syntax and maintained-builder article checks pass.
+
+PDF v15 retains 37 pages and the v14 source capture. All 35 unaffected page renders are pixel-identical;only the two expected wine pages differ,and both were visually reviewed. Verified v14 was archived before in-place replacement,with uploaded/archive hashes,parent folders and private Trevor ownership read back. Detailed evidence remains in Somm's private release record. Existing unrelated work preserved;local commit only,no public push.
