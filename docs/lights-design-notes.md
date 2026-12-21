@@ -525,3 +525,25 @@ The copy hierarchy and common alignment follow the shared style guide and
 The carousel passed its static check and all six previews and captions fit
 in each variant across 320-, 390- and 736-pixel browser viewports. The camera
 layouts are proposals.
+
+Trevor selected **Status card** and asked for the camera images to stay clear
+of a fade. The live layout puts every name below its preview. The six frames
+use the native Picture Entity card with the full image contained in a 16:9
+preview. Room names and their photos share one tap target. The motion card
+uses the same background, border, radius and text styles as the weather
+card. It leads with the location and gives elapsed time its own line.
+
+Deployment `60269d7e51164086a98392a65c7a1767` installed the status and grid.
+Live Safari inspection found that the native footer styling still shaded the
+bottom of the previews. Deployment `1cbb433caf464bad877e76fd0ea700c7`
+gave the caption its own strip with a more specific rule. Home Assistant
+validation and exact readback passed for both deployments. Safari at
+approximately 320 and 384 CSS pixels showed edge-to-edge camera previews
+above their captions and confirmed that tapping the Front Yard caption
+opened its camera. YAML checks preserved the six camera targets and actions.
+
+Trevor also requested original motion icon ideas. **Viewfinder** frames a
+moving point, **Radar sweep** shows a sensor ping, and **Motion trail** uses
+short lines and a directional mark. Their rounded strokes follow the Soft
+line icons in the navigation. All three fit at their intended 25-pixel size
+in a 320-pixel browser viewport. The icon designs remain proposals.
