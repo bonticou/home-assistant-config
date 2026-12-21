@@ -604,3 +604,7 @@ grouped actions follow the shared visual style guide and
 [Butterick's spacing guidance](https://practicaltypography.com/space-above-and-below.html).
 Browser checks at 320 and 390 pixels covered layout, history disclosure,
 local shortcut feedback and reopening the sheet. These are design proposals.
+
+Trevor selected **Quick check**. The sheet leads with Casey's reported
+home or away state and when the router reported the change. It keeps Call,
+Text and Find My visible and places the 24-hour history under a disclosure.
