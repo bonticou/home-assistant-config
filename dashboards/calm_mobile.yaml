@@ -2750,7 +2750,7 @@ views:
               {% set ns.active = true %}
             {% endif %}
           {% endfor %}
-          {{ 'amber' if ns.active else '#c2ad89' }}
+          {{ 'amber' if ns.active else '#b7c1d0' }}
         tap_action:
           action: none
         card_mod:

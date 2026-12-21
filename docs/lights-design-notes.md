@@ -581,3 +581,9 @@ were refreshed as `v=7`, `v=3`, `v=47` and `v=7`, respectively. Safari at
 approximately 320 and 384 CSS pixels showed the sun matching the Home tab,
 the traced elapsed-motion icon, the Lights view, the Alerts active pill and
 the Wine status icon. The camera event remained elapsed during inspection.
+
+Trevor confirmed that an hour-old event should register as elapsed at a
+glance. Deployment `87bdd10ee6654480976939c56dec1312` restored silver
+(`#b7c1d0`) for elapsed motion and kept pale gold for active motion. Home
+Assistant validation and exact readback passed, and Safari at about 384 CSS
+pixels showed the hour-old Garage event in silver.
