@@ -644,3 +644,10 @@ close button together in the available height, with scrolling when the
 expanded history needs more room. Configuration validation and exact
 readback passed. Safari verified centering in a taller view, accessible
 history rows on a shorter phone-width view, and the close button.
+
+Trevor refined the placement so the popup starts about a third of the way
+down the screen. The dismissal mockups compare a close icon inside the
+header, a Done button below the history, and tapping the frosted backdrop.
+The inset control keeps dismissal visible near the title and leaves the
+timeline and disclosure grouped together. All three previews opened and
+dismissed in a 320 CSS pixel browser viewport.
