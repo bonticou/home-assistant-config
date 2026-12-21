@@ -547,3 +547,10 @@ moving point, **Radar sweep** shows a sensor ping, and **Motion trail** uses
 short lines and a directional mark. Their rounded strokes follow the Soft
 line icons in the navigation. All three fit at their intended 25-pixel size
 in a 320-pixel browser viewport. The icon designs remain proposals.
+
+Trevor rejected those three directions and supplied a close-up of a ball
+with horizontal speed lines. The new drawing follows that silhouette with
+an open circle, two tangent strokes and three short trailing lines. Rounded
+ends match Soft line. The drawing uses subdued silver for an elapsed event
+and teal during active motion. The preview passed the static check and
+both states fit at a 25-pixel icon size in a 320-pixel browser viewport.
