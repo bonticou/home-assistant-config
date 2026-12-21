@@ -49,6 +49,12 @@ const styles = `
   .room-name strong { display: block; font-size: 16px; font-weight: 600; }
   .room-name small { display: block; margin-top: 3px; }
   .room-name small, .value { color: var(--midnight-muted); font-size: 12px; }
+  .room-off { color: var(--midnight-muted); opacity: .75; line-height: 0; }
+  .room-off ha-icon { --mdc-icon-size: 16px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .room > summary .value { font-size: 14px; }
   .room-body { padding: 0 16px 8px; }
@@ -195,15 +201,19 @@ class LightsRoomFocusCard extends HTMLElement {
     const heading = element("span", "room-name");
     const status = element("small");
     const value = element("span", "value");
+    const off = element("span", "room-off");
+    const offLabel = element("span", "sr-only", "Lights off");
+    off.append(icon("mdi:lightbulb-off-outline"), offLabel);
+    off.hidden = true;
     heading.append(element("strong", "", room.name), status);
     summary.append(heading);
     if (room.group) summary.append(value);
-    summary.append(icon("mdi:chevron-down", "chevron"));
+    summary.append(off, icon("mdi:chevron-down", "chevron"));
     const body = element("div", "room-body");
     if (room.group) body.append(this._light(room.group, room.name, true));
     for (const light of room.lights) body.append(this._light(light, room.name));
     panel.append(summary, body);
-    this.rooms.push({room, status, value});
+    this.rooms.push({room, status, value, off, offLabel});
     return panel;
   }
 
@@ -259,14 +269,23 @@ class LightsRoomFocusCard extends HTMLElement {
         button.disabled = !lightStatus(states[scene.entity]).available;
       }
     }
-    for (const {room, status, value} of this.rooms) {
+    for (const {room, status, value, off, offLabel} of this.rooms) {
       if (!room.lights.some(light => changed(light.entity)) && !(room.group && changed(room.group.entity))) continue;
       const individual = room.lights.map(light => lightStatus(states[light.entity]));
       const on = individual.filter(light => light.on).length;
       const offline = individual.filter(light => !light.available).length;
-      const count = on ? `${on} ${on === 1 ? "light" : "lights"} on` : "Lights off";
-      status.textContent = offline === individual.length ? "Unavailable" : `${count}${offline ? ` · ${offline} unavailable` : ""}`;
-      if (room.group) value.textContent = lightStatus(states[room.group.entity]).label;
+      const allUnavailable = offline === individual.length;
+      const group = room.group ? lightStatus(states[room.group.entity]) : null;
+      const count = on ? `${on} ${on === 1 ? "light" : "lights"} on` : "";
+      const availability = allUnavailable ? "Unavailable" : offline ? `${offline} unavailable` : "";
+      status.textContent = [count, availability].filter(Boolean).join(" · ");
+      status.hidden = !status.textContent;
+      off.hidden = Boolean(on || allUnavailable || group?.on);
+      offLabel.textContent = offline ? "Available lights off" : "Lights off";
+      if (group) {
+        value.textContent = group.label;
+        value.hidden = group.label === "Off" || (allUnavailable && !group.available);
+      }
     }
     for (const {light, panel, power, value, dimmer, unavailable, group} of this.lights) {
       if (!changed(light.entity)) continue;

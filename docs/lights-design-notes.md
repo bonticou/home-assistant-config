@@ -138,7 +138,7 @@ switch toggle. The per-light details button opens the corresponding HA panel.
 The card is in `www/lights-room-focus-card.js` and its entities are configured
 on the `lights` view of `dashboards/calm_mobile.yaml`. The live Lovelace resource
 mode uses UI registration. For a restore on a fresh installation, add
-`/local/lights-room-focus-card.js?v=1` as a JavaScript module under
+`/local/lights-room-focus-card.js?v=2` as a JavaScript module under
 Settings → Dashboards → Resources before loading the view. Raise that version
 when serving changed card code to existing clients.
 
@@ -160,3 +160,19 @@ was not available for direct inspection.
 For rollback, restore the dashboard deployment first, then remove the Lovelace
 resource registration and roll back the card file. Use the guarded admin
 rollback so intervening live changes are detected before any restore.
+
+### Quieter off state
+
+Trevor asked to replace the visible “Lights off” text in room summaries with a
+quiet icon after reviewing the live page on his phone. A muted, crossed-out bulb
+now sits beside the disclosure chevron when the available lights are all off.
+The room name stays vertically centered when it has no visible status text.
+Assistive technology still gets an off-state label, and unavailable lights keep
+their explicit text. This follows the restraint and alignment principles above.
+
+This card-only update passed Home Assistant validation and exact file readback
+under deployment `767805a32ccc4ebd9c5387651e66fd9e`. The resource URL advanced
+to `v=2` for fresh loads. A targeted state check covered off, partially
+unavailable, on, and fully unavailable rooms. Safari confirmed the icon at
+phone width, the accessible label, and the separate unavailable status on the
+live dashboard.
