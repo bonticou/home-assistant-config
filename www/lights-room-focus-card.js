@@ -17,7 +17,7 @@ const styles = `
   [hidden] { display: none !important; }
   button, summary { color: inherit; font: inherit; cursor: pointer; }
   button:focus-visible, summary:focus-visible, input:focus-visible {
-    outline: 2px solid #d8b777;
+    outline: 2px solid var(--calm-pale-yellow, #efcd96);
     outline-offset: -2px;
   }
   h1, h2, p { margin: 0; }
@@ -29,7 +29,7 @@ const styles = `
     padding: 8px 11px; background: var(--midnight-surface);
     border: 1px solid var(--midnight-line); border-radius: 13px; text-align: left;
   }
-  .scene[aria-pressed="true"] { background: #22191c; border-color: #ac8037; color: #f2d7a4; }
+  .scene[aria-pressed="true"] { background: #22191c; border-color: rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.60); color: var(--calm-pale-yellow, #efcd96); }
   .check { visibility: hidden; margin-left: auto; font-size: 12px; }
   .scene[aria-pressed="true"] .check { visibility: visible; }
   ha-icon { --mdc-icon-size: 18px; flex: none; }

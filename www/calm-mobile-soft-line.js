@@ -21,10 +21,30 @@ const labels = {
   wine: "Wine",
 };
 
+// Traced from the supplied speed-lines reference. Filled strokes are used
+// because Home Assistant's custom icon registry takes one SVG path.
+const motionIcon = {
+  viewBox: "126 102 44 44",
+  path: [
+    "M167.7 123.7a11.3 11.3 0 1 1 -22.6 0a11.3 11.3 0 1 1 22.6 0ZM165.4 123.7a9 9 0 1 0 -18 0a9 9 0 1 0 18 0Z",
+    "M136 112.4H156.4a1.15 1.15 0 0 1 0 2.3H136a1.15 1.15 0 0 1 0-2.3Z",
+    "M133 119.2H142.5a1.15 1.15 0 0 1 0 2.3H133a1.15 1.15 0 0 1 0-2.3Z",
+    "M129 126H135.4a1.15 1.15 0 0 1 0 2.3H129a1.15 1.15 0 0 1 0-2.3Z",
+    "M140.1 126H146.9a1.15 1.15 0 0 1 0 2.3H140.1a1.15 1.15 0 0 1 0-2.3Z",
+    "M139 132.7H156.4a1.15 1.15 0 0 1 0 2.3H139a1.15 1.15 0 0 1 0-2.3Z",
+  ].join(" "),
+};
+
+(window.customIcons ??= {}).calm = {
+  async getIcon(name) {
+    return name === "motion" ? motionIcon : { path: "" };
+  },
+};
+
 const styles = `
   :host {
     --calm-nav-height: 58px;
-    --calm-nav-accent: #efcd96;
+    --calm-nav-accent: var(--calm-pale-yellow, #efcd96);
   }
   .toolbar > .action-items > ha-dropdown:has(> #dashboardmenu) {
     /* Keep a readable surface if backdrop filtering is unavailable. */

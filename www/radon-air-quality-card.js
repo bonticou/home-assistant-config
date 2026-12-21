@@ -143,7 +143,7 @@ class RadonAirQualityCard extends HTMLElement {
       return { label: "Action band", className: "high", color: "#ef4444", copy: "Basement radon is high enough to deserve attention if it stays here." };
     }
     if (value >= 2.7) {
-      return { label: "Watch", className: "watch", color: "#fbbf24", copy: "Basement radon is elevated; the longer trend matters most." };
+      return { label: "Watch", className: "watch", color: "var(--radon-yellow)", copy: "Basement radon is elevated; the longer trend matters most." };
     }
     return { label: "Good", className: "good", color: "#4ade80", copy: "Basement air is in the good range." };
   }
@@ -179,7 +179,7 @@ class RadonAirQualityCard extends HTMLElement {
           display: block;
           color: #f8fafc;
           --radon-green: #4ade80;
-          --radon-yellow: #fbbf24;
+          --radon-yellow: var(--calm-pale-yellow, #efcd96);
           --radon-red: #ef4444;
           --radon-ink: rgba(248, 250, 252, 0.92);
           --radon-muted: rgba(226, 232, 240, 0.64);
@@ -289,7 +289,7 @@ class RadonAirQualityCard extends HTMLElement {
           stroke-width: 1;
         }
         .threshold-watch {
-          stroke: rgba(251, 191, 36, 0.78);
+          stroke: rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.78);
           stroke-width: 1;
         }
         .threshold-high {
@@ -486,7 +486,7 @@ class RadonAirQualityCard extends HTMLElement {
           <line class="threshold-high" x1="${pad.left}" x2="${pad.left + innerWidth}" y1="${yFor(4)}" y2="${yFor(4)}"></line>
           <line class="threshold-watch" x1="${pad.left}" x2="${pad.left + innerWidth}" y1="${yFor(2.7)}" y2="${yFor(2.7)}"></line>
           <text class="threshold-label" fill="#ef4444" x="${pad.left}" y="${yFor(4) - 16}">4.0</text>
-          <text class="threshold-label" fill="#fbbf24" x="${pad.left}" y="${yFor(2.7) - 16}">2.7</text>
+          <text class="threshold-label" fill="var(--radon-yellow)" x="${pad.left}" y="${yFor(2.7) - 16}">2.7</text>
           ${yLabels.map((value) => `
             <g>
               <rect class="axis-pill" x="${pad.left + innerWidth + 18}" y="${yFor(value) - 16}" width="54" height="32" rx="16"></rect>
@@ -538,7 +538,7 @@ class RadonAirQualityCard extends HTMLElement {
   renderThresholdLine(path, ids) {
     return `
       <g clip-path="url(#${ids.good})"><path class="radon-line" d="${path}" stroke="#4ade80"></path></g>
-      <g clip-path="url(#${ids.watch})"><path class="radon-line" d="${path}" stroke="#fbbf24"></path></g>
+      <g clip-path="url(#${ids.watch})"><path class="radon-line" d="${path}" stroke="var(--radon-yellow)"></path></g>
       <g clip-path="url(#${ids.high})"><path class="radon-line" d="${path}" stroke="#ef4444"></path></g>
     `;
   }

@@ -138,7 +138,7 @@ switch toggle. The per-light details button opens the corresponding HA panel.
 The card is in `www/lights-room-focus-card.js` and its entities are configured
 on the `lights` view of `dashboards/calm_mobile.yaml`. The live Lovelace resource
 mode uses UI registration. For a restore on a fresh installation, add
-`/local/lights-room-focus-card.js?v=2` as a JavaScript module under
+`/local/lights-room-focus-card.js?v=3` as a JavaScript module under
 Settings → Dashboards → Resources before loading the view. Raise that version
 when serving changed card code to existing clients.
 
@@ -233,7 +233,7 @@ shared guide’s hierarchy and restraint rules to give the mark its own space
 and keep the selected tab easy to identify.
 
 The live module is `www/calm-mobile-soft-line.js`. Register
-`/local/calm-mobile-soft-line.js?v=6` as a JavaScript module under
+`/local/calm-mobile-soft-line.js?v=7` as a JavaScript module under
 Settings → Dashboards → Resources after restoring the file on a new instance.
 It decorates the native six tabs on `/calm-mobile`, preserving their labels
 for assistive technology, tab navigation and the dashboard menu. The narrow
@@ -561,3 +561,23 @@ the break in the lower middle line and the shorter bottom tangent. The
 active stroke is orange (`#ff9a36`) and the elapsed stroke is silver.
 Browser review confirmed both treatments at 25 pixels on a 320-pixel
 viewport. The orange accent is reserved for active motion.
+
+### Live pale-gold accents and motion icon
+
+Trevor approved the traced icon, marked the clash between the Home tab and
+the sun, and asked for the paler yellow across the dashboard and on the
+motion icon. The active tab's existing `#efcd96` is the shared accent in
+`liquid_glass`. Amber and yellow badges, icons, and chart accents use that
+gold at their existing levels of emphasis. The camera card uses the traced
+mark with the shared gold during active motion and a quieter gold for elapsed
+events. Red, green and orange status colors keep their existing meanings.
+The common accent follows the shared guide's restrained emphasis and
+consistent roles for repeated signals.
+
+Deployment `fb765f54aca2431f8bc536d8aa61d798` passed Home Assistant validation
+and exact readback of all six files. The palette took effect after a frontend
+theme reload. The Soft line, Room focus, notification and radon resources
+were refreshed as `v=7`, `v=3`, `v=47` and `v=7`, respectively. Safari at
+approximately 320 and 384 CSS pixels showed the sun matching the Home tab,
+the traced elapsed-motion icon, the Lights view, the Alerts active pill and
+the Wine status icon. The camera event remained elapsed during inspection.

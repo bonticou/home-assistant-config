@@ -432,9 +432,9 @@ class HouseNoticesCard extends HTMLElement {
           border: 1px solid rgba(148, 163, 184, 0.12);
         }
         .pill.active {
-          background: rgba(251, 191, 36, 0.16);
-          border-color: rgba(251, 191, 36, 0.22);
-          color: #fde68a;
+          background: rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.16);
+          border-color: rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.22);
+          color: var(--calm-pale-yellow, #efcd96);
         }
         .pill.due {
           background: rgba(248, 113, 113, 0.16);
