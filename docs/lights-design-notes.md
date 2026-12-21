@@ -587,3 +587,20 @@ glance. Deployment `87bdd10ee6654480976939c56dec1312` restored silver
 (`#b7c1d0`) for elapsed motion and kept pale gold for active motion. Home
 Assistant validation and exact readback passed, and Safari at about 384 CSS
 pixels showed the hour-old Garage event in silver.
+
+### Casey popup concepts
+
+The Casey chip opens a presence summary, contact shortcuts and a 24-hour
+router history. The current “last checked” caption reads the Home Assistant
+entity's `last_updated` timestamp. The concepts show the reported transition
+time and name home Wi-Fi as the source. The Find My shortcut opens its
+People list. The mockups use only example data from Trevor's screenshot.
+
+**Quick check** prioritizes current presence and puts history behind a
+disclosure. **Activity** shows the day as a proportionate home/away strip
+with labeled transitions. **Contact** gives Call, Text and Find My the
+first row of attention. Opaque midnight surfaces, restrained emphasis and
+grouped actions follow the shared visual style guide and
+[Butterick's spacing guidance](https://practicaltypography.com/space-above-and-below.html).
+Browser checks at 320 and 390 pixels covered layout, history disclosure,
+local shortcut feedback and reopening the sheet. These are design proposals.
