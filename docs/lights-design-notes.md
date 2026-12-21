@@ -356,3 +356,34 @@ The fragment passed its static check. Browser review at 320, 390 and 736 CSS
 pixels covered all six statuses, carousel navigation, label fit and horizontal
 overflow for each alternative. Preview-only card-corner adjustments use the
 host design controls where available.
+
+### Quiet tiles refinement
+
+Trevor favored Quiet tiles. He asked to restore the weather phrase “A
+[descriptor] [time of day] at Chestnut Ridge,” keep each temperature and
+its label on one line, restore state colors, and explore icon refinements.
+The mockup uses “An overcast morning at Chestnut Ridge” with a separate
+humidity reading. The earlier “Main” label was shorthand for the Main Floor
+climate view. Its Home reading uses the downstairs temperature sensor, and
+the bedroom reading represents the Master Bedroom thermostat.
+
+The three temperature treatments share the Quiet tiles layout. Labeled pair
+uses two side-by-side name-and-value cells. Icon chips uses a house
+thermometer and bed alongside their readings in the shortcut strip. Climate
+rows gives each zone a full-width row and uses the radiator to indicate
+heating. The espresso glyph has a clearer cup and handle. The security
+shield changes from a check to an exclamation in the attention example.
+
+The example selector switches from the screenshot's reassuring green
+statuses and neutral winterized irrigation to a red door-open status and
+an amber generator warning. The example preserves the familiar presence,
+lighting and heating colors. The warning text and shield shape carry the
+meaning alongside color. The earlier Vignelli and Butterick passages still
+apply to the aligned temperatures and restrained borders. The warning
+colors and the lighter tile tints are proposals for the preview.
+
+The fragment passed its static check. Browser checks at 320, 390 and 736 CSS
+pixels verified the layout fit, all three temperature treatments, and both
+example states. The normal, neutral, red and amber inks each have at least
+6.16:1 contrast against their respective tile backgrounds. These are local
+mockup states. The live Home dashboard has not been changed.
