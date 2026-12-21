@@ -264,3 +264,19 @@ principles support preserving the sign's hierarchy and the space around its
 lettering. The private, front-facing study was inspected at full size and at
 phone width. Its close-up shows the same numeral paths as the full plaque.
 The refinement is under review. The live dashboard still uses the earlier mark.
+
+### Monochrome block logo options
+
+Trevor asked for three monochrome translations, then specified that the casting's
+molding should form the block logo and the mockup should omit the upper-left
+menu glyph. All three marks use the original **45** outlines from the replica.
+Stepped frame uses two nested rails with clipped outer corners. Corner bevel
+retains the outer rail and shows the inset at the corners. Molded rails extends
+the top and bottom beyond a recessed panel, like a small architectural frame.
+
+The shared guide's restraint and alignment rules keep the logo in one cool
+neutral, with its moldings doing the work of the original color and relief.
+The three treatments are shown centered above the Soft line tabs at the same
+62-pixel width, with an enlargement for inspecting the molding. Browser checks
+at 320 and 390 pixels confirmed the marks fit and stay centered with the menu
+glyph omitted. These are design options for review.
