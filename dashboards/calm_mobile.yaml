@@ -2994,6 +2994,8 @@ views:
                 --mdc-dialog-container-color: transparent;
                 --mdc-theme-surface: transparent;
                 --dialog-box-shadow: none;
+                --dialog-surface-margin-top: 0px;
+                --mdc-dialog-max-height: 100%;
               }
               dialog {
                 background: transparent !important;
@@ -3004,12 +3006,17 @@ views:
               .content {
                 width: min(344px, calc(100vw - 36px)) !important;
                 margin-inline: auto;
+                box-sizing: border-box;
+                min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+                display: flex;
+                flex-direction: column;
+                justify-content: safe center;
+                padding-block: 58px 8px;
               }
               .content .container {
                 overflow: visible;
                 box-sizing: border-box;
                 position: relative;
-                margin-top: clamp(66px, 13vh, 125px);
                 padding: 14px !important;
                 border-radius: 24px;
                 border: 1px solid #364458;

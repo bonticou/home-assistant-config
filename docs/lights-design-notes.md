@@ -637,3 +637,10 @@ Admin deployments `02e0078039df42568c771bf7e9321350`,
 passed validation and exact readback. The final Safari check at about 384 CSS
 pixels showed the floating panel, frost, italic title, one close button and
 aligned history. Expanding the list, scrolling and closing the popup worked.
+
+Trevor asked for the Casey popup to sit nearer the middle of the page.
+Deployment `c0b91998b4d14a288b5a23d1c748c548` centers the card and floating
+close button together in the available height, with scrolling when the
+expanded history needs more room. Configuration validation and exact
+readback passed. Safari verified centering in a taller view, accessible
+history rows on a shorter phone-width view, and the close button.
