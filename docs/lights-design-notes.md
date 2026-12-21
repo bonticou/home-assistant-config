@@ -611,3 +611,6 @@ Text and Find My visible and places the 24-hour history under a disclosure.
 Trevor also asked for the proportionate home/away timeline to stay visible
 above that disclosure. The revised Quick check preview has the labeled bar
 above **History details**. Both fit when expanded at 320 CSS pixels.
+Trevor confirmed Quick check with clock markers. The preview positions
+Noon, 6 PM, Midnight and 6 AM at their times in the rolling window, with
+Now at the right edge. Browser checks confirmed legibility at 320 pixels.
