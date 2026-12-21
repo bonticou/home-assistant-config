@@ -3142,7 +3142,7 @@ views:
                   styles:
                     <<: *casey_quick_action
                 - type: custom:button-card
-                  name: Find My
+                  name: Location
                   icon: mdi:map-marker-outline
                   tap_action:
                     action: url

@@ -753,3 +753,7 @@ Mushroom default. Deployment `1ebf51b358a14ff59951020e1b28790b` passed HA
 validation and exact file readback. Safari checks at 390 and 320 pixels
 showed the balanced card, and confirmed that history expands and the popup
 closes.
+
+Trevor renamed the Find My shortcut to Location. It opens the same Find My
+destination. Deployment `703f0db9e7bf4b039653da7c9bf3a2f1` passed HA validation
+and exact file readback. Safari showed Location alongside Call and Text.
