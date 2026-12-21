@@ -703,3 +703,13 @@ face and reserve Baskerville Italic for the title. Pale gold marks the sky
 icon and cool blue marks rain. The previews use sample readings. At 320 and
 390 CSS pixels the mockups fit, and browser checks exercised hourly selection,
 station disclosure and dismissal. The weather popup has not been changed live.
+
+Trevor leaned toward Daily briefing with an expandable rain chart. The
+combined preview makes the rain headline itself the disclosure and opens
+the hourly Tempest probabilities directly beneath it. The afternoon row
+shows sky conditions and temperatures, so the chart owns rain percentages.
+This follows the shared visual guide's principle of keeping related details
+next to their heading and reserving emphasis for the weather change. The
+preview starts collapsed, uses the same sample data as the earlier concepts,
+and was checked at 320 and 390 CSS pixels for expansion, narrowing and
+selection of an hourly bar. This is a design preview.
