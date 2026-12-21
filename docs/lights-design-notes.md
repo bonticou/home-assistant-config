@@ -176,3 +176,25 @@ to `v=2` for fresh loads. A targeted state check covered off, partially
 unavailable, on, and fully unavailable rooms. Safari confirmed the icon at
 phone width, the accessible label, and the separate unavailable status on the
 live dashboard.
+
+### Mobile top bar icon concepts
+
+Trevor asked to explore an icon upgrade for the shared HA mobile top bar and
+requested mockups. The concepts compare the current six glyphs with a Clean
+outline set, a Solid glyphs set, and Icons with labels. Each keeps the same six
+destinations, menu positions and midnight palette. The outline and filled sets
+use a watering can to make Irrigation distinct from Water. The selected tab
+has an underline in every option and can be previewed on any of the six tabs.
+
+[Apple's tab bar guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars.md#best-practices)
+informed the short labels and the filled comparison. Vignelli's principles of
+consistent relationships and restrained emphasis informed icon sizing and the
+single selection indicator. The preview uses existing [Material Design Icons](https://pictogrammers.com/library/mdi/)
+from version 7.4.47. The choice of glyphs and how to fit them into this top bar
+are design proposals. The label layout is a separate option from swapping icons
+in Home Assistant's native tabs.
+
+The mockup passed the static check. Browser inspection at 320 and 390 pixels
+covered the labeled and unlabeled options, selection, and tab overflow. The
+narrow layout scrolls by complete tabs so Irrigation and Wine stay readable.
+Trevor has yet to select a concept for the live dashboard.
