@@ -394,3 +394,16 @@ Trevor chose **Icon chips**, the second Quiet tiles refinement, as the
 working direction for now. It places the main-floor and bedroom temperatures
 beside their icons in the single shortcut strip. The selected preview also
 includes the Chestnut Ridge weather phrase and the state colors.
+
+Trevor asked to apply the styling first, ahead of changing the weather
+source. The live Home overview uses the five-cell Icon chips strip, the
+Chestnut Ridge phrase, and six color-coded system cards with a shared heading.
+The weather entity and popup actions stayed in place for this pass.
+
+The style deployments were `0275b8e9fb2c4ac1a73ec4d34efbe050`,
+`6e141ee575b7444a9bab66529b6d0d9a`, and
+`d8e6381e00a548b6bd278c9590c14560`. Home Assistant validated each one and
+the live file readback matched. Safari at roughly 320 CSS pixels showed
+both temperatures on one row and the unbroken Chestnut Ridge name. The
+Lights quick panel opened. A final live readback confirmed the House systems
+heading is part of the same grid as the six cards.

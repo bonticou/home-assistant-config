@@ -181,6 +181,13 @@ views:
           {% elif hour < 17 %}Good afternoon
           {% elif not is_night %}Good evening
           {% else %}Good night{% endif %}
+        card_mod:
+          style: |
+            :host {
+              --mush-title-padding: 12px 4px 2px;
+              --mush-title-font-size: 28px;
+              --mush-title-font-weight: 620;
+            }
 
       - type: conditional
         conditions:
@@ -804,39 +811,23 @@ views:
           {% set t = state_attr('weather.forecast_home', 'temperature') | int(0) %}
           {% set s = states('weather.forecast_home') %}
           {% set hour = now().hour %}
-          {% if hour < 5 %}
+          {% if 5 <= hour < 12 %}
             {% set label = {
-              'clear-night': 'A clear night',
-              'sunny': 'A clear night',
-              'partlycloudy': 'Partly cloudy night',
-              'cloudy': 'Overcast tonight',
-              'rainy': 'Rainy tonight',
-              'pouring': 'Heavy rain tonight',
-              'snowy': 'Snowing tonight',
-              'snowy-rainy': 'Wintry mix tonight',
-              'windy': 'Windy tonight',
-              'windy-variant': 'Breezy and cloudy',
-              'fog': 'Foggy tonight',
-              'lightning': 'Thunderstorms',
-              'lightning-rainy': 'Stormy tonight'
+              'clear-night': 'A clear morning',
+              'sunny': 'A clear morning',
+              'partlycloudy': 'A partly cloudy morning',
+              'cloudy': 'An overcast morning',
+              'rainy': 'A rainy morning',
+              'pouring': 'A morning of heavy rain',
+              'snowy': 'A snowy morning',
+              'snowy-rainy': 'A wintry morning',
+              'windy': 'A windy morning',
+              'windy-variant': 'A breezy morning',
+              'fog': 'A foggy morning',
+              'lightning': 'A stormy morning',
+              'lightning-rainy': 'A stormy morning'
             } %}
-          {% elif hour < 12 %}
-            {% set label = {
-              'clear-night': 'Clear morning',
-              'sunny': 'Clear morning',
-              'partlycloudy': 'Partly cloudy morning',
-              'cloudy': 'Overcast morning',
-              'rainy': 'Rainy morning',
-              'pouring': 'Heavy rain',
-              'snowy': 'Snowing',
-              'snowy-rainy': 'Wintry mix',
-              'windy': 'Windy morning',
-              'windy-variant': 'Breezy and cloudy',
-              'fog': 'Foggy morning',
-              'lightning': 'Thunderstorms',
-              'lightning-rainy': 'Stormy morning'
-            } %}
-          {% elif hour < 17 %}
+          {% elif 12 <= hour < 17 %}
             {% set label = {
               'clear-night': 'A bright afternoon',
               'sunny': 'A sunny afternoon',
@@ -852,7 +843,7 @@ views:
               'lightning': 'Thunderstorms this afternoon',
               'lightning-rainy': 'A stormy afternoon'
             } %}
-          {% elif hour < 21 %}
+          {% elif 17 <= hour < 21 %}
             {% set label = {
               'clear-night': 'A calm evening',
               'sunny': 'A golden evening',
@@ -885,7 +876,7 @@ views:
               'lightning-rainy': 'A stormy night'
             } %}
           {% endif %}
-          {{ t }}° · {{ label[s] | default(s) }} at Chestnut Ridge
+          {{ t }}° · {{ label[s] | default(s) }} at Chestnut Ridge
         secondary: >-
           {% set humidity = state_attr('weather.forecast_home', 'humidity') | int(0) %}
           {% set wind = state_attr('weather.forecast_home', 'wind_speed') | int(0) %}
@@ -919,22 +910,20 @@ views:
         card_mod:
           style: |
             ha-card {
-              border: 1px solid rgba(148, 163, 184, 0.08);
-              border-radius: 24px;
-              background:
-                radial-gradient(circle at 72% -20%, rgba(56, 189, 248, 0.20), transparent 34%),
-                linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(18, 48, 61, 0.72) 52%, rgba(15, 23, 42, 0.90));
-              box-shadow: 0 14px 34px rgba(2, 6, 23, 0.18);
-              -webkit-backdrop-filter: blur(18px) saturate(140%);
-              backdrop-filter: blur(18px) saturate(140%);
-              overflow: hidden;
+              border: 1px solid #283242;
+              border-radius: 18px;
+              background: radial-gradient(ellipse at 78% 0, #1b3244 0, #121d2c 71%);
+              box-shadow: none;
             }
-            .primary {
-              font-size: 20px !important;
-              font-weight: 400 !important;
+            [slot="primary"] {
+              white-space: normal;
+              font-weight: 620;
+              font-size: 14px;
+              line-height: 1.3;
             }
-            .secondary {
-              opacity: 0.65 !important;
+            [slot="secondary"] {
+              color: #acb6c6;
+              font-size: 12px;
             }
 
       - type: custom:mushroom-chips-card
@@ -969,7 +958,7 @@ views:
               {% set hvac_action = state_attr('climate.dining_room', 'hvac_action') %}
               {% if profile == 'away' %}mdi:home-export-outline
               {% elif profile == 'sleep' %}mdi:sleep
-              {% elif hvac_action == 'heating' %}mdi:radiator
+              {% elif hvac_action == 'heating' %}mdi:home-thermometer-outline
               {% elif hvac_action == 'cooling' %}mdi:snowflake
               {% elif is_state('binary_sensor.open_window_recommendation_active', 'on') %}mdi:window-open-variant
               {% else %}mdi:home-thermometer-outline{% endif %}
@@ -1005,7 +994,7 @@ views:
               {% set hvac_action = state_attr('climate.master_2', 'hvac_action') %}
               {% if profile == 'away' %}mdi:home-export-outline
               {% elif profile == 'sleep' %}mdi:sleep
-              {% elif hvac_action == 'heating' %}mdi:radiator
+              {% elif hvac_action == 'heating' %}mdi:bed-king-outline
               {% elif hvac_action == 'cooling' %}mdi:snowflake
               {% else %}mdi:bed-king-outline{% endif %}
             icon_color: >-
@@ -1037,6 +1026,7 @@ views:
           - type: template
             entity: sensor.basement_air_quality_radon
             icon: mdi:radioactive
+            content: Radon
             icon_color: >-
               {% set radon = states('sensor.basement_air_quality_radon') | float(0) %}
               {% if radon < 100 %}green
@@ -1049,20 +1039,32 @@ views:
               action: more-info
         card_mod:
           style: |
-            ha-card {
-              border: none;
-              box-shadow: none;
-              overflow: visible;
-              --chip-spacing: 8px;
-            }
             .chip-container {
-              align-items: center !important;
-              flex-wrap: wrap !important;
-              gap: 8px !important;
+              background: #121d2c;
+              border: 1px solid #283242;
+              border-radius: 18px;
+              overflow: hidden;
+              display: grid !important;
+              grid-template-columns: repeat(5, minmax(0, 1fr));
+              align-items: stretch !important;
+              gap: 0 !important;
             }
             mushroom-template-chip {
-              flex: 0 0 auto;
-              max-width: none;
+              display: flex;
+              justify-content: center;
+              min-width: 0;
+              --chip-height: 44px;
+              --chip-background: transparent;
+              --chip-border-width: 0;
+              --chip-border-radius: 0;
+              --chip-box-shadow: none;
+              --chip-padding: 0;
+              --chip-icon-size: 15px;
+              --chip-font-size: 11px;
+              --chip-font-weight: 620;
+            }
+            mushroom-template-chip + mushroom-template-chip {
+              border-inline-start: 1px solid #283242;
             }
       - type: custom:popup-card
         popup_card_id: lights-quick-popup
@@ -2208,8 +2210,16 @@ views:
                   font-variant-numeric: tabular-nums;
                 }
       - type: grid
+        title: House systems
         columns: 2
         square: false
+        card_mod:
+          style: |
+            .card-header {
+              padding: 5px 2px 8px;
+              font-size: 15px;
+              font-weight: 630;
+            }
         cards:
           - type: custom:button-card
             entity: sensor.away_security_entry_point_issues
@@ -2238,10 +2248,11 @@ views:
                     : guestStay || housekeeperWindow || motionPaused
                       ? 'mdi:motion-sensor-off'
                       : count > 0
-                        ? 'mdi:lock-open-variant-outline'
+                        ? 'mdi:shield-alert-outline'
                         : 'mdi:shield-check-outline';
-                  const color = count > 0 ? '#ef4444' : guestStay || housekeeperWindow || motionPaused ? '#f59e0b' : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                  const level = count > 0 ? 'alert' : guestStay || housekeeperWindow || motionPaused ? 'warning' : 'normal';
+                  const color = { alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
+                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
@@ -2282,9 +2293,9 @@ views:
             styles:
               &compact_tile_styles
               card:
-                - height: 44px
+                - height: var(--home-system-height, 44px)
                 - padding: 0 10px
-                - border-radius: 20px
+                - border-radius: var(--home-system-radius, 20px)
                 - box-shadow: none
                 - text-align: left
                 - overflow: hidden
@@ -2352,6 +2363,44 @@ views:
                 overflow: hidden;
                 text-overflow: ellipsis;
               }
+              ha-card:has(.home-system) {
+                --home-system-height: 55px;
+                --home-system-radius: 17px;
+                background: #171c25;
+                border: 1px solid #283242;
+              }
+              .home-system {
+                background: none;
+              }
+              .home-system ha-icon {
+                width: 19px;
+                height: 19px;
+                --mdc-icon-size: 19px;
+              }
+              ha-card:has(.home-system) .tile-label {
+                font-size: 14px;
+                font-weight: 620;
+              }
+              ha-card:has(.home-system) .tile-meta {
+                margin-top: 3px;
+                font-size: 12px;
+                line-height: 1.18;
+                color: var(--home-system-signal, #acb6c6);
+                white-space: normal;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+              }
+              ha-card:has(.home-system[data-level="alert"]) {
+                --home-system-signal: #f48288;
+              }
+              ha-card:has(.home-system[data-level="warning"]) {
+                --home-system-signal: #efba75;
+              }
+              ha-card:has(.home-system:is([data-level="alert"], [data-level="warning"])) {
+                background: color-mix(in srgb, var(--home-system-signal) 7%, #171c25);
+                border-color: color-mix(in srgb, var(--home-system-signal) 40%, #171c25);
+              }
           - type: custom:button-card
             entity: switch.flo_shutoff_shutoff_valve
             show_icon: false
@@ -2362,10 +2411,9 @@ views:
                 [[[
                   const stateMap = hass?.states || {};
                   const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
-                  const color = entity?.state === 'off'
-                    ? '#ef4444'
-                    : flow > 0.1 ? '#3b82f6' : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:water" style="color:${color}"></ha-icon></div>`;
+                  const closed = entity?.state === 'off';
+                  const color = closed ? '#f48288' : flow > 0.1 ? '#82b8ef' : '#65d391';
+                  return `<div class="tile-icon home-system" data-level="${closed ? 'alert' : 'normal'}"><ha-icon icon="mdi:water-outline" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
@@ -2389,9 +2437,10 @@ views:
                 [[[
                   const status = entity?.state || 'Unknown';
                   const icon = entity?.attributes?.icon || 'mdi:glass-wine';
-                  const colors = { Optimal: '#22c55e', Warning: '#22c55e', Critical: '#fb923c', Unavailable: '#fbbf24' };
+                  const colors = { Optimal: '#65d391', Warning: '#65d391', Critical: '#efba75', Unavailable: '#efba75' };
                   const color = colors[status] || '#94a3b8';
-                  return `<div class="tile-icon"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                  const level = ['Critical', 'Unavailable'].includes(status) ? 'warning' : 'normal';
+                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
@@ -2417,14 +2466,15 @@ views:
                   const cafizaDue = stateMap['binary_sensor.espresso_cafiza_clean_due']?.state === 'on';
                   const maintenanceDue = stateMap['binary_sensor.espresso_maintenance_due']?.state === 'on';
                   const enabled = stateMap['input_boolean.espresso_maintenance_enabled']?.state !== 'off';
-                  const color = !enabled || status === 'Snoozed'
-                    ? '#94a3b8'
+                  const level = !enabled || status === 'Snoozed'
+                    ? 'idle'
                     : cafizaDue
-                      ? '#ef4444'
+                      ? 'alert'
                       : maintenanceDue
-                        ? '#f59e0b'
-                        : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:coffee-maker-outline" style="color:${color}"></ha-icon></div>`;
+                        ? 'warning'
+                        : 'normal';
+                  const color = { idle: '#94a3b8', alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
+                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="mdi:coffee-maker-outline" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
@@ -2465,8 +2515,9 @@ views:
               icon: >-
                 [[[
                   const label = variables.generator_label;
-                  const color = label === 'Ready' ? '#22c55e' : ['Running', 'Exercising'].includes(label) ? '#60a5fa' : label === 'Needs attention' ? '#fb923c' : '#94a3b8';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:engine-outline" style="color:${color}"></ha-icon></div>`;
+                  const warning = ['Needs attention', 'Maintenance due'].includes(label);
+                  const color = warning ? '#efba75' : label === 'Ready' ? '#65d391' : ['Running', 'Exercising'].includes(label) ? '#82b8ef' : '#94a3b8';
+                  return `<div class="tile-icon home-system" data-level="${warning ? 'warning' : 'normal'}"><ha-icon icon="mdi:engine-outline" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
@@ -2536,7 +2587,7 @@ views:
                   const active = hass.states['binary_sensor.irrigation_active']?.state === 'on';
                   const icon = winter ? 'mdi:snowflake' : 'mdi:sprinkler-variant';
                   const color = winter ? '#94a3b8' : active ? '#60a5fa' : '#94a3b8';
-                  return `<div class="tile-icon"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                  return `<div class="tile-icon home-system"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
                 ]]]
               text: >-
                 [[[
