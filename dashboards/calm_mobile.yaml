@@ -3009,6 +3009,7 @@ views:
                 --casey-popup-width: min(344px, calc(100vw - 36px));
                 --ha-dialog-width-md: var(--casey-popup-width) !important;
                 --ha-dialog-width-full: var(--casey-popup-width) !important;
+                --ha-dialog-border-radius: 0px !important;
                 --ha-dialog-min-height: 0px !important;
                 --dialog-surface-margin-top: var(--casey-popup-top) !important;
                 --ha-dialog-max-height: calc(100dvh - var(--casey-popup-top) - max(12px, env(safe-area-inset-bottom))) !important;
@@ -3023,7 +3024,7 @@ views:
                 position: relative;
                 padding: 14px !important;
                 border-radius: 24px;
-                border: 1px solid #364458;
+                border: 1px solid #283242;
                 background: #0f1a29;
                 box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
               }
@@ -3084,7 +3085,7 @@ views:
                 style: |
                   ha-card {
                     --row-height: 48px;
-                    border: 1px solid #293649;
+                    border: 1px solid #283242;
                     border-radius: 16px;
                     background: radial-gradient(ellipse at 78% 0, #1b3244, #121d2c 74%);
                     box-shadow: none;
@@ -3109,7 +3110,7 @@ views:
                   styles: &casey_quick_action
                     card:
                       - background: '#172638'
-                      - border: "1px solid #293649"
+                      - border: 1px solid rgba(148, 163, 184, 0.10)
                       - border-radius: 12px
                       - min-height: 44px
                       - padding: 3px 4px

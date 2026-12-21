@@ -666,3 +666,40 @@ taps right beside the panel reach the backdrop. Final deployment
 Safari at 390 × 740 verified the resting position, matching shortcut colors,
 expanded history, backdrop taps above and beside the card, and the inset
 close button.
+
+### Casey borders
+
+The Casey panel and status card now use the Home weather card's midnight
+outline. The three shortcuts use a lower-contrast outline, keeping the
+presence card ahead of the actions in the reading order. The transparent
+dialog leaves rounding to the visible panel so one corner shape defines
+its edge. Deployment `79764b5e02164a3291283bbaef4c6e45` passed HA validation
+and exact file readback. Safari at 390 × 740 showed the continuous panel
+outline and verified both backdrop and inset-button dismissal.
+
+### Tempest weather popup concepts
+
+Trevor asked for weather popup designs driven by Tempest. The current Home
+headline already uses Tempest for temperature, feels-like and humidity.
+The existing popup starts with a daily forecast and uses the generic weather
+entity for its current-condition summary. The proposed data path is local
+Tempest station observations for current readings and Tempest's forecast
+service for sky conditions and hourly and daily forecasts. Home Assistant
+documents these as distinct [local](https://www.home-assistant.io/integrations/weatherflow/)
+and [cloud](https://www.home-assistant.io/integrations/weatherflow_cloud/)
+integrations. [Tempest's forecast schema](https://weatherflow.github.io/Tempest/api/swagger/)
+includes hourly rain probability and daily highs and lows. The live entity
+mapping and forecast availability still need confirmation if a concept is
+selected. For any later official warnings feature,
+[National Weather Service alerts](https://www.weather.gov/documentation/services-web-alerts)
+have a specific role independent of the Tempest forecast.
+
+Daily briefing gives current conditions and the next meaningful change the
+top of the popup. Rain window leads with hourly probability and keeps the
+actual station reading below it. Station view leads with measurements and
+puts secondary readings behind a disclosure. The shared visual guide's
+spacing and type-role principles keep aligned readings in the existing sans
+face and reserve Baskerville Italic for the title. Pale gold marks the sky
+icon and cool blue marks rain. The previews use sample readings. At 320 and
+390 CSS pixels the mockups fit, and browser checks exercised hourly selection,
+station disclosure and dismissal. The weather popup has not been changed live.
