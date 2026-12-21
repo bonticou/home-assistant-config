@@ -214,9 +214,9 @@ class CaseyPresenceTimelineCard extends HTMLElement {
         .keys i { width: 7px; height: 7px; border-radius: 50%; }
         summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; font-size: 14px; font-weight: 620; cursor: pointer; }
         ul { margin: 0; padding: 0; list-style: none; }
-        li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+        li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px;
           border-top: 1px solid #293649; padding: 7px 0; font-size: 13px; }
-        li span { color: var(--quiet); font-size: 12px; text-align: right; }
+        li span { color: var(--quiet); font-size: 12px; text-align: left; }
         p { margin: 0 0 6px; color: var(--quiet); font-size: 12px; }
       </style>
       <ha-card>

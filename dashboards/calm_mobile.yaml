@@ -191,7 +191,7 @@ views:
                 {% elif not is_night %}Good evening
                 {% else %}Good night{% endif %}
               card_mod:
-                style: |
+                style: &home_somm_heading |
                   :host {
                     --mush-title-padding: 0;
                     --mush-title-font-size: clamp(27px, 8.6vw, 34px);
@@ -2969,20 +2969,96 @@ views:
       - type: custom:popup-card
         target:
           entity_id: device_tracker.unifi_default_42_15_78_4a_d9_f8
-        title: Casey
-        dismiss_icon: mdi:close
+        title: " "
+        initial_style: wide
+        card_mod:
+          style:
+            ha-dialog$: |
+              ha-dialog-header, slot[name="header"], ha-icon-button {
+                display: none !important;
+              }
         popup_styles:
           - style: all
             styles: |
+              :host {
+                --primary-text-color: #f8fafc;
+                --secondary-text-color: #cbd5e1;
+                --popup-padding-x: 0px;
+                --popup-padding-y: 0px;
+              }
               ha-dialog {
-                --ha-dialog-surface-background: #0f1a29;
-                --dialog-backdrop-filter: none;
-                --mdc-dialog-scrim-color: rgba(2, 6, 14, 0.68);
-                --ha-dialog-border-radius: 23px;
+                --ha-dialog-scrim-backdrop-filter: blur(6px);
+                --dialog-backdrop-filter: blur(6px);
+                --mdc-dialog-scrim-color: rgba(2, 6, 18, 0.42);
+                --ha-dialog-surface-background: transparent;
+                --mdc-dialog-container-color: transparent;
+                --mdc-theme-surface: transparent;
+                --dialog-box-shadow: none;
+              }
+              dialog {
+                background: transparent !important;
+                box-shadow: none !important;
+              }
+          - style: wide
+            styles: |
+              .content {
+                width: min(344px, calc(100vw - 36px)) !important;
+                margin-inline: auto;
+              }
+              .content .container {
+                overflow: visible;
+                box-sizing: border-box;
+                position: relative;
+                margin-top: clamp(66px, 13vh, 125px);
+                padding: 14px !important;
+                border-radius: 24px;
+                border: 1px solid #364458;
+                background: #0f1a29;
+                box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
               }
         card:
           type: vertical-stack
           cards:
+            - type: custom:button-card
+              name: Close Casey
+              icon: mdi:close
+              show_name: false
+              show_state: false
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.close_popup
+                  data: {}
+              styles:
+                card:
+                  - width: 44px
+                  - height: 44px
+                  - padding: 0
+                  - border-radius: 999px
+                  - border: 1px solid rgba(148, 163, 184, 0.22)
+                  - background: rgba(15, 23, 42, 0.58)
+                  - color: "#f8fafc"
+                  - box-shadow: 0 12px 26px rgba(2, 6, 23, 0.30)
+                  - -webkit-backdrop-filter: blur(14px) saturate(150%)
+                  - backdrop-filter: blur(14px) saturate(150%)
+                icon:
+                  - width: 22px
+                  - color: "#f8fafc"
+              card_mod:
+                style: |
+                  :host {
+                    position: absolute !important;
+                    top: -58px;
+                    left: 0;
+                    z-index: 5;
+                    width: 44px;
+                    height: 44px;
+                    display: block;
+                  }
+            - type: custom:mushroom-title-card
+              title: Where is Casey?
+              card_mod:
+                style: *home_somm_heading
             - type: custom:mushroom-template-card
               entity: device_tracker.unifi_default_42_15_78_4a_d9_f8
               primary: >-

@@ -622,3 +622,18 @@ The rolling timeline places local-time marks where there is room and shows
 gaps in recorded presence. Home Assistant validation, exact file readback,
 local timeline checks and the phone-width Safari disclosure check passed.
 The three original shortcut destinations were verified in the YAML.
+
+Trevor chose the floating presentation of the existing Lights popup as the
+reference for Casey. The revised sheet has a mild 6-pixel backdrop frost,
+one floating close button, and the title “Where is Casey?” using the same
+Baskerville Italic header as the Home greeting. The expanded history uses
+a narrow status column and left-aligned time ranges. This brings the related
+labels together and gives repeated times one shared edge, following the shared
+visual style guide.
+
+Admin deployments `02e0078039df42568c771bf7e9321350`,
+`b284f0ff1212415db4f7fe8a1c66ff6c` (timeline resource `v=7`),
+`586456dc615e4394a3835187adcd19f6` and `46ac65ea689444d6bcffb17d4dad5eaa`
+passed validation and exact readback. The final Safari check at about 384 CSS
+pixels showed the floating panel, frost, italic title, one close button and
+aligned history. Expanding the list, scrolling and closing the popup worked.
