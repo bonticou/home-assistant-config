@@ -100,3 +100,14 @@ disclosures. The additional bedroom Ecobee room sensor reported
 unavailable during the check. Mocked service checks confirmed target
 bounds, one outstanding request, HVAC mode protection and per-zone
 routing. No actual thermostat setpoint was changed during verification.
+
+### Room sensors focus after Settings
+
+On December 21, 2026, the shared face replaced the browser outline on the
+Room sensors disclosure with a text underline for visible keyboard focus.
+Deployment `88e9c2b8d4b84d1bb1c78788f276d676` passed live file verification
+and Home Assistant configuration validation. The live resource registry
+loads `/local/thermostat-face-card.js?v=2`. Closing native Thermostat settings
+with its X in Safari returned to both faces without the blue outline. The
+Main Floor disclosure stayed expanded, and the Master Bedroom disclosure
+stayed collapsed during the respective checks.

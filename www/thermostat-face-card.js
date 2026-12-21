@@ -78,6 +78,8 @@ class ThermostatFaceCard extends HTMLElement {
         details { margin-top: 13px; border-top: 1px solid var(--line); }
         summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 525; list-style: none; cursor: pointer; }
         summary::-webkit-details-marker { display: none; }
+        summary:focus { outline: none; }
+        summary:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
         summary ha-icon { color: var(--quiet); --mdc-icon-size: 16px; margin-right: 3px; }
         details[open] summary ha-icon { transform: rotate(180deg); }
         .sensor { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
