@@ -387,3 +387,10 @@ pixels verified the layout fit, all three temperature treatments, and both
 example states. The normal, neutral, red and amber inks each have at least
 6.16:1 contrast against their respective tile backgrounds. These are local
 mockup states. The live Home dashboard has not been changed.
+
+### Current Home design direction
+
+Trevor chose **Icon chips**, the second Quiet tiles refinement, as the
+working direction for now. It places the main-floor and bedroom temperatures
+beside their icons in the single shortcut strip. The selected preview also
+includes the Chestnut Ridge weather phrase and the state colors.
