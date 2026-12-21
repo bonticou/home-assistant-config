@@ -1,5 +1,9 @@
 # Lights page design exploration
 
+Current direction: **Room focus**. Trevor endorsed its layout and requested
+color alternatives including the current midnight palette. A final palette
+and live implementation remain undecided.
+
 ## December 20, 2026 — initial concepts
 
 Trevor supplied four phone screenshots of the existing Lights page and chose
@@ -68,3 +72,48 @@ choices as decisions.
 Any implementation should first resolve the chosen layout and reconcile live
 dashboard content with the already modified repository file, then follow the
 existing deployment and actual-phone verification requirements.
+
+## December 20, 2026 — Room focus color comparison
+
+Trevor: “Room focus looks great but show different color themes including the
+current one.” This establishes the room-first direction for continued design
+exploration. It does not request deploying the mockup.
+
+The follow-up keeps the same Room focus layout, initial sample states,
+typography, spacing and interactions across five named palettes:
+
+| Palette | Page | Room surface | Brightness accent | Direction |
+| --- | --- | --- | --- | --- |
+| Current midnight | `#081120` | `#181c25` | `#f9fafc` | Existing navy, neutral cards and white controls; amber selected scene |
+| Warm charcoal | `#181918` | `#242624` | `#c69c54` | The original Room focus concept |
+| Slate & ice | `#101923` | `#1e2b38` | `#a8cbdc` | Cool slate with pale blue controls |
+| Forest & sage | `#101b17` | `#1e2d25` | `#a4bfa9` | Restrained green surfaces and sage controls |
+| Soft stone | `#f2f0e9` | `#fffdf8` | `#846635` | Light stone, warm white and bronze |
+
+The current palette uses median RGB samples from the first supplied JPEG for
+the navy background, light-card surface, slider track (`#454a50`) and slider
+fill. The selected-scene surface sample was `#22191c`. Other tokens are visual
+approximations; this is not a live theme-file extraction or a claim of exact
+color fidelity across phone displays. The original screenshot bytes were
+preserved.
+
+Reuse the checked Apple, Vignelli and Butterick passages above: retaining one
+layout makes palette comparison clear, while sparse emphasis, consistent
+alignment and room grouping remain the organizing rules. These palette
+combinations are the assistant's design judgments. Four previews intentionally
+use dark appearance and Soft stone intentionally uses light appearance so the
+comparison remains visible regardless of the surrounding chat theme.
+
+The comparison is saved separately from the initial three-layout exploration.
+Its controls remain local previews. The theme picker changes the preview only;
+no Home Assistant theme or dashboard has changed.
+
+Verification: the static fragment check passed; all five palettes were visually
+inspected at a 390-pixel browser viewport with matching 1300-pixel initial
+comparison stages. Narrow inspection at 320 pixels found no horizontal overflow
+in the inspected dark/light views. The inspected default text pairs had minimum
+contrast ratios of 12.75:1 for primary text on room surfaces, 5.71:1 for secondary
+text on room surfaces, and 6.42:1 for selected scene text. These measurements
+cover those pairs, not a complete accessibility audit. Local power interaction,
+updated off-state labels and variant navigation worked; the browser console
+reported no errors. Actual iOS Home Assistant rendering remains untested.
