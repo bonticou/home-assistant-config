@@ -486,3 +486,20 @@ The font metadata and character maps confirmed both faces cover all four
 greeting strings. The fragment passed its static check. Browser review at
 320, 390 and 736 CSS pixels compared all three treatments. “Good morning”
 fits on one line beside the temperature at 320 pixels in all three.
+
+### Live Somm greeting and weather
+
+Trevor chose Italic and approved “Feels like” in the supporting line. Home
+uses the system Baskerville Italic face for its greeting, matching the Somm
+cuvée face. The sky icon and outdoor temperature sit beside it. The weather
+box gives “A partly cloudy morning at Chestnut Ridge” and the other daypart
+phrases the full text width. Tempest supplies the temperature, feels-like and
+humidity. The forecast entity supplies sky conditions and opens the existing
+weather popup from either surface. Missing measurements are omitted.
+
+Deployment `8959f2b6159e4166a97c9035c832482e` passed Home Assistant
+validation and exact file readback. Local YAML comparison isolated the
+change to the greeting and weather cards, and device inventory coverage
+passed. Safari verification at approximately 320 and 384 CSS pixels showed
+the italic greeting beside 42°, with “Feels like 42° · 61% humidity” beneath
+the Chestnut Ridge phrase. Both weather taps opened the forecast.
