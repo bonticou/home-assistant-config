@@ -1,8 +1,7 @@
 # Lights page design exploration
 
-Current direction: **Room focus**. Trevor endorsed its layout and requested
-color alternatives including the current midnight palette. A final palette
-and live implementation remain undecided.
+Current live design is **Room focus in Current midnight**. Trevor selected it
+for HA mobile Lights and the change was deployed and verified in Safari.
 
 ## December 20, 2026 — initial concepts
 
@@ -117,3 +116,47 @@ text on room surfaces, and 6.42:1 for selected scene text. These measurements
 cover those pairs, not a complete accessibility audit. Local power interaction,
 updated off-state labels and variant navigation worked; the browser console
 reported no errors. Actual iOS Home Assistant rendering remains untested.
+
+## December 20, 2026 — applied to mobile Lights
+
+Trevor chose Room focus in Current midnight and asked to apply it to the HA
+mobile Lights page. The live page now shows four scenes, a Schedules & settings
+disclosure, and ten compact room summaries. Kitchen starts expanded, followed
+by Family Room, then the remaining rooms in their previous order. Tap a room
+to see its lights, and tap an individual light row to show its dimmer, power,
+and details. There are 36 existing control targets including four room groups.
+Unavailable lights are identified separately from lights that are off.
+
+The implementation uses the approved navy and white controls, with amber
+reserved for the selected scene. Its single set of aligned room rows applies
+the layout, spacing, and hierarchy principles cited above. The page title and
+control labels carry the hierarchy. Schedules, Overrides and Vacation reuse
+their existing controls and popup configurations. Power buttons still invoke
+the same scene scripts, transition toggle, special foyer chandelier script and
+switch toggle. The per-light details button opens the corresponding HA panel.
+
+The card is in `www/lights-room-focus-card.js` and its entities are configured
+on the `lights` view of `dashboards/calm_mobile.yaml`. The live Lovelace resource
+mode uses UI registration. For a restore on a fresh installation, add
+`/local/lights-room-focus-card.js?v=1` as a JavaScript module under
+Settings → Dashboards → Resources before loading the view. Raise that version
+when serving changed card code to existing clients.
+
+Admin deployments `8cd71d1eff1644f5ba18d414f43a978f` (card) and
+`6933d7e806794875b4a5b5351338adc6` (dashboard) passed both configuration checks
+with byte-for-byte readback and no reload or restart. The live candidate was
+built on the live baseline and the repository candidate on the working baseline.
+Both YAML documents parsed, all other views matched their respective baselines,
+and the three popup definitions were preserved. Inventory coverage and
+JavaScript syntax passed. A stubbed service check confirmed normal and special
+toggle routing, dimming, zero-brightness turn-off and unavailable guards.
+
+Connected Safari showed the live page at desktop and approximately 320 CSS
+pixels. Room expansion, the individual dimmer display, the entity details
+panel, the unavailable light label and the Schedules popup were verified. No
+physical lights were operated as part of verification. The iOS companion app
+was not available for direct inspection.
+
+For rollback, restore the dashboard deployment first, then remove the Lovelace
+resource registration and roll back the card file. Use the guarded admin
+rollback so intervening live changes are detected before any restore.
