@@ -439,3 +439,29 @@ Deployment `9166fe352c0943acab65ee3e7323e763` passed configuration validation
 and exact file readback. Safari verification included House systems at about
 480 CSS pixels and Cameras at about 384 CSS pixels. The six system cards and
 their actions match the preceding configuration.
+
+### Chestnut Ridge weather layouts
+
+Trevor asked for more room in the Chestnut Ridge status box and marked the
+space beside the morning greeting for possible weather icons and temperature.
+Three preview layouts retain the existing midnight header, shortcut strip
+and system cards.
+
+- **Beside greeting** uses the right side for a partly cloudy icon and the
+  outdoor temperature. The box has a full-width weather sentence and a
+  second line about wind and humidity.
+- **Outdoor strip** fits the outdoor temperature and humidity in one quiet
+  group beside the greeting. The box carries the weather sentence and wind.
+- **Morning brief** puts the weather icon beside the greeting, then gives the
+  box a narrative area and a separate row for temperature, humidity and wind.
+
+The shared left edge and separate text roles apply
+[Vignelli's white-space guidance](https://www.rit.edu/vignellicenter/sites/rit.vignellicenter/files/documents/The%20Vignelli%20Canon.pdf#page=47)
+and the earlier [Butterick spacing guidance](https://practicaltypography.com/space-above-and-below.html).
+The mockups use sample readings. A displayed light breeze is a design
+example. The live card currently shows wind only above its configured
+threshold.
+
+The fragment passed its static check. Browser checks at 320, 360, 390 and
+736 CSS pixels covered all three layouts, the fit of the greeting and
+readings, the weather sentence and the stable carousel height.
