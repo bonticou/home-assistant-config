@@ -328,3 +328,31 @@ on Lights. The iPhone companion app was unavailable for direct inspection.
 The theme colors give an estimated 8.47:1 label contrast over a white
 backdrop, or 6.62:1 in the focused row. Rolling back the last deployment and
 incrementing the resource version restores the opaque menu.
+
+## December 21, 2026 — Home overview concepts
+
+Trevor asked to harmonize the Home greeting, weather, shortcut strip and six
+system summaries with the new mobile design. The three previews use the
+Current midnight palette, existing Soft line tabs and centered Stepped frame.
+They use the states in the supplied screenshot. Main and Bedroom identify the
+two temperature shortcuts in the concepts.
+
+- **Quiet tiles** keeps the two-column scan pattern, uses the Lights card
+  treatment for status, gives weather a soft blue surface, and groups the
+  shortcuts into a shared strip. This is the closest match to Lights.
+- **Status list** puts system names and readings on consistent left and right
+  edges. A single surface groups all six systems, and weather sits directly
+  below the greeting.
+- **Priority cards** gives Security and Water more room and larger readings.
+  Weather sits alongside the greeting, and the other systems use compact tiles.
+
+The comparison uses [Vignelli's guidance on white space and alignment](https://www.rit.edu/vignellicenter/sites/rit.edu.vignellicenter/files/documents/The%20Vignelli%20Canon.pdf#page=47)
+for grouping and [Butterick's guidance on borders](https://practicaltypography.com/rules-and-borders.html)
+for quieter boundaries. Security and Water are a proposed emphasis, pending
+Trevor's choice. The thermostat readings and photo-derived statuses are preview
+content. The view is a concept and has not been deployed.
+
+The fragment passed its static check. Browser review at 320, 390 and 736 CSS
+pixels covered all six statuses, carousel navigation, label fit and horizontal
+overflow for each alternative. Preview-only card-corner adjustments use the
+host design controls where available.
