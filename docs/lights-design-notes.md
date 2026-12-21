@@ -554,3 +554,10 @@ an open circle, two tangent strokes and three short trailing lines. Rounded
 ends match Soft line. The drawing uses subdued silver for an elapsed event
 and teal during active motion. The preview passed the static check and
 both states fit at a 25-pixel icon size in a 320-pixel browser viewport.
+
+Trevor chose orange for active motion and asked for a closer trace. The
+revised drawing follows the reference's four horizontal levels, including
+the break in the lower middle line and the shorter bottom tangent. The
+active stroke is orange (`#ff9a36`) and the elapsed stroke is silver.
+Browser review confirmed both treatments at 25 pixels on a 320-pixel
+viewport. The orange accent is reserved for active motion.
