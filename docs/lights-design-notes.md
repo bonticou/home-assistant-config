@@ -470,3 +470,19 @@ Trevor selected **Beside greeting**, the first preview. Its weather icon and
 Tempest temperature sit beside the greeting, and the Chestnut Ridge message
 and supporting readings have the full width of the box. This is the selected
 design for the next Home weather revision.
+
+### Greeting typography from Somm
+
+Trevor specified the Somm serif in the Wine tab and asked to see greeting
+styles in the conversation. The comparison uses the Baskerville Regular and
+Italic faces embedded in the live Somm guest menu. Classic uses Regular at a
+moderate size, Italic uses the cuvée face, and Display gives Regular more
+scale. Each preview keeps the same Beside greeting composition, with the
+serif used for the greeting and the existing sans used for live readings.
+That division follows [Butterick's guidance on consistent roles for each
+face](https://practicaltypography.com/mixing-fonts.html).
+
+The font metadata and character maps confirmed both faces cover all four
+greeting strings. The fragment passed its static check. Browser review at
+320, 390 and 736 CSS pixels compared all three treatments. “Good morning”
+fits on one line beside the temperature at 320 pixels in all three.
