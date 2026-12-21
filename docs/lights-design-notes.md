@@ -741,3 +741,15 @@ card outside the two approved popups. JavaScript checks exercised probability,
 amount and missing-data formatting. Safari at 390 and 320 CSS pixels verified
 the live forecast, selectable hours, reachable daily rows and dismissal.
 Casey's chevron and history disclosure were verified at 390 CSS pixels.
+
+### Casey status typography and padding
+
+Trevor flagged the heavy Away label and the timestamp against the edge.
+The card uses a 17-pixel regular-weight status, an evenly padded two-line
+group, and wrapping for the timestamp when needed. Following the shared
+guide's hierarchy rule, the serif title remains the strongest text. The
+padding belongs to the existing tile content so it doesn't stack with the
+Mushroom default. Deployment `1ebf51b358a14ff59951020e1b28790b` passed HA
+validation and exact file readback. Safari checks at 390 and 320 pixels
+showed the balanced card, and confirmed that history expands and the popup
+closes.

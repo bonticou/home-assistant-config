@@ -3080,25 +3080,30 @@ views:
                 {% if tracker and tracker.state in ['home', 'not_home'] %}
                   Since {{ as_local(tracker.last_changed).strftime('%-I:%M %p') if as_local(tracker.last_changed).date() == now().date() else as_local(tracker.last_changed).strftime('%b %-d, %-I:%M %p') }} · Home Wi-Fi
                 {% else %}Home Wi-Fi{% endif %}
+              multiline_secondary: true
               tap_action:
                 action: none
               card_mod:
                 style: |
                   ha-card {
-                    --row-height: 48px;
+                    --row-height: 0px;
                     border: 1px solid #283242;
                     border-radius: 16px;
                     background: radial-gradient(ellipse at 78% 0, #1b3244, #121d2c 74%);
                     box-shadow: none;
                   }
+                  ha-card .content {
+                    padding: 7px 12px;
+                  }
                   [slot="primary"] {
-                    font-size: 25px;
-                    font-weight: 620;
+                    font-size: 17px;
+                    font-weight: 400;
                     line-height: 1.25;
                   }
                   [slot="secondary"] {
                     color: #adb9ca;
                     font-size: 12px;
+                    line-height: 1.35;
                   }
             - type: horizontal-stack
               cards:
