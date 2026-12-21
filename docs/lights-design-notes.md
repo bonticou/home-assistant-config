@@ -608,3 +608,6 @@ local shortcut feedback and reopening the sheet. These are design proposals.
 Trevor selected **Quick check**. The sheet leads with Casey's reported
 home or away state and when the router reported the change. It keeps Call,
 Text and Find My visible and places the 24-hour history under a disclosure.
+Trevor also asked for the proportionate home/away timeline to stay visible
+above that disclosure. The revised Quick check preview has the labeled bar
+above **History details**. Both fit when expanded at 320 CSS pixels.
