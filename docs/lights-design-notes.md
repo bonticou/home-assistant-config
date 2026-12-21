@@ -217,5 +217,7 @@ are original design choices for the mockup.
 
 The fragment check passed. Browser inspection at 320 and 390 CSS pixels
 confirmed all six tabs fit with their labels. Switching families and selecting
-Irrigation or Lights updated the preview. The live dashboard awaits a design
-selection.
+Irrigation or Lights updated the preview.
+
+Trevor selected **Soft line**, the second original family. This is the chosen
+mockup direction. The live top bar still uses its existing icons.
