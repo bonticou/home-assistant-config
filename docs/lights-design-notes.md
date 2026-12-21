@@ -248,3 +248,19 @@ confirmed the six labels, centered plaque and amber selection. Wine and Lights
 navigation and the dashboard menu were tested on the live dashboard. The
 matching preview fit all six labels at a 320-pixel viewport. The companion app
 itself was unavailable for direct inspection.
+
+### Replica study
+
+Trevor reviewed the small centered mark and asked to get the numerals right
+first, then to hone the plaque as a faithful replica of the sign. The new study
+uses the private reference photo for the contours of the open 4 and raised flag
+and bowl of the 5. It restores the sign's layered green molding, four slotted
+brass screws and two lines of serif capitals. The numeral outlines are drawn
+from the sign. Georgia supplies the inscription shapes, adjusted to the
+sign's apparent cap heights and spacing.
+
+The original sign is the visual authority. The checked Vignelli and Butterick
+principles support preserving the sign's hierarchy and the space around its
+lettering. The private, front-facing study was inspected at full size and at
+phone width. Its close-up shows the same numeral paths as the full plaque.
+The refinement is under review. The live dashboard still uses the earlier mark.
