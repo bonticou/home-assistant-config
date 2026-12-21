@@ -651,3 +651,18 @@ header, a Done button below the history, and tapping the frosted backdrop.
 The inset control keeps dismissal visible near the title and leaves the
 timeline and disclosure grouped together. All three previews opened and
 dismissed in a 320 CSS pixel browser viewport.
+
+Trevor chose the inset close button and tap-outside dismissal. The deployed
+popup starts a third of the way down on a typical phone viewport and moves
+up on shorter screens. The status card uses a 48-pixel minimum row height,
+and Find My shares the Call and Text styling. The inset button keeps a
+44-pixel target. Following the shared visual guide's grouping principle,
+the status and its timestamp stay together in a shorter card.
+
+[Browser Mod's classic style](https://github.com/thomasloven/hass-browser_mod/blob/master/documentation/styles.md#vertically-centered-style-centered)
+preserves a working backdrop. The dialog width matches the visible card so
+taps right beside the panel reach the backdrop. Final deployment
+`42555eb77f344407a2e8fd5b9d1d293f` passed HA validation and exact file readback.
+Safari at 390 × 740 verified the resting position, matching shortcut colors,
+expanded history, backdrop taps above and beside the card, and the inset
+close button.
