@@ -35,3 +35,47 @@ temperature or humidity disagreement, including reintroducing equivalent sender
 branches or comparison helpers. Ordinary temperature/humidity limits, sensor
 availability, batteries, radon, physical readings, averages and HVAC remain intact.
 See [the corrective deployment evidence](audit-history/2026-10-31-dining-disagreement-retirement.md).
+
+## Main Floor popup and house climate modes — December 21, 2026
+
+Trevor chose Thermostat face for the Main Floor popup and asked for smarter
+Ecobee behavior, including a whole-house Vacation. The proposed face has
+a labeled measured average, room readings, and direct target adjustment.
+The current live popup shows readings and a target, with the real
+thermostat controls behind More. The mock adjustment is simulated.
+
+### What the house can do today
+
+- Live Home Assistant exposed Main Floor, Primary Bedroom, and Office
+  thermostats with heat, cool, heat/cool and off. The inventory identifies
+  the thermostat integration as HomeKit Device.
+- The live Ecobee profile selectors offered Home, Sleep and Away. Main
+  Floor and Primary Bedroom reported an unknown profile during inspection.
+  Office reported Home. These selectors cannot be treated as proof of an
+  active home schedule or completed override without further verification.
+- Readback of the active Vacation start and end scripts showed lighting
+  and lighting-override actions. The household return automation ends
+  Vacation lighting on a home transition. No thermostat write or schedule
+  resume was verified as part of that flow.
+- The current Main Floor away watch can recommend a profile check. Its
+  logic is advisory. Kitchen remains the control sensor and the floor
+  average is display context.
+
+### Proposed control behavior
+
+| Action | Scope | Return behavior |
+| --- | --- | --- |
+| Adjust target | One zone. Show the accepted target and the hold end when available. In heat/cool mode expose both targets. | Use the device's normal schedule after a verified expiry or explicit resume. |
+| Away for now | Confirm after the household has been away for a sustained period. | Resume on verified arrival. Keep this independent of a planned trip. |
+| Vacation | One confirmed Home action, with return date and time and a summary of lighting and participating zone targets. | Resume each participating thermostat's own schedule at the confirmed end. Offer End early and later, an optional pre-return warm-up. |
+| Sleep | Use each participating zone's own Sleep profile. | Follow the device schedule at the next transition. |
+
+Build target editing and reliable schedule recovery on Main Floor before
+extending writes to Primary Bedroom or Office. Verify the command, reported
+state, expiry, and resume on actual equipment. For a whole-house rollout,
+track requested and verified state per zone and show an explicit partial
+result when a thermostat is offline. Test early return, a restart during
+Vacation, and repeated requests. If the HomeKit path cannot verify holds
+or resume the schedule, the [documented Ecobee integration](https://www.home-assistant.io/integrations/ecobee/#list-of-actions)
+offers a native resume action and is a candidate for a controlled pilot.
+No thermostat writes or account changes were made during this review.

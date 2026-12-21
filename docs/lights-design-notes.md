@@ -804,3 +804,7 @@ shared guide's hierarchy and alignment principles distinguish measurements,
 equipment activity, and controls without stacking framed surfaces.
 Browser checks at 320 CSS pixels covered layout, room disclosure, simulated
 target changes, and dismissal. These are design proposals.
+
+Trevor chose Thermostat face and asked to build smarter Ecobee controls,
+including whole-house Vacation. [Climate notes](climate-notes.md) owns the
+verified capability baseline and the proposed hold and Vacation behavior.
