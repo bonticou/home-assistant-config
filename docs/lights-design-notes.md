@@ -423,3 +423,19 @@ validation and exact file readback. The live card showed 41° and 61%
 humidity, matching the rounded Tempest readings from Developer Tools, with
 the partly cloudy morning phrase still visible. The forecast details and
 other dashboard cards were preserved. Inventory coverage passed.
+
+### Home section heading alignment
+
+Trevor marked the extra left inset and space above House systems and Cameras
+in the iPhone app. The grid's native title was rendering with its default
+padding. House systems now uses a Mushroom heading in the same stack as its
+six cards. Cameras and Environment share the heading style. The labels use
+the greeting's 4-pixel left inset, with 8 pixels of top padding and 17-pixel
+type. This follows the shared guide's common left edge and keeps headings
+visually close to their content.
+[Butterick on space above and below](https://practicaltypography.com/space-above-and-below.html)
+
+Deployment `9166fe352c0943acab65ee3e7323e763` passed configuration validation
+and exact file readback. Safari verification included House systems at about
+480 CSS pixels and Cameras at about 384 CSS pixels. The six system cards and
+their actions match the preceding configuration.

@@ -2212,399 +2212,402 @@ views:
                   white-space: nowrap;
                   font-variant-numeric: tabular-nums;
                 }
-      - type: grid
-        title: House systems
-        columns: 2
-        square: false
-        card_mod:
-          style: |
-            .card-header {
-              padding: 5px 2px 8px;
-              font-size: 15px;
-              font-weight: 630;
-            }
+      - type: vertical-stack
         cards:
-          - type: custom:button-card
-            entity: sensor.away_security_entry_point_issues
-            triggers_update:
-              - binary_sensor.away_security_garage_door_open
-              - input_boolean.away_motion_security_guest_stay
-              - binary_sensor.away_motion_security_housekeeper_window
-              - input_datetime.away_motion_security_snooze_until
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const stateMap = hass?.states || {};
-                  const count = Number(entity?.state ?? 0);
-                  const garageOpen = stateMap['binary_sensor.away_security_garage_door_open']?.state === 'on';
-                  const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
-                  const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
-                  const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
-                  const motionPaused = motionUntil
-                    && !['unknown', 'unavailable', ''].includes(motionUntil)
-                    && new Date(motionUntil.replace(' ', 'T')).getTime() > Date.now();
-                  const icon = garageOpen
-                    ? 'mdi:garage-open-variant'
-                    : guestStay || housekeeperWindow || motionPaused
-                      ? 'mdi:motion-sensor-off'
-                      : count > 0
-                        ? 'mdi:shield-alert-outline'
-                        : 'mdi:shield-check-outline';
-                  const level = count > 0 ? 'alert' : guestStay || housekeeperWindow || motionPaused ? 'warning' : 'normal';
-                  const color = { alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
-                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const stateMap = hass?.states || {};
-                  const count = Number(entity?.state ?? 0);
-                  const issue = entity?.attributes?.issue || entity?.attributes?.label || '';
-                  const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
-                  const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
-                  const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
-                  const motionUntilDate = motionUntil && !['unknown', 'unavailable', ''].includes(motionUntil)
-                    ? new Date(motionUntil.replace(' ', 'T'))
-                    : null;
-                  const motionPaused = motionUntilDate && motionUntilDate.getTime() > Date.now();
-                  const motionTime = motionPaused
-                    ? motionUntilDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                    : '';
-                  const meta = guestStay
-                    ? 'Motion paused for house guests'
-                    : housekeeperWindow
-                      ? 'Housekeeper until 3:00 PM'
-                      : motionPaused
-                    ? `Motion paused until ${motionTime}`
-                    : count === 0
-                      ? 'All secure'
-                      : count === 1
-                        ? issue
-                        : `${count} issues`;
-                  return `<div class="tile-copy"><div class="tile-label">Security</div><div class="tile-meta">${meta}</div></div>`;
-                ]]]
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: security-popup
-            hold_action:
-              action: more-info
-            styles:
-              &compact_tile_styles
-              card:
-                - height: var(--home-system-height, 44px)
-                - padding: 0 10px
-                - border-radius: var(--home-system-radius, 20px)
-                - box-shadow: none
-                - text-align: left
-                - overflow: hidden
-              grid:
-                - grid-template-areas: '"icon text"'
-                - grid-template-columns: 24px minmax(0, 1fr)
-                - column-gap: 8px
-                - align-items: center
-              custom_fields:
-                icon:
-                  - grid-area: icon
-                  - justify-self: start
-                  - align-self: center
-                text:
-                  - grid-area: text
-                  - justify-self: stretch
-                  - align-self: center
-                  - min-width: 0
-            extra_styles: &compact_tile_extra |
-              .tile-icon {
-                width: 24px;
-                height: 24px;
-                border-radius: 999px;
-                background: rgba(148, 163, 184, 0.14);
-                display: grid;
-                place-items: center;
-                line-height: 0;
-              }
-              .tile-icon ha-icon {
-                display: block;
-                width: 14px;
-                height: 14px;
-                margin: 0;
-                padding: 0;
-                line-height: 0;
-                --mdc-icon-size: 14px;
-              }
-              .tile-icon ha-svg-icon,
-              .tile-icon svg {
-                display: block;
-                width: 14px;
-                height: 14px;
-              }
-              .tile-label {
-                color: #f8fafc;
-                font-size: 13px;
-                font-weight: 500;
-                line-height: 1.1;
-              }
-              .tile-copy {
-                display: flex;
-                width: 100%;
-                min-height: 100%;
-                flex-direction: column;
-                justify-content: center;
-                align-items: flex-start;
-                text-align: left;
-              }
-              .tile-meta {
-                color: rgba(226, 232, 240, 0.74);
-                font-size: 11px;
-                line-height: 1.1;
-                margin-top: 1px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-              }
-              ha-card:has(.home-system) {
-                --home-system-height: 55px;
-                --home-system-radius: 17px;
-                background: #171c25;
-                border: 1px solid #283242;
-              }
-              .home-system {
-                background: none;
-              }
-              .home-system ha-icon {
-                width: 19px;
-                height: 19px;
-                --mdc-icon-size: 19px;
-              }
-              ha-card:has(.home-system) .tile-label {
-                font-size: 14px;
-                font-weight: 620;
-              }
-              ha-card:has(.home-system) .tile-meta {
-                margin-top: 3px;
-                font-size: 12px;
-                line-height: 1.18;
-                color: var(--home-system-signal, #acb6c6);
-                white-space: normal;
-                display: -webkit-box;
-                -webkit-box-orient: vertical;
-                -webkit-line-clamp: 2;
-              }
-              ha-card:has(.home-system[data-level="alert"]) {
-                --home-system-signal: #f48288;
-              }
-              ha-card:has(.home-system[data-level="warning"]) {
-                --home-system-signal: #efba75;
-              }
-              ha-card:has(.home-system:is([data-level="alert"], [data-level="warning"])) {
-                background: color-mix(in srgb, var(--home-system-signal) 7%, #171c25);
-                border-color: color-mix(in srgb, var(--home-system-signal) 40%, #171c25);
-              }
-          - type: custom:button-card
-            entity: switch.flo_shutoff_shutoff_valve
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const stateMap = hass?.states || {};
-                  const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
-                  const closed = entity?.state === 'off';
-                  const color = closed ? '#f48288' : flow > 0.1 ? '#82b8ef' : '#65d391';
-                  return `<div class="tile-icon home-system" data-level="${closed ? 'alert' : 'normal'}"><ha-icon icon="mdi:water-outline" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const stateMap = hass?.states || {};
-                  const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
-                  return `<div class="tile-copy"><div class="tile-label">Water</div><div class="tile-meta">${flow.toFixed(1)} gal/min</div></div>`;
-                ]]]
-            tap_action:
-              action: navigate
-              navigation_path: /calm-mobile/water
-            styles:
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.wine_cave_status
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const status = entity?.state || 'Unknown';
-                  const icon = entity?.attributes?.icon || 'mdi:glass-wine';
-                  const colors = { Optimal: '#65d391', Warning: '#65d391', Critical: '#efba75', Unavailable: '#efba75' };
-                  const color = colors[status] || '#94a3b8';
-                  const level = ['Critical', 'Unavailable'].includes(status) ? 'warning' : 'normal';
-                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const meta = entity?.attributes?.display_label || 'Waiting for readings';
-                  return `<div class="tile-copy"><div class="tile-label">Wine cave</div><div class="tile-meta">${meta}</div></div>`;
-                ]]]
-            tap_action:
-              action: navigate
-              navigation_path: /calm-mobile/wine
-            styles:
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.espresso_maintenance_status
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const stateMap = hass?.states || {};
-                  const status = entity?.state || 'Unknown';
-                  const cafizaDue = stateMap['binary_sensor.espresso_cafiza_clean_due']?.state === 'on';
-                  const maintenanceDue = stateMap['binary_sensor.espresso_maintenance_due']?.state === 'on';
-                  const enabled = stateMap['input_boolean.espresso_maintenance_enabled']?.state !== 'off';
-                  const level = !enabled || status === 'Snoozed'
-                    ? 'idle'
-                    : cafizaDue
-                      ? 'alert'
-                      : maintenanceDue
-                        ? 'warning'
-                        : 'normal';
-                  const color = { idle: '#94a3b8', alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
-                  return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="mdi:coffee-maker-outline" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const status = entity?.state || 'Unknown';
-                  return `<div class="tile-copy"><div class="tile-label">Espresso</div><div class="tile-meta">${status}</div></div>`;
-                ]]]
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  popup_card_id: espresso-maintenance-popup
-            hold_action:
-              action: more-info
-            styles:
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.generac_generator_generac_5053300_status
-            triggers_update:
-              - binary_sensor.generac_generator_generac_5053300_is_connected
-              - binary_sensor.generac_generator_generac_5053300_show_warning
-              - binary_sensor.generac_generator_generac_5053300_has_maintenance_alert
-            show_icon: false
-            show_name: false
-            show_state: false
-            variables:
-              generator_label: >-
-                [[[
-                  const s = hass.states;
-                  const status = entity?.state;
-                  if (s['binary_sensor.generac_generator_generac_5053300_is_connected']?.state !== 'on' || ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'].includes(status)) return 'Monitoring unavailable';
-                  if (['Warning', 'Stopped'].includes(status) || s['binary_sensor.generac_generator_generac_5053300_show_warning']?.state === 'on') return 'Needs attention';
-                  if (s['binary_sensor.generac_generator_generac_5053300_has_maintenance_alert']?.state === 'on') return 'Maintenance due';
-                  return {Ready: 'Ready', Running: 'Running', Exercising: 'Exercising'}[status] || 'Status unavailable';
-                ]]]
-            custom_fields:
-              icon: >-
-                [[[
-                  const label = variables.generator_label;
-                  const warning = ['Needs attention', 'Maintenance due'].includes(label);
-                  const color = warning ? '#efba75' : label === 'Ready' ? '#65d391' : ['Running', 'Exercising'].includes(label) ? '#82b8ef' : '#94a3b8';
-                  return `<div class="tile-icon home-system" data-level="${warning ? 'warning' : 'normal'}"><ha-icon icon="mdi:engine-outline" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  return `<div class="tile-copy"><div class="tile-label">Generator</div><div class="tile-meta">${variables.generator_label}</div></div>`;
-                ]]]
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Generator
-                  content:
-                    type: vertical-stack
-                    cards:
-                      - type: custom:mushroom-template-card
-                        primary: >-
-                          {% set s = states('sensor.generac_generator_generac_5053300_status') %}
-                          {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}Monitoring unavailable
-                          {% elif s in ['Warning', 'Stopped'] or is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'on') %}Needs attention
-                          {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}Maintenance due
-                          {% else %}{{ s }}{% endif %}
-                        secondary: >-
-                          {% set s = states('sensor.generac_generator_generac_5053300_status') %}
-                          {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}
-                            Generator updates aren't available. Check Mobile Link for the latest report.
-                          {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}
-                            Generac has flagged maintenance. Check Mobile Link for the specific task.
-                          {% else %}
-                            {{ states('sensor.generac_generator_generac_5053300_status_text') }}
-                          {% endif %}
-                        multiline_secondary: true
-                        icon: mdi:engine-outline
-                        icon_color: >-
-                          {{ 'green' if is_state('sensor.generac_generator_generac_5053300_status', 'Ready') and is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') and is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'off') and is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'off') else 'grey' }}
-                        tap_action:
-                          action: none
-                      - type: custom:mushroom-template-card
-                        primary: Battery voltage
-                        secondary: >-
-                          {% set v = states('sensor.generac_generator_generac_5053300_battery_voltage') %}
-                          {{ (v | float | round(1) ~ ' V · reported by Generac') if is_number(v) else 'Reading unavailable' }}
-                        icon: mdi:car-battery
-                        icon_color: grey
-                        tap_action:
-                          action: none
-                      - type: custom:mushroom-template-card
-                        primary: Open Mobile Link
-                        secondary: Generator details and service information
-                        icon: mdi:open-in-new
-                        tap_action:
-                          action: url
-                          url_path: https://app.mobilelinkgen.com/
-            styles:
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: input_select.irrigation_season_status
-            triggers_update:
-              - binary_sensor.irrigation_active
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const winter = entity?.state === 'Winterized';
-                  const active = hass.states['binary_sensor.irrigation_active']?.state === 'on';
-                  const icon = winter ? 'mdi:snowflake' : 'mdi:sprinkler-variant';
-                  const color = winter ? '#94a3b8' : active ? '#60a5fa' : '#94a3b8';
-                  return `<div class="tile-icon home-system"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const season = entity?.state;
-                  const active = hass.states['binary_sensor.irrigation_active']?.state;
-                  const label = season === 'Winterized' ? 'Winterized' : season !== 'In season' ? 'Status unavailable' : active === 'on' ? 'Watering reported' : active === 'off' ? 'Idle' : 'Status unavailable';
-                  return `<div class="tile-copy"><div class="tile-label">Irrigation</div><div class="tile-meta">${label}</div></div>`;
-                ]]]
-            tap_action:
-              action: navigate
-              navigation_path: /calm-mobile/irrigation
-            styles:
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
+          - type: custom:mushroom-title-card
+            title: House systems
+            card_mod:
+              style: &home_section_title_style |
+                :host {
+                  --mush-title-padding: 8px 4px 0;
+                  --mush-title-font-size: 17px;
+                  --mush-title-font-weight: 620;
+                }
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: sensor.away_security_entry_point_issues
+                triggers_update:
+                  - binary_sensor.away_security_garage_door_open
+                  - input_boolean.away_motion_security_guest_stay
+                  - binary_sensor.away_motion_security_housekeeper_window
+                  - input_datetime.away_motion_security_snooze_until
+                show_icon: false
+                show_name: false
+                show_state: false
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const stateMap = hass?.states || {};
+                      const count = Number(entity?.state ?? 0);
+                      const garageOpen = stateMap['binary_sensor.away_security_garage_door_open']?.state === 'on';
+                      const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
+                      const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
+                      const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
+                      const motionPaused = motionUntil
+                        && !['unknown', 'unavailable', ''].includes(motionUntil)
+                        && new Date(motionUntil.replace(' ', 'T')).getTime() > Date.now();
+                      const icon = garageOpen
+                        ? 'mdi:garage-open-variant'
+                        : guestStay || housekeeperWindow || motionPaused
+                          ? 'mdi:motion-sensor-off'
+                          : count > 0
+                            ? 'mdi:shield-alert-outline'
+                            : 'mdi:shield-check-outline';
+                      const level = count > 0 ? 'alert' : guestStay || housekeeperWindow || motionPaused ? 'warning' : 'normal';
+                      const color = { alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
+                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      const stateMap = hass?.states || {};
+                      const count = Number(entity?.state ?? 0);
+                      const issue = entity?.attributes?.issue || entity?.attributes?.label || '';
+                      const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
+                      const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
+                      const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
+                      const motionUntilDate = motionUntil && !['unknown', 'unavailable', ''].includes(motionUntil)
+                        ? new Date(motionUntil.replace(' ', 'T'))
+                        : null;
+                      const motionPaused = motionUntilDate && motionUntilDate.getTime() > Date.now();
+                      const motionTime = motionPaused
+                        ? motionUntilDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+                        : '';
+                      const meta = guestStay
+                        ? 'Motion paused for house guests'
+                        : housekeeperWindow
+                          ? 'Housekeeper until 3:00 PM'
+                          : motionPaused
+                        ? `Motion paused until ${motionTime}`
+                        : count === 0
+                          ? 'All secure'
+                          : count === 1
+                            ? issue
+                            : `${count} issues`;
+                      return `<div class="tile-copy"><div class="tile-label">Security</div><div class="tile-meta">${meta}</div></div>`;
+                    ]]]
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: security-popup
+                hold_action:
+                  action: more-info
+                styles:
+                  &compact_tile_styles
+                  card:
+                    - height: var(--home-system-height, 44px)
+                    - padding: 0 10px
+                    - border-radius: var(--home-system-radius, 20px)
+                    - box-shadow: none
+                    - text-align: left
+                    - overflow: hidden
+                  grid:
+                    - grid-template-areas: '"icon text"'
+                    - grid-template-columns: 24px minmax(0, 1fr)
+                    - column-gap: 8px
+                    - align-items: center
+                  custom_fields:
+                    icon:
+                      - grid-area: icon
+                      - justify-self: start
+                      - align-self: center
+                    text:
+                      - grid-area: text
+                      - justify-self: stretch
+                      - align-self: center
+                      - min-width: 0
+                extra_styles: &compact_tile_extra |
+                  .tile-icon {
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 999px;
+                    background: rgba(148, 163, 184, 0.14);
+                    display: grid;
+                    place-items: center;
+                    line-height: 0;
+                  }
+                  .tile-icon ha-icon {
+                    display: block;
+                    width: 14px;
+                    height: 14px;
+                    margin: 0;
+                    padding: 0;
+                    line-height: 0;
+                    --mdc-icon-size: 14px;
+                  }
+                  .tile-icon ha-svg-icon,
+                  .tile-icon svg {
+                    display: block;
+                    width: 14px;
+                    height: 14px;
+                  }
+                  .tile-label {
+                    color: #f8fafc;
+                    font-size: 13px;
+                    font-weight: 500;
+                    line-height: 1.1;
+                  }
+                  .tile-copy {
+                    display: flex;
+                    width: 100%;
+                    min-height: 100%;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: flex-start;
+                    text-align: left;
+                  }
+                  .tile-meta {
+                    color: rgba(226, 232, 240, 0.74);
+                    font-size: 11px;
+                    line-height: 1.1;
+                    margin-top: 1px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                  }
+                  ha-card:has(.home-system) {
+                    --home-system-height: 55px;
+                    --home-system-radius: 17px;
+                    background: #171c25;
+                    border: 1px solid #283242;
+                  }
+                  .home-system {
+                    background: none;
+                  }
+                  .home-system ha-icon {
+                    width: 19px;
+                    height: 19px;
+                    --mdc-icon-size: 19px;
+                  }
+                  ha-card:has(.home-system) .tile-label {
+                    font-size: 14px;
+                    font-weight: 620;
+                  }
+                  ha-card:has(.home-system) .tile-meta {
+                    margin-top: 3px;
+                    font-size: 12px;
+                    line-height: 1.18;
+                    color: var(--home-system-signal, #acb6c6);
+                    white-space: normal;
+                    display: -webkit-box;
+                    -webkit-box-orient: vertical;
+                    -webkit-line-clamp: 2;
+                  }
+                  ha-card:has(.home-system[data-level="alert"]) {
+                    --home-system-signal: #f48288;
+                  }
+                  ha-card:has(.home-system[data-level="warning"]) {
+                    --home-system-signal: #efba75;
+                  }
+                  ha-card:has(.home-system:is([data-level="alert"], [data-level="warning"])) {
+                    background: color-mix(in srgb, var(--home-system-signal) 7%, #171c25);
+                    border-color: color-mix(in srgb, var(--home-system-signal) 40%, #171c25);
+                  }
+              - type: custom:button-card
+                entity: switch.flo_shutoff_shutoff_valve
+                show_icon: false
+                show_name: false
+                show_state: false
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const stateMap = hass?.states || {};
+                      const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
+                      const closed = entity?.state === 'off';
+                      const color = closed ? '#f48288' : flow > 0.1 ? '#82b8ef' : '#65d391';
+                      return `<div class="tile-icon home-system" data-level="${closed ? 'alert' : 'normal'}"><ha-icon icon="mdi:water-outline" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      const stateMap = hass?.states || {};
+                      const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
+                      return `<div class="tile-copy"><div class="tile-label">Water</div><div class="tile-meta">${flow.toFixed(1)} gal/min</div></div>`;
+                    ]]]
+                tap_action:
+                  action: navigate
+                  navigation_path: /calm-mobile/water
+                styles:
+                  <<: *compact_tile_styles
+                extra_styles: *compact_tile_extra
+              - type: custom:button-card
+                entity: sensor.wine_cave_status
+                show_icon: false
+                show_name: false
+                show_state: false
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const status = entity?.state || 'Unknown';
+                      const icon = entity?.attributes?.icon || 'mdi:glass-wine';
+                      const colors = { Optimal: '#65d391', Warning: '#65d391', Critical: '#efba75', Unavailable: '#efba75' };
+                      const color = colors[status] || '#94a3b8';
+                      const level = ['Critical', 'Unavailable'].includes(status) ? 'warning' : 'normal';
+                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      const meta = entity?.attributes?.display_label || 'Waiting for readings';
+                      return `<div class="tile-copy"><div class="tile-label">Wine cave</div><div class="tile-meta">${meta}</div></div>`;
+                    ]]]
+                tap_action:
+                  action: navigate
+                  navigation_path: /calm-mobile/wine
+                styles:
+                  <<: *compact_tile_styles
+                extra_styles: *compact_tile_extra
+              - type: custom:button-card
+                entity: sensor.espresso_maintenance_status
+                show_icon: false
+                show_name: false
+                show_state: false
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const stateMap = hass?.states || {};
+                      const status = entity?.state || 'Unknown';
+                      const cafizaDue = stateMap['binary_sensor.espresso_cafiza_clean_due']?.state === 'on';
+                      const maintenanceDue = stateMap['binary_sensor.espresso_maintenance_due']?.state === 'on';
+                      const enabled = stateMap['input_boolean.espresso_maintenance_enabled']?.state !== 'off';
+                      const level = !enabled || status === 'Snoozed'
+                        ? 'idle'
+                        : cafizaDue
+                          ? 'alert'
+                          : maintenanceDue
+                            ? 'warning'
+                            : 'normal';
+                      const color = { idle: '#94a3b8', alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
+                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="mdi:coffee-maker-outline" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      const status = entity?.state || 'Unknown';
+                      return `<div class="tile-copy"><div class="tile-label">Espresso</div><div class="tile-meta">${status}</div></div>`;
+                    ]]]
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: espresso-maintenance-popup
+                hold_action:
+                  action: more-info
+                styles:
+                  <<: *compact_tile_styles
+                extra_styles: *compact_tile_extra
+              - type: custom:button-card
+                entity: sensor.generac_generator_generac_5053300_status
+                triggers_update:
+                  - binary_sensor.generac_generator_generac_5053300_is_connected
+                  - binary_sensor.generac_generator_generac_5053300_show_warning
+                  - binary_sensor.generac_generator_generac_5053300_has_maintenance_alert
+                show_icon: false
+                show_name: false
+                show_state: false
+                variables:
+                  generator_label: >-
+                    [[[
+                      const s = hass.states;
+                      const status = entity?.state;
+                      if (s['binary_sensor.generac_generator_generac_5053300_is_connected']?.state !== 'on' || ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'].includes(status)) return 'Monitoring unavailable';
+                      if (['Warning', 'Stopped'].includes(status) || s['binary_sensor.generac_generator_generac_5053300_show_warning']?.state === 'on') return 'Needs attention';
+                      if (s['binary_sensor.generac_generator_generac_5053300_has_maintenance_alert']?.state === 'on') return 'Maintenance due';
+                      return {Ready: 'Ready', Running: 'Running', Exercising: 'Exercising'}[status] || 'Status unavailable';
+                    ]]]
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const label = variables.generator_label;
+                      const warning = ['Needs attention', 'Maintenance due'].includes(label);
+                      const color = warning ? '#efba75' : label === 'Ready' ? '#65d391' : ['Running', 'Exercising'].includes(label) ? '#82b8ef' : '#94a3b8';
+                      return `<div class="tile-icon home-system" data-level="${warning ? 'warning' : 'normal'}"><ha-icon icon="mdi:engine-outline" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      return `<div class="tile-copy"><div class="tile-label">Generator</div><div class="tile-meta">${variables.generator_label}</div></div>`;
+                    ]]]
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      title: Generator
+                      content:
+                        type: vertical-stack
+                        cards:
+                          - type: custom:mushroom-template-card
+                            primary: >-
+                              {% set s = states('sensor.generac_generator_generac_5053300_status') %}
+                              {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}Monitoring unavailable
+                              {% elif s in ['Warning', 'Stopped'] or is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'on') %}Needs attention
+                              {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}Maintenance due
+                              {% else %}{{ s }}{% endif %}
+                            secondary: >-
+                              {% set s = states('sensor.generac_generator_generac_5053300_status') %}
+                              {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}
+                                Generator updates aren't available. Check Mobile Link for the latest report.
+                              {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}
+                                Generac has flagged maintenance. Check Mobile Link for the specific task.
+                              {% else %}
+                                {{ states('sensor.generac_generator_generac_5053300_status_text') }}
+                              {% endif %}
+                            multiline_secondary: true
+                            icon: mdi:engine-outline
+                            icon_color: >-
+                              {{ 'green' if is_state('sensor.generac_generator_generac_5053300_status', 'Ready') and is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') and is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'off') and is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'off') else 'grey' }}
+                            tap_action:
+                              action: none
+                          - type: custom:mushroom-template-card
+                            primary: Battery voltage
+                            secondary: >-
+                              {% set v = states('sensor.generac_generator_generac_5053300_battery_voltage') %}
+                              {{ (v | float | round(1) ~ ' V · reported by Generac') if is_number(v) else 'Reading unavailable' }}
+                            icon: mdi:car-battery
+                            icon_color: grey
+                            tap_action:
+                              action: none
+                          - type: custom:mushroom-template-card
+                            primary: Open Mobile Link
+                            secondary: Generator details and service information
+                            icon: mdi:open-in-new
+                            tap_action:
+                              action: url
+                              url_path: https://app.mobilelinkgen.com/
+                styles:
+                  <<: *compact_tile_styles
+                extra_styles: *compact_tile_extra
+              - type: custom:button-card
+                entity: input_select.irrigation_season_status
+                triggers_update:
+                  - binary_sensor.irrigation_active
+                show_icon: false
+                show_name: false
+                show_state: false
+                custom_fields:
+                  icon: >-
+                    [[[
+                      const winter = entity?.state === 'Winterized';
+                      const active = hass.states['binary_sensor.irrigation_active']?.state === 'on';
+                      const icon = winter ? 'mdi:snowflake' : 'mdi:sprinkler-variant';
+                      const color = winter ? '#94a3b8' : active ? '#60a5fa' : '#94a3b8';
+                      return `<div class="tile-icon home-system"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                    ]]]
+                  text: >-
+                    [[[
+                      const season = entity?.state;
+                      const active = hass.states['binary_sensor.irrigation_active']?.state;
+                      const label = season === 'Winterized' ? 'Winterized' : season !== 'In season' ? 'Status unavailable' : active === 'on' ? 'Watering reported' : active === 'off' ? 'Idle' : 'Status unavailable';
+                      return `<div class="tile-copy"><div class="tile-label">Irrigation</div><div class="tile-meta">${label}</div></div>`;
+                    ]]]
+                tap_action:
+                  action: navigate
+                  navigation_path: /calm-mobile/irrigation
+                styles:
+                  <<: *compact_tile_styles
+                extra_styles: *compact_tile_extra
       - type: conditional
         conditions:
           - entity: input_boolean.piano_care_enabled
@@ -2648,6 +2651,8 @@ views:
 
       - type: custom:mushroom-title-card
         title: Cameras
+        card_mod:
+          style: *home_section_title_style
 
       - type: custom:mushroom-template-card
         primary: Latest motion
@@ -2943,6 +2948,8 @@ views:
 
       - type: custom:mushroom-title-card
         title: Environment
+        card_mod:
+          style: *home_section_title_style
 
       - type: grid
         columns: 2
