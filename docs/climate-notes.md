@@ -79,3 +79,24 @@ Vacation, and repeated requests. If the HomeKit path cannot verify holds
 or resume the schedule, the [documented Ecobee integration](https://www.home-assistant.io/integrations/ecobee/#list-of-actions)
 offers a native resume action and is a candidate for a controlled pilot.
 No thermostat writes or account changes were made during this review.
+
+### Thermostat face deployed
+
+Trevor approved option 1 for both Main Floor and Master Bedroom and deferred
+Vacation and the wider Ecobee changes. Both shortcuts open the same visual
+layout with the respective measured reading, equipment activity, native
+target, room sensor disclosure and Thermostat settings. Main Floor adjusts
+Dining Room Ecobee and Master Bedroom adjusts Master Ecobee. In a heat/cool
+range mode, use the native settings page for separate heating and cooling
+targets. The face shows an acknowledged target value and waits for the
+device to report a change before re-enabling another request.
+
+Deployments `cd8fc888c4eb43e78fb83045693d1fb6` and
+`b45f526616be45908d9405d2c50ffa5c` passed configuration validation and
+exact readback. The dashboard resource registry loads
+`/local/thermostat-face-card.js?v=1`. Safari at 390 CSS pixels confirmed
+both live faces, the correct native settings destinations, and sensor
+disclosures. The additional bedroom Ecobee room sensor reported
+unavailable during the check. Mocked service checks confirmed target
+bounds, one outstanding request, HVAC mode protection and per-zone
+routing. No actual thermostat setpoint was changed during verification.
