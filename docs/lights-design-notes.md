@@ -757,3 +757,14 @@ closes.
 Trevor renamed the Find My shortcut to Location. It opens the same Find My
 destination. Deployment `703f0db9e7bf4b039653da7c9bf3a2f1` passed HA validation
 and exact file readback. Safari showed Location alongside Call and Text.
+
+### Lights quick popup concepts
+
+Trevor asked to mock up the Home shortcut's four lighting scenes. The
+concepts use the Casey popup's midnight panel, inset close button and mild
+frost. The serif title replaces the old icon and subtitle. Four tiles keeps
+the original scene positions. Scene list aligns names and descriptions
+along one edge. Evening first makes that scene easier to hit and separates
+All off from the other scene choices. The comparison applies the shared
+visual guide's grouping and restraint principles. All three layouts fit at
+320 CSS pixels, and preview scene selection and close/reopen were checked.
