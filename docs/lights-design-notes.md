@@ -198,3 +198,24 @@ The mockup passed the static check. Browser inspection at 320 and 390 pixels
 covered the labeled and unlabeled options, selection, and tab overflow. The
 narrow layout scrolls by complete tabs so Irrigation and Wine stay readable.
 Trevor has yet to select a concept for the live dashboard.
+
+### Original midnight icon families
+
+Trevor asked for original design work and several icon families to compare.
+The follow-up draws all 18 navigation glyphs from scratch. House objects uses
+familiar fixtures, including a table lamp and a sprinkler. Soft line uses
+rounded contours, a bulb and a sprout. Cutout uses compact silhouettes and
+negative space for details. The same amber selection treatment and midnight
+palette keep the comparison focused on the shapes.
+
+The concept moves the page title and app controls to their own row. This leaves
+the full width for six equally placed navigation targets with visible labels.
+Apply the shared guide's alignment and restrained emphasis principles and the
+previously checked [Apple tab guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars.md#best-practices)
+on short labels and limited overflow. The icon artwork and header arrangement
+are original design choices for the mockup.
+
+The fragment check passed. Browser inspection at 320 and 390 CSS pixels
+confirmed all six tabs fit with their labels. Switching families and selecting
+Irrigation or Lights updated the preview. The live dashboard awaits a design
+selection.
