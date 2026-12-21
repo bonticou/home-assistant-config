@@ -1128,11 +1128,12 @@ views:
         target:
           entity_id: sensor.away_security_active_lights
         title: " "
-        initial_style: wide
+        initial_style: lights-quick
+        dismissable: true
         card_mod:
           style:
             ha-dialog$: |
-              ha-icon-button {
+              ha-dialog-header, slot[name="header"], ha-icon-button {
                 display: none !important;
               }
         popup_styles:
@@ -1145,48 +1146,56 @@ views:
                 --popup-padding-y: 0px;
               }
               ha-dialog {
-                --mdc-dialog-scrim-color: rgba(2, 6, 23, 0.70);
-                --dialog-backdrop-filter: blur(30px) saturate(160%);
-                --ha-dialog-border-radius: 28px;
+                --ha-dialog-scrim-backdrop-filter: blur(6px);
+                --dialog-backdrop-filter: blur(6px);
+                --mdc-dialog-scrim-color: rgba(2, 6, 18, 0.42);
+                --ha-dialog-surface-background: transparent;
                 --mdc-dialog-container-color: transparent;
                 --mdc-theme-surface: transparent;
-                --ha-dialog-surface-background: transparent;
+                --dialog-box-shadow: none;
               }
               dialog {
                 background: transparent !important;
                 box-shadow: none !important;
               }
-          - style: wide
+          - style: lights-quick
+            include_styles:
+              - classic
             styles: |
+              ha-dialog {
+                --lights-popup-top: clamp(12px, 26dvh, calc(100dvh - 355px));
+                --lights-popup-width: min(344px, calc(100vw - 36px));
+                --ha-dialog-width-md: var(--lights-popup-width) !important;
+                --ha-dialog-width-full: var(--lights-popup-width) !important;
+                --ha-dialog-border-radius: 0px !important;
+                --ha-dialog-min-height: 0px !important;
+                --dialog-surface-margin-top: var(--lights-popup-top) !important;
+                --ha-dialog-max-height: calc(100dvh - var(--lights-popup-top) - max(12px, env(safe-area-inset-bottom))) !important;
+              }
               .content {
-                width: min(344px, calc(100vw - 30px)) !important;
-                margin-inline: auto;
+                width: var(--lights-popup-width) !important;
+                box-sizing: border-box;
               }
               .content .container {
                 overflow: visible;
                 box-sizing: border-box;
-                margin-top: clamp(128px, 24vh, 260px);
                 position: relative;
                 padding: 14px !important;
-                border-radius: 28px;
-                border: 1px solid rgba(148, 163, 184, 0.22);
-                background:
-                  radial-gradient(circle at 14% -12%, rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.14), transparent 38%),
-                  radial-gradient(circle at 96% 4%, rgba(129, 140, 248, 0.15), transparent 36%),
-                  linear-gradient(180deg, rgba(15, 23, 42, 0.90), rgba(8, 13, 27, 0.84));
-                box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.07),
-                  0 26px 54px rgba(2, 6, 23, 0.42);
-                -webkit-backdrop-filter: blur(22px) saturate(150%);
-                backdrop-filter: blur(22px) saturate(150%);
+                border-radius: 24px;
+                border: 1px solid #283242;
+                background: #0f1a29;
+                box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
               }
         card:
           type: vertical-stack
           cards:
-            - type: custom:button-card
+            - &home_popup_close_button
+              type: custom:button-card
+              name: Close lights
               icon: mdi:close
               show_name: false
               show_state: false
+              tooltip: Close lights
               tap_action:
                 action: fire-dom-event
                 browser_mod:
@@ -1197,153 +1206,79 @@ views:
                   - width: 44px
                   - height: 44px
                   - padding: 0
-                  - border-radius: 999px
-                  - border: 1px solid rgba(148, 163, 184, 0.22)
-                  - background: rgba(15, 23, 42, 0.58)
-                  - color: "#f8fafc"
-                  - box-shadow: 0 12px 26px rgba(2, 6, 23, 0.30)
-                  - -webkit-backdrop-filter: blur(14px) saturate(150%)
-                  - backdrop-filter: blur(14px) saturate(150%)
+                  - border-radius: 12px
+                  - border: none
+                  - background: transparent
+                  - box-shadow: none
                 icon:
-                  - width: 22px
-                  - color: "#f8fafc"
+                  - width: 18px
+                  - color: "#cbd5e1"
               card_mod:
                 style: |
                   :host {
                     position: absolute !important;
-                    top: -58px;
-                    left: 0;
+                    top: 10px;
+                    right: 10px;
                     z-index: 5;
                     width: 44px;
                     height: 44px;
                     display: block;
                   }
+            - type: custom:mushroom-title-card
+              title: Lights
+              card_mod:
+                style: *home_somm_heading
             - type: custom:button-card
-              name: Lights
-              label: Frequent scenes
-              icon: mdi:lightbulb-group-outline
+              name: Evening
+              label: Soft evening glow
+              icon: mdi:weather-sunset
+              entity: input_select.lighting_active_scene
               show_state: false
               show_label: true
               tap_action:
-                action: none
-              styles:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_evening_scene
+              styles: &home_lights_scene_button_styles
                 card:
-                  - height: 48px
-                  - padding: 0 4px 8px
-                  - border-radius: 0
-                  - border: 0
-                  - border-bottom: 1px solid rgba(148, 163, 184, 0.14)
-                  - background: transparent
+                  - min-height: 62px
+                  - padding: 9px 11px
+                  - border-radius: 13px
+                  - border: '1px solid #6d5d45'
+                  - background: linear-gradient(110deg, #2c2626, #18212e)
                   - box-shadow: none
                   - text-align: left
                 grid:
                   - grid-template-areas: '"i n" "i l"'
-                  - grid-template-columns: 30px minmax(0, 1fr)
+                  - grid-template-columns: 20px minmax(0, 1fr)
                   - grid-template-rows: min-content min-content
-                  - column-gap: 10px
+                  - column-gap: 9px
                   - align-content: center
-                  - align-items: center
                 icon:
-                  - width: 21px
+                  - width: 18px
                   - color: 'var(--calm-pale-yellow, #efcd96)'
                 name:
                   - justify-self: start
-                  - font-size: 15px
-                  - font-weight: 760
-                  - color: rgba(248, 250, 252, 0.96)
+                  - font-size: 14px
+                  - font-weight: 550
                 label:
                   - justify-self: start
                   - margin-top: 2px
-                  - font-size: 12px
-                  - font-weight: 550
-                  - color: rgba(203, 213, 225, 0.72)
+                  - color: '#aebacc'
+                  - font-size: 11px
+                  - line-height: 1.3
+                  - white-space: normal
+              state:
+                - value: "Evening"
+                  styles:
+                    card:
+                      - border: '1px solid #aa8c60'
+                      - background: '#352b27'
             - type: grid
               columns: 2
               square: false
               cards:
-                - type: custom:button-card
-                  name: All off
-                  label: House lights down
-                  icon: mdi:lightbulb-off-outline
-                  entity: input_select.lighting_active_scene
-                  show_state: false
-                  show_label: true
-                  tap_action:
-                    action: call-service
-                    service: script.turn_on
-                    service_data:
-                      entity_id: script.lights_all_off_scene
-                  styles:
-                    &home_lights_scene_button_styles
-                    card:
-                      - height: 58px
-                      - padding: 0 13px
-                      - border-radius: 17px
-                      - border: 1px solid rgba(226, 232, 240, 0.1)
-                      - background: linear-gradient(180deg, rgba(15, 23, 42, 0.34), rgba(30, 41, 59, 0.24))
-                      - backdrop-filter: blur(12px)
-                      - -webkit-backdrop-filter: blur(12px)
-                      - box-shadow: 0 8px 18px rgba(2, 6, 23, 0.14)
-                      - text-align: left
-                    grid:
-                      - grid-template-areas: '"i n" "i l"'
-                      - grid-template-columns: 19px minmax(0, 1fr)
-                      - grid-template-rows: min-content min-content
-                      - column-gap: 9px
-                      - align-content: center
-                      - align-items: center
-                    icon:
-                      - width: 17px
-                      - color: '#94a3b8'
-                    name:
-                      - justify-self: start
-                      - font-size: 14px
-                      - font-weight: 560
-                      - letter-spacing: -0.01em
-                      - color: rgba(248, 250, 252, 0.96)
-                    label:
-                      - justify-self: start
-                      - margin-top: 1px
-                      - font-size: 11px
-                      - font-weight: 500
-                      - color: rgba(203, 213, 225, 0.72)
-                  state:
-                    - value: "All off"
-                      styles:
-                        card:
-                          - border: 1px solid rgba(148, 163, 184, 0.34)
-                          - background: linear-gradient(180deg, rgba(71, 85, 105, 0.30), rgba(30, 41, 59, 0.24))
-                          - box-shadow: 0 12px 26px rgba(15, 23, 42, 0.24)
-                        icon:
-                          - color: '#e2e8f0'
-                        label:
-                          - color: rgba(226, 232, 240, 0.88)
-                - type: custom:button-card
-                  name: Evening
-                  label: Soft evening glow
-                  icon: mdi:weather-sunset
-                  entity: input_select.lighting_active_scene
-                  show_state: false
-                  show_label: true
-                  tap_action:
-                    action: call-service
-                    service: script.turn_on
-                    service_data:
-                      entity_id: script.lights_evening_scene
-                  styles:
-                    <<: *home_lights_scene_button_styles
-                    icon:
-                      - width: 18px
-                      - color: 'var(--calm-pale-yellow, #efcd96)'
-                  state:
-                    - value: "Evening"
-                      styles:
-                        card:
-                          - border: 1px solid rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.42)
-                          - background: linear-gradient(180deg, rgba(146, 64, 14, 0.30), rgba(120, 53, 15, 0.22))
-                          - box-shadow: 0 12px 26px rgba(146, 64, 14, 0.22)
-                        label:
-                          - color: rgba(254, 243, 199, 0.9)
                 - type: custom:button-card
                   name: TV
                   label: TV lighting
@@ -1358,18 +1293,23 @@ views:
                       entity_id: script.lights_tv_scene
                   styles:
                     <<: *home_lights_scene_button_styles
+                    card: &lights_quick_secondary_surface
+                      - min-height: 57px
+                      - padding: 9px 10px
+                      - border-radius: 13px
+                      - border: '1px solid #283242'
+                      - background: '#142130'
+                      - box-shadow: none
+                      - text-align: left
                     icon:
                       - width: 18px
-                      - color: '#67e8f9'
+                      - color: '#93ccd8'
                   state:
                     - value: "TV"
                       styles:
                         card:
-                          - border: 1px solid rgba(103, 232, 249, 0.38)
-                          - background: linear-gradient(180deg, rgba(8, 145, 178, 0.26), rgba(22, 78, 99, 0.20))
-                          - box-shadow: 0 12px 26px rgba(8, 145, 178, 0.20)
-                        label:
-                          - color: rgba(207, 250, 254, 0.9)
+                          - border: '1px solid #608b9a'
+                          - background: '#1b3040'
                 - type: custom:button-card
                   name: Bedtime
                   label: Master glow only
@@ -1384,22 +1324,49 @@ views:
                       entity_id: script.lights_bedtime_scene
                   styles:
                     <<: *home_lights_scene_button_styles
+                    card: *lights_quick_secondary_surface
                     icon:
                       - width: 18px
-                      - color: '#818cf8'
+                      - color: '#b0a5e0'
                   state:
                     - value: "Bedtime"
                       styles:
                         card:
-                          - border: 1px solid rgba(129, 140, 248, 0.44)
-                          - background: linear-gradient(180deg, rgba(79, 70, 229, 0.34), rgba(49, 46, 129, 0.22))
-                          - box-shadow: 0 12px 26px rgba(49, 46, 129, 0.24)
-                        icon:
-                          - color: '#c4b5fd'
-                        name:
-                          - color: '#f8fafc'
-                        label:
-                          - color: rgba(224, 231, 255, 0.9)
+                          - border: '1px solid #8579ad'
+                          - background: '#28273d'
+            - type: custom:button-card
+              name: All off
+              icon: mdi:lightbulb-off-outline
+              entity: input_select.lighting_active_scene
+              show_state: false
+              tap_action:
+                action: call-service
+                service: script.turn_on
+                service_data:
+                  entity_id: script.lights_all_off_scene
+              styles:
+                <<: *home_lights_scene_button_styles
+                card:
+                  - min-height: 44px
+                  - padding: 5px 11px
+                  - border: 1px solid transparent
+                  - border-radius: 13px
+                  - background: transparent
+                  - box-shadow: none
+                grid:
+                  - grid-template-areas: '"i n"'
+                  - grid-template-columns: 20px minmax(0, 1fr)
+                  - column-gap: 9px
+                  - align-items: center
+                icon:
+                  - width: 18px
+                  - color: '#aebacc'
+              state:
+                - value: "All off"
+                  styles:
+                    card:
+                      - border: '1px solid #4b5e74'
+                      - background: '#172536'
 
       - type: custom:popup-card
         popup_card_id: climate-quick-popup
@@ -3031,41 +2998,9 @@ views:
         card:
           type: vertical-stack
           cards:
-            - &casey_close_button
-              type: custom:button-card
+            - <<: *home_popup_close_button
               name: Close Casey
-              icon: mdi:close
-              show_name: false
-              show_state: false
               tooltip: Close Casey
-              tap_action:
-                action: fire-dom-event
-                browser_mod:
-                  service: browser_mod.close_popup
-                  data: {}
-              styles:
-                card:
-                  - width: 44px
-                  - height: 44px
-                  - padding: 0
-                  - border-radius: 12px
-                  - border: none
-                  - background: transparent
-                  - box-shadow: none
-                icon:
-                  - width: 18px
-                  - color: "#cbd5e1"
-              card_mod:
-                style: |
-                  :host {
-                    position: absolute !important;
-                    top: 10px;
-                    right: 10px;
-                    z-index: 5;
-                    width: 44px;
-                    height: 44px;
-                    display: block;
-                  }
             - type: custom:mushroom-title-card
               title: Where is Casey?
               card_mod:
@@ -3392,7 +3327,7 @@ views:
         card:
           type: vertical-stack
           cards:
-            - <<: *casey_close_button
+            - <<: *home_popup_close_button
               name: Close weather
               tooltip: Close weather
             - type: custom:chestnut-ridge-weather-card

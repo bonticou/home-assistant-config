@@ -768,3 +768,10 @@ along one edge. Evening first makes that scene easier to hit and separates
 All off from the other scene choices. The comparison applies the shared
 visual guide's grouping and restraint principles. All three layouts fit at
 320 CSS pixels, and preview scene selection and close/reopen were checked.
+
+Trevor approved Evening first. The live popup uses a full-width Evening
+scene, paired TV and Bedtime tiles, and a separate All off row. The four
+scene service targets matched the prior YAML after resolving aliases.
+Deployment `53c9870b3c8b4b959b38c6c58f0616a4` passed HA validation and exact
+readback. Safari at 390 CSS pixels verified the layout, quiet borders,
+inset close and backdrop dismissal. The scene scripts were not run in QA.
