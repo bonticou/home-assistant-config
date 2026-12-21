@@ -212,7 +212,16 @@ class CaseyPresenceTimelineCard extends HTMLElement {
         .keys { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--quiet); font-size: 11px; margin-bottom: 7px; }
         .keys span { display: inline-flex; align-items: center; gap: 5px; }
         .keys i { width: 7px; height: 7px; border-radius: 50%; }
-        summary { box-sizing: border-box; min-height: 44px; padding: 12px 0; font-size: 14px; font-weight: 620; cursor: pointer; }
+        summary {
+          box-sizing: border-box; display: flex; align-items: center; min-height: 44px;
+          padding: 12px 0; font-size: 14px; font-weight: 620; list-style: none; cursor: pointer;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary svg {
+          width: 17px; height: 17px; flex: none;
+          margin-inline-start: auto; color: var(--quiet);
+        }
+        details[open] summary svg { transform: rotate(180deg); }
         ul { margin: 0; padding: 0; list-style: none; }
         li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px;
           border-top: 1px solid #293649; padding: 7px 0; font-size: 13px; }
@@ -222,7 +231,10 @@ class CaseyPresenceTimelineCard extends HTMLElement {
       <ha-card>
         ${this.renderBar(periods, start, end)}
         <details ${expanded ? "open" : ""}>
-          <summary>Last ${hours} hours</summary>
+          <summary>
+            <span>Last ${hours} hours</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
           ${message ? `<p>${message}</p>` : ""}
           ${rows ? `<ul>${rows}</ul>` : ""}
         </details>

@@ -713,3 +713,31 @@ next to their heading and reserving emphasis for the weather change. The
 preview starts collapsed, uses the same sample data as the earlier concepts,
 and was checked at 320 and 390 CSS pixels for expansion, narrowing and
 selection of an hourly bar. This is a design preview.
+
+### Live weather briefing and matching Casey disclosure
+
+Trevor approved deployment and asked to use the same down chevron on
+Casey's Last 24 hours row. Both disclosures use a right-aligned chevron
+that turns upward while open. The weather chart starts collapsed and sits
+directly beneath the forecast headline when opened. The hourly strip
+prioritizes conditions and temperature, and the daily rows align highs and
+lows. The popup uses the existing Home weather targets and the same serif
+title, inset close button, frosted backdrop and quiet outline as Casey.
+
+The live entity list showed the local Tempest station sensors and no Tempest
+forecast entity. Current temperature, feels-like and humidity come from those
+station sensors. The existing Met.no entity supplies sky conditions and the
+hourly and daily outlook, and the popup labels that source. Met.no supplied
+hourly precipitation in inches in the live check. The disclosure renders
+probabilities when the chosen provider supplies them and amounts when it
+supplies those instead. [WeatherFlow Cloud](https://www.home-assistant.io/integrations/weatherflow_cloud/)
+would supply a Tempest forecast entity if connected later.
+
+Deployments `4a284492bb9e46649da06a441fdb7fc0` and
+`0fdde63f5e7442b68dcbd5ae401c51ad` passed HA validation and exact file
+readback. The dashboard resources list uses the weather module at `v=1`
+and Casey timeline at `v=8`. Resolved YAML comparison preserved every
+card outside the two approved popups. JavaScript checks exercised probability,
+amount and missing-data formatting. Safari at 390 and 320 CSS pixels verified
+the live forecast, selectable hours, reachable daily rows and dismissal.
+Casey's chevron and history disclosure were verified at 390 CSS pixels.

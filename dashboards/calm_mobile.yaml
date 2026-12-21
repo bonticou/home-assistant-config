@@ -3031,7 +3031,8 @@ views:
         card:
           type: vertical-stack
           cards:
-            - type: custom:button-card
+            - &casey_close_button
+              type: custom:button-card
               name: Close Casey
               icon: mdi:close
               show_name: false
@@ -3337,376 +3338,64 @@ views:
       - type: custom:popup-card
         target:
           entity_id: weather.forecast_home
-        title: Weather
-        dismiss_icon: mdi:close
-        initial_style: wide
-        popup_styles: &calm_popup_styles
-          - style: all
+        title: " "
+        initial_style: chestnut-ridge-weather
+        dismissable: true
+        card_mod:
+          style:
+            ha-dialog$: |
+              ha-dialog-header, slot[name="header"], ha-icon-button {
+                display: none !important;
+              }
+        popup_styles:
+          - style: chestnut-ridge-weather
+            include_styles:
+              - classic
             styles: |
               :host {
                 --primary-text-color: #f8fafc;
-                --secondary-text-color: #cbd5e1;
+                --popup-padding-x: 0px;
+                --popup-padding-y: 0px;
               }
               ha-dialog {
-                --mdc-dialog-scrim-color: rgba(15, 23, 42, 0.44);
-                --dialog-backdrop-filter: blur(28px) saturate(180%);
-                --ha-dialog-border-radius: 30px;
+                --weather-popup-top: clamp(8px, 14dvh, calc(100dvh - 480px));
+                --weather-popup-width: min(380px, calc(100vw - 28px));
+                --ha-dialog-width-md: var(--weather-popup-width) !important;
+                --ha-dialog-width-full: var(--weather-popup-width) !important;
+                --ha-dialog-border-radius: 0px !important;
+                --ha-dialog-min-height: 0px !important;
+                --dialog-surface-margin-top: var(--weather-popup-top) !important;
+                --ha-dialog-max-height: calc(100dvh - var(--weather-popup-top) - max(12px, env(safe-area-inset-bottom))) !important;
+                --ha-dialog-scrim-backdrop-filter: blur(6px);
+                --dialog-backdrop-filter: blur(6px);
+                --mdc-dialog-scrim-color: rgba(2, 6, 18, 0.42);
+                --ha-dialog-surface-background: transparent;
+                --dialog-box-shadow: none;
+              }
+              .content {
+                width: var(--weather-popup-width) !important;
+                box-sizing: border-box;
+              }
+              .content .container {
+                box-sizing: border-box;
+                position: relative;
+                padding: 14px !important;
+                border-radius: 24px;
+                border: 1px solid #283242;
+                background: #111c2b;
               }
         card:
           type: vertical-stack
           cards:
-            - type: weather-forecast
-              entity: weather.forecast_home
-              forecast_type: daily
-              show_current: false
-              card_mod:
-                style: &calm_popup_panel_style |
-                  ha-card {
-                    border: none;
-                    box-shadow: 0 18px 44px rgba(2, 8, 23, 0.30);
-                    border-radius: 30px;
-                    padding: 10px 10px 12px;
-                    overflow: hidden;
-                    border: 1px solid rgba(148, 163, 184, 0.22);
-                    background:
-                      radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 32%),
-                      linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.66));
-                    --primary-text-color: #f8fafc;
-                    --secondary-text-color: #94a3b8;
-                  }
-                  h1.card-header {
-                    display: flex !important;
-                    align-items: center !important;
-                    justify-content: space-between !important;
-                    gap: 14px;
-                    padding: 18px 18px 10px !important;
-                    font-size: 28px !important;
-                    font-weight: 560 !important;
-                    line-height: 1.1 !important;
-                    letter-spacing: 0;
-                  }
-                  h1.card-header a {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    flex: 0 0 40px;
-                    width: 40px;
-                    height: 40px;
-                    border-radius: 999px;
-                    background: rgba(148, 163, 184, 0.12);
-                    border: 1px solid rgba(148, 163, 184, 0.18);
-                    color: #cbd5e1;
-                  }
-                  h1.card-header ha-icon-next {
-                    --mdc-icon-size: 22px;
-                  }
-                  div.content {
-                    margin: 0 8px 6px;
-                    padding: 12px 12px 14px !important;
-                    border-radius: 22px;
-                    overflow: hidden;
-                    background: linear-gradient(180deg, rgba(15, 23, 42, 0.48), rgba(2, 8, 23, 0.20));
-                    border: 1px solid rgba(148, 163, 184, 0.10);
-                  }
-                  state-history-charts {
-                    --divider-color: rgba(148, 163, 184, 0.16);
-                  }
-            - type: custom:mushroom-template-card
-              entity: weather.forecast_home
-              primary: >-
-                {{ state_attr('weather.forecast_home', 'temperature') | float(0) | round(0) }}°
-              secondary: >-
-                {% set condition = states('weather.forecast_home') | replace('-', ' ') | replace('_', ' ') | title %}
-                {% set humidity = state_attr('weather.forecast_home', 'humidity') | int(0) %}
-                {% set wind = state_attr('weather.forecast_home', 'wind_speed') | float(0) | round(0) %}
-                {% set apparent = state_attr('weather.forecast_home', 'apparent_temperature') %}
-                {% set feels = (apparent if apparent is not none else state_attr('weather.forecast_home', 'temperature')) | float(0) | round(0) %}
-                {{ condition }} in Chestnut Ridge. Feels like {{ feels }}° with {{ humidity }}% humidity and {{ wind }} mph wind.
-              icon: >-
-                {% set state = states('weather.forecast_home') %}
-                {% set icons = {
-                  'clear-night': 'mdi:weather-night',
-                  'sunny': 'mdi:weather-sunny',
-                  'partlycloudy': 'mdi:weather-partly-cloudy',
-                  'cloudy': 'mdi:weather-cloudy',
-                  'rainy': 'mdi:weather-rainy',
-                  'pouring': 'mdi:weather-pouring',
-                  'snowy': 'mdi:weather-snowy',
-                  'snowy-rainy': 'mdi:weather-snowy-rainy',
-                  'windy': 'mdi:weather-windy',
-                  'windy-variant': 'mdi:weather-windy-variant',
-                  'fog': 'mdi:weather-fog',
-                  'lightning': 'mdi:weather-lightning',
-                  'lightning-rainy': 'mdi:weather-lightning-rainy'
-                } %}
-                {{ icons[state] | default('mdi:weather-cloudy') }}
-              icon_color: >-
-                {% set state = states('weather.forecast_home') %}
-                {% if state == 'sunny' %}amber
-                {% elif state in ['rainy', 'pouring', 'lightning-rainy'] %}blue
-                {% elif state in ['snowy', 'snowy-rainy'] %}light-blue
-                {% elif state in ['clear-night', 'partlycloudy'] %}indigo
-                {% else %}blue-grey{% endif %}
-              multiline_secondary: true
-              fill_container: true
-              tap_action:
-                action: none
-              card_mod:
-                style: &calm_weather_popup_hero_style |
-                  ha-card {
-                    border: none;
-                    box-shadow: 0 20px 40px rgba(2, 8, 23, 0.28);
-                    padding: 22px 20px 18px;
-                    border-radius: 30px;
-                    border: 1px solid rgba(148, 163, 184, 0.20);
-                    background:
-                      radial-gradient(circle at 18% 0%, rgba(125, 211, 252, 0.26), transparent 30%),
-                      radial-gradient(circle at 82% 18%, rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.18), transparent 24%),
-                      radial-gradient(circle at 50% 120%, rgba(59, 130, 246, 0.18), transparent 46%),
-                      linear-gradient(180deg, rgba(8, 47, 73, 0.94), rgba(15, 23, 42, 0.88));
-                    color: #f8fafc;
-                    --card-primary-color: #f8fafc;
-                    --card-secondary-color: rgba(226, 232, 240, 0.86);
-                    --primary-text-color: #f8fafc;
-                    --secondary-text-color: rgba(226, 232, 240, 0.86);
-                  }
-                  mushroom-shape-icon {
-                    --shape-color: rgba(255, 255, 255, 0.09) !important;
-                    --icon-color: #f8fafc !important;
-                    --icon-size: 34px !important;
-                  }
-                  .primary {
-                    color: #f8fafc !important;
-                    font-size: 48px !important;
-                    line-height: 0.95 !important;
-                    font-weight: 500 !important;
-                    letter-spacing: -0.05em;
-                    margin-bottom: 6px !important;
-                  }
-                  .secondary {
-                    color: rgba(226, 232, 240, 0.86) !important;
-                    font-size: 14px !important;
-                    line-height: 1.45 !important;
-                    opacity: 1 !important;
-                    max-width: 28rem;
-                  }
-            - type: custom:mushroom-chips-card
-              alignment: left
-              chips:
-                - type: template
-                  entity: sun.sun
-                  icon: mdi:weather-sunset-up
-                  icon_color: amber
-                  content: >-
-                    Sunrise {{ as_timestamp(state_attr('sun.sun', 'next_rising')) | timestamp_custom('%-I:%M %p') }}
-                  tap_action:
-                    action: none
-                - type: template
-                  entity: sun.sun
-                  icon: mdi:weather-sunset-down
-                  icon_color: deep-orange
-                  content: >-
-                    Sunset {{ as_timestamp(state_attr('sun.sun', 'next_setting')) | timestamp_custom('%-I:%M %p') }}
-                  tap_action:
-                    action: none
-                - type: template
-                  entity: sun.sun
-                  icon: mdi:white-balance-sunny
-                  icon_color: yellow
-                  content: >-
-                    {% set sunrise = as_timestamp(state_attr('sun.sun', 'next_rising')) %}
-                    {% set sunset = as_timestamp(state_attr('sun.sun', 'next_setting')) %}
-                    {% if is_state('sun.sun', 'above_horizon') %}
-                      {% set daylight = sunset - (sunrise - 86400) %}
-                    {% else %}
-                      {% set daylight = sunset - sunrise %}
-                    {% endif %}
-                    {% set hours = (daylight // 3600) | int(0) %}
-                    {% set minutes = ((daylight % 3600) // 60) | int(0) %}
-                    {{ hours }}h {{ '%02d' | format(minutes) }}m daylight
-                  tap_action:
-                    action: none
-                - type: template
-                  entity: weather.forecast_home
-                  icon: mdi:update
-                  icon_color: blue-grey
-                  content: >-
-                    Updated {{ relative_time(states['weather.forecast_home'].last_changed) }} ago
-                  tap_action:
-                    action: none
-              card_mod:
-                style: &calm_popup_chip_style |
-                  ha-card {
-                    border: none;
-                    box-shadow: none;
-                    margin: -2px 0 2px;
-                    --chip-spacing: 10px;
-                  }
-                  mushroom-template-chip {
-                    --chip-background: rgba(15, 23, 42, 0.58);
-                    --chip-border-width: 1px;
-                    --chip-border-color: rgba(148, 163, 184, 0.18);
-                    --chip-box-shadow: none;
-                    --primary-text-color: #cbd5e1;
-                  }
-            - type: grid
-              columns: 2
-              square: false
-              cards:
-                - type: custom:button-card
-                  entity: weather.forecast_home
-                  show_icon: false
-                  show_name: false
-                  show_state: false
-                  custom_fields:
-                    icon: >-
-                      [[[
-                        return `<div class="weather-mini-icon"><ha-icon icon="mdi:thermometer" style="color:var(--calm-pale-yellow, #efcd96)"></ha-icon></div>`;
-                      ]]]
-                    text: >-
-                      [[[
-                        const apparent = entity.attributes.apparent_temperature;
-                        const temp = Math.round(Number(apparent ?? entity.attributes.temperature ?? 0));
-                        return `<div class="weather-mini-label">Feels Like</div><div class="weather-mini-value">${temp}°</div>`;
-                      ]]]
-                  tap_action:
-                    action: none
-                  styles: &calm_weather_mini_tile_styles
-                    card:
-                      - height: 56px
-                      - padding: 0 12px
-                      - border-radius: 20px
-                      - border: 1px solid rgba(148, 163, 184, 0.18)
-                      - box-shadow: 0 10px 20px rgba(2, 8, 23, 0.18)
-                      - background: linear-gradient(180deg, rgba(15, 23, 42, 0.78), rgba(30, 41, 59, 0.72))
-                      - text-align: left
-                      - overflow: hidden
-                    grid:
-                      - grid-template-areas: '"icon text"'
-                      - grid-template-columns: 28px minmax(0, 1fr)
-                      - column-gap: 10px
-                      - align-items: center
-                    custom_fields:
-                      icon:
-                        - grid-area: icon
-                        - justify-self: start
-                        - align-self: center
-                      text:
-                        - grid-area: text
-                        - justify-self: start
-                        - align-self: center
-                        - min-width: 0
-                  extra_styles: &calm_weather_mini_tile_extra |
-                    .weather-mini-icon {
-                      width: 28px;
-                      height: 28px;
-                      border-radius: 999px;
-                      background: rgba(255, 255, 255, 0.08);
-                      display: grid;
-                      place-items: center;
-                      line-height: 0;
-                    }
-                    .weather-mini-icon ha-icon {
-                      display: block;
-                      width: 16px;
-                      height: 16px;
-                      --mdc-icon-size: 16px;
-                    }
-                    .weather-mini-label {
-                      color: rgba(226, 232, 240, 0.76);
-                      font-size: 11px;
-                      font-weight: 600;
-                      line-height: 1;
-                      text-transform: uppercase;
-                      letter-spacing: 0.08em;
-                    }
-                    .weather-mini-value {
-                      color: #f8fafc;
-                      font-size: 14px;
-                      font-weight: 520;
-                      line-height: 1.15;
-                      margin-top: 3px;
-                      white-space: nowrap;
-                      overflow: hidden;
-                      text-overflow: ellipsis;
-                    }
-                - type: custom:button-card
-                  entity: weather.forecast_home
-                  show_icon: false
-                  show_name: false
-                  show_state: false
-                  custom_fields:
-                    icon: >-
-                      [[[
-                        return `<div class="weather-mini-icon"><ha-icon icon="mdi:water-percent" style="color:#7dd3fc"></ha-icon></div>`;
-                      ]]]
-                    text: >-
-                      [[[
-                        const humidity = Math.round(Number(entity.attributes.humidity ?? 0));
-                        let label = 'Comfortable';
-                        if (humidity < 30) label = 'Dry';
-                        else if (humidity >= 75) label = 'Heavy';
-                        else if (humidity >= 60) label = 'Humid';
-                        return `<div class="weather-mini-label">Humidity</div><div class="weather-mini-value">${humidity}% · ${label}</div>`;
-                      ]]]
-                  tap_action:
-                    action: none
-                  styles:
-                    <<: *calm_weather_mini_tile_styles
-                  extra_styles: *calm_weather_mini_tile_extra
-                - type: custom:button-card
-                  entity: weather.forecast_home
-                  show_icon: false
-                  show_name: false
-                  show_state: false
-                  custom_fields:
-                    icon: >-
-                      [[[
-                        return `<div class="weather-mini-icon"><ha-icon icon="mdi:weather-windy" style="color:#5eead4"></ha-icon></div>`;
-                      ]]]
-                    text: >-
-                      [[[
-                        const speed = Number(entity.attributes.wind_speed ?? 0);
-                        const bearing = entity.attributes.wind_bearing;
-                        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'N'];
-                        const direction = bearing == null ? '' : ` ${dirs[Math.floor((Number(bearing) + 22.5) / 45)]}`;
-                        const value = speed < 1 ? 'Calm' : `${Math.round(speed)} mph${direction}`;
-                        return `<div class="weather-mini-label">Wind</div><div class="weather-mini-value">${value}</div>`;
-                      ]]]
-                  tap_action:
-                    action: none
-                  styles:
-                    <<: *calm_weather_mini_tile_styles
-                  extra_styles: *calm_weather_mini_tile_extra
-                - type: custom:button-card
-                  entity: sun.sun
-                  show_icon: false
-                  show_name: false
-                  show_state: false
-                  custom_fields:
-                    icon: >-
-                      [[[
-                        const above = entity.state === 'above_horizon';
-                        const icon = above ? 'mdi:weather-sunset-down' : 'mdi:weather-sunset-up';
-                        const color = above ? 'var(--calm-pale-yellow, #efcd96)' : '#fb923c';
-                        return `<div class="weather-mini-icon"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
-                      ]]]
-                    text: >-
-                      [[[
-                        const above = entity.state === 'above_horizon';
-                        const raw = above ? entity.attributes.next_setting : entity.attributes.next_rising;
-                        const label = above ? 'Next Light' : 'Next Light';
-                        const formatted = raw
-                          ? new Date(raw).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                          : 'Unavailable';
-                        const prefix = above ? 'Sunset' : 'Sunrise';
-                        return `<div class="weather-mini-label">${label}</div><div class="weather-mini-value">${prefix} ${formatted}</div>`;
-                      ]]]
-                  tap_action:
-                    action: none
-                  styles:
-                    <<: *calm_weather_mini_tile_styles
-                  extra_styles: *calm_weather_mini_tile_extra
+            - <<: *casey_close_button
+              name: Close weather
+              tooltip: Close weather
+            - type: custom:chestnut-ridge-weather-card
+              forecast: weather.forecast_home
+              forecast_source: Met.no forecast
+              temperature: sensor.st_00231587_temperature
+              feels_like: sensor.st_00231587_feels_like
+              humidity: sensor.st_00231587_humidity
       - type: custom:popup-card
         popup_card_id: security-popup
         target:
@@ -4891,7 +4580,18 @@ views:
         title: Garage hazard
         dismiss_icon: mdi:close
         initial_style: wide
-        popup_styles: *calm_popup_styles
+        popup_styles: &calm_popup_styles
+          - style: all
+            styles: |
+              :host {
+                --primary-text-color: #f8fafc;
+                --secondary-text-color: #cbd5e1;
+              }
+              ha-dialog {
+                --mdc-dialog-scrim-color: rgba(15, 23, 42, 0.44);
+                --dialog-backdrop-filter: blur(28px) saturate(180%);
+                --ha-dialog-border-radius: 30px;
+              }
         card:
           type: vertical-stack
           cards:
@@ -4953,7 +4653,57 @@ views:
               tap_action:
                 action: more-info
               card_mod:
-                style: *calm_popup_panel_style
+                style: &calm_popup_panel_style |
+                  ha-card {
+                    border: none;
+                    box-shadow: 0 18px 44px rgba(2, 8, 23, 0.30);
+                    border-radius: 30px;
+                    padding: 10px 10px 12px;
+                    overflow: hidden;
+                    border: 1px solid rgba(148, 163, 184, 0.22);
+                    background:
+                      radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 32%),
+                      linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.66));
+                    --primary-text-color: #f8fafc;
+                    --secondary-text-color: #94a3b8;
+                  }
+                  h1.card-header {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: space-between !important;
+                    gap: 14px;
+                    padding: 18px 18px 10px !important;
+                    font-size: 28px !important;
+                    font-weight: 560 !important;
+                    line-height: 1.1 !important;
+                    letter-spacing: 0;
+                  }
+                  h1.card-header a {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex: 0 0 40px;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 999px;
+                    background: rgba(148, 163, 184, 0.12);
+                    border: 1px solid rgba(148, 163, 184, 0.18);
+                    color: #cbd5e1;
+                  }
+                  h1.card-header ha-icon-next {
+                    --mdc-icon-size: 22px;
+                  }
+                  div.content {
+                    margin: 0 8px 6px;
+                    padding: 12px 12px 14px !important;
+                    border-radius: 22px;
+                    overflow: hidden;
+                    background: linear-gradient(180deg, rgba(15, 23, 42, 0.48), rgba(2, 8, 23, 0.20));
+                    border: 1px solid rgba(148, 163, 184, 0.10);
+                  }
+                  state-history-charts {
+                    --divider-color: rgba(148, 163, 184, 0.16);
+                  }
 
       - type: custom:popup-card
         target:
@@ -8791,7 +8541,20 @@ views:
                   tap_action:
                     action: none
               card_mod:
-                style: *calm_popup_chip_style
+                style: &calm_popup_chip_style |
+                  ha-card {
+                    border: none;
+                    box-shadow: none;
+                    margin: -2px 0 2px;
+                    --chip-spacing: 10px;
+                  }
+                  mushroom-template-chip {
+                    --chip-background: rgba(15, 23, 42, 0.58);
+                    --chip-border-width: 1px;
+                    --chip-border-color: rgba(148, 163, 184, 0.18);
+                    --chip-box-shadow: none;
+                    --primary-text-color: #cbd5e1;
+                  }
             - type: custom:button-card
               entity: sensor.water_guard_flow_events
               variables:
