@@ -806,9 +806,10 @@ views:
                 - align-self: center
 
       - type: custom:mushroom-template-card
+        # Tempest supplies outdoor readings. The weather entity supplies conditions and forecasts.
         entity: weather.forecast_home
         primary: >-
-          {% set t = state_attr('weather.forecast_home', 'temperature') | int(0) %}
+          {% set t = states('sensor.st_00231587_temperature') | float(none) %}
           {% set s = states('weather.forecast_home') %}
           {% set hour = now().hour %}
           {% if 5 <= hour < 12 %}
@@ -876,11 +877,13 @@ views:
               'lightning-rainy': 'A stormy night'
             } %}
           {% endif %}
-          {{ t }}° · {{ label[s] | default(s) }} at Chestnut Ridge
+          {% if t is not none %}{{ t | round(0) | int }}° · {% endif %}{{ label.get(s, 'Weather') }} at Chestnut Ridge
         secondary: >-
-          {% set humidity = state_attr('weather.forecast_home', 'humidity') | int(0) %}
-          {% set wind = state_attr('weather.forecast_home', 'wind_speed') | int(0) %}
-          {{ humidity }}% humidity{% if wind > 15 %} · {{ wind }} mph{% endif %}
+          {% set humidity = states('sensor.st_00231587_humidity') | float(none) %}
+          {% set wind = states('sensor.st_00231587_wind_speed') | float(none) %}
+          {% set wind_unit = state_attr('sensor.st_00231587_wind_speed', 'unit_of_measurement') %}
+          {% set wind_threshold = {'mph': 15, 'km/h': 24.1, 'm/s': 6.7, 'kn': 13}.get(wind_unit) %}
+          {% if humidity is not none %}{{ humidity | round(0) | int }}% humidity{% else %}Tempest humidity unavailable{% endif %}{% if wind is not none and wind_threshold is not none and wind > wind_threshold %} · {{ wind | round(0) | int }} {{ wind_unit }}{% endif %}
         icon: >-
           {% set state = states('weather.forecast_home') %}
           {% set icons = {

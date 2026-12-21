@@ -407,3 +407,19 @@ the live file readback matched. Safari at roughly 320 CSS pixels showed
 both temperatures on one row and the unbroken Chestnut Ridge name. The
 Lights quick panel opened. A final live readback confirmed the House systems
 heading is part of the same grid as the six cards.
+
+### Tempest weather readings
+
+After verifying the style, switched the Home weather card's outdoor
+temperature, humidity, and wind to the existing local WeatherFlow sensors.
+The forecast entity supplies the sky phrase and opens the forecast details.
+Home Assistant has no WeatherFlow weather entity from the local station.
+Unavailable measurements are omitted or labeled as unavailable. The wind
+reading still appears only above the equivalent of 15 mph.
+[Local WeatherFlow sensors](https://www.home-assistant.io/integrations/weatherflow/#sensors)
+
+Deployment `fd8607aedfa84941b5e1095b33bcf310` passed Home Assistant
+validation and exact file readback. The live card showed 41° and 61%
+humidity, matching the rounded Tempest readings from Developer Tools, with
+the partly cloudy morning phrase still visible. The forecast details and
+other dashboard cards were preserved. Inventory coverage passed.
