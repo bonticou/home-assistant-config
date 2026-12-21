@@ -465,3 +465,8 @@ threshold.
 The fragment passed its static check. Browser checks at 320, 360, 390 and
 736 CSS pixels covered all three layouts, the fit of the greeting and
 readings, the weather sentence and the stable carousel height.
+
+Trevor selected **Beside greeting**, the first preview. Its weather icon and
+Tempest temperature sit beside the greeting, and the Chestnut Ridge message
+and supporting readings have the full width of the box. This is the selected
+design for the next Home weather revision.
