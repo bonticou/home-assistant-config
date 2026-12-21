@@ -219,5 +219,32 @@ The fragment check passed. Browser inspection at 320 and 390 CSS pixels
 confirmed all six tabs fit with their labels. Switching families and selecting
 Irrigation or Lights updated the preview.
 
-Trevor selected **Soft line**, the second original family. This is the chosen
-mockup direction. The live top bar still uses its existing icons.
+Trevor selected **Soft line**, the second original family, and later asked to
+apply it with a larger, centered plaque derived from the house sign.
+
+### Soft line and the house plaque
+
+Trevor supplied a photo of the house sign, asked for a minimalist classic
+mark, and then placed it above the six tabs. The original drawing uses the
+sign’s raised serif numerals, clipped frame, dark green and brass. At its
+62 × 39 CSS-pixel display size the frame and numerals stay easy to read.
+The original Soft line house remains the Home destination icon. This uses the
+shared guide’s hierarchy and restraint rules to give the mark its own space
+and keep the selected tab easy to identify.
+
+The live module is `www/calm-mobile-soft-line.js`. Register
+`/local/calm-mobile-soft-line.js?v=1` as a JavaScript module under
+Settings → Dashboards → Resources after restoring the file on a new instance.
+It decorates only the native six tabs on `/calm-mobile`, preserving their
+labels for assistive technology, tab navigation, sidebar control and dashboard
+menu. The narrow layout centers the plaque above a full-width row with six
+visible labels. The existing YAML icons are the fallback. To undo the change,
+remove the resource registration, refresh the dashboard and use the guarded
+admin rollback for the module if needed.
+
+Admin deployment `b94eec69719a4804b0174ea9e6061709` passed configuration
+validation and exact file readback. Safari at approximately 320 CSS pixels
+confirmed the six labels, centered plaque and amber selection. Wine and Lights
+navigation and the dashboard menu were tested on the live dashboard. The
+matching preview fit all six labels at a 320-pixel viewport. The companion app
+itself was unavailable for direct inspection.
