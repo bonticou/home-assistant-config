@@ -927,3 +927,9 @@ Round bow, Clover bow, and Diamond bow distinguish the keys by the handle
 silhouette. The same 20-pixel tile proof and larger reference show which
 details survive at dashboard size. The browser showed all six at 390
 pixels, and the status toggle and caption fit passed at 320 pixels.
+
+Trevor asked for more shepherd variations. Alert profile uses a squared
+muzzle and tall ears, Long coat uses a fuller neck silhouette, and
+Standing watch uses the whole dog. The shared guide’s size and contrast
+principles informed the solid shapes and 20-pixel proofs. Browser checks
+covered all three at 390 pixels and confirmed the alert state at 320 pixels.
