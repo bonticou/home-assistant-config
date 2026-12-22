@@ -888,3 +888,10 @@ The card confirms unlocks as shown in the approved design. It routes closing
 through the existing guarded script and hazard popup, and rechecks the
 requested direction if a door changes during confirmation. Mocked checks
 covered changed state, hazard active or unavailable, and lock routing.
+
+### Generator badge
+
+Trevor supplied the squared G with a tapered underline for Generator. The
+trace keeps both shapes in the existing status color on the Home tile and
+the pop-up. Deployment `3b681ee18e6f4334be7ec1913bc0e486` passed validation
+and Safari showed both icons using `/local/calm-mobile-soft-line.js?v=9`.

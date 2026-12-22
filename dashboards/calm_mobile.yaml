@@ -1830,7 +1830,7 @@ views:
                       const label = variables.generator_label;
                       const warning = ['Needs attention', 'Maintenance due'].includes(label);
                       const color = warning ? '#efba75' : label === 'Ready' ? '#65d391' : ['Running', 'Exercising'].includes(label) ? '#82b8ef' : '#94a3b8';
-                      return `<div class="tile-icon home-system" data-level="${warning ? 'warning' : 'normal'}"><ha-icon icon="mdi:engine-outline" style="color:${color}"></ha-icon></div>`;
+                      return `<div class="tile-icon home-system" data-level="${warning ? 'warning' : 'normal'}"><ha-icon icon="calm:generator" style="color:${color}"></ha-icon></div>`;
                     ]]]
                   text: >-
                     [[[
@@ -1862,7 +1862,7 @@ views:
                                 {{ states('sensor.generac_generator_generac_5053300_status_text') }}
                               {% endif %}
                             multiline_secondary: true
-                            icon: mdi:engine-outline
+                            icon: calm:generator
                             icon_color: >-
                               {{ 'green' if is_state('sensor.generac_generator_generac_5053300_status', 'Ready') and is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') and is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'off') and is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'off') else 'grey' }}
                             tap_action:

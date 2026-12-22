@@ -35,9 +35,21 @@ const motionIcon = {
   ].join(" "),
 };
 
+// Traced from the supplied Generator badge. Use the tile's status color
+// for both the lettering and the narrow underline at dashboard scale.
+const generatorIcon = {
+  viewBox: "27 29 134 134",
+  path: [
+    "M79 33H114C136 33 144 41 145 67H120C119 60 116 57 109 57H79C70 57 67 60 67 69V96C67 105 70 109 79 109H109C116 109 120 106 120 98V96H92V74H145V98C145 123 135 133 112 133H79C52 133 43 122 43 96V70C43 44 53 33 79 33Z",
+    "M44 147L144 138V159L44 151Z",
+  ].join(" "),
+};
+
+const customIcons = { motion: motionIcon, generator: generatorIcon };
+
 (window.customIcons ??= {}).calm = {
   async getIcon(name) {
-    return name === "motion" ? motionIcon : { path: "" };
+    return Object.hasOwn(customIcons, name) ? customIcons[name] : { path: "" };
   },
 };
 
