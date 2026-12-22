@@ -61,3 +61,39 @@ Home Assistant is receiving generator status again. Current reported status: Rea
 `automations/35-generator-notifications.yaml` owns the rules. Four restored `input_text.generac_*_incident` JSON records retain candidate state/time and last notified state/time. Clear attention/maintenance cycles rearm silently; run and monitoring recovery require a previously sent active notice. Attention suppresses concurrent run-start and maintenance pushes. Unknown data breaks non-monitoring confirmation timers but preserves the notified incident. Poll evaluation is once per minute; cloud polling is unchanged.
 
 Eight tests execute the actual YAML against mocked states/services, covering persistence, stale prior incidents, recovery, unavailable states, exercise silence, maintenance hours, and failed dispatch. Live reload trace finished successfully; all four helper values were inspected and contain valid JSON. No physical generator action or synthetic phone push was performed.
+
+## December 22 dashboard review
+
+Trevor asked for a clearer Generator popup and what the integration and
+community projects could add. A read-only HA template confirmed Ready,
+connected, 14.1 V, 1.0 lifetime engine hour, and clear warning and
+maintenance flags. The vendor last-seen value is a separate report,
+so the mockup shows it only in Service details. The installed entity set
+still had no service countdown, missed-exercise, fault code, fuel,
+utility-voltage, or transfer-position entity in the live state inventory.
+
+Readiness, Run history, and Service details are three mockups. They use
+an opaque midnight panel, a serif heading, the established Generator
+mark, and one line for cloud connectivity. This follows the shared
+visual guide’s hierarchy and restraint principles. The history example
+is labeled sample data. Actual exercise and run entries would come from
+recorded status changes, with gaps shown when the cloud misses a state.
+Browser verification covered the 390-pixel layout, carousel, and sample
+state changes, plus the offline panel at 320 pixels.
+
+Community options reviewed:
+
+- [ApexCharts](https://github.com/RomRider/apexcharts-card) is already used
+  in the dashboard and can show a short recorded battery-voltage trend
+  under Service details. Interpret it as voltage history.
+- [HA Generac v0.6.0](https://github.com/binarydev/ha-generac/releases/tag/v0.6.0)
+  adds a service countdown, missed-exercise tracking, fault codes when
+  reported, and readiness blueprints. Review polling and duplicate
+  notifications against the current live policy before an upgrade.
+- [GenMon’s Power Zone 200 work](https://github.com/jgyates/genmon/discussions/1389)
+  and its [HA integration](https://github.com/jgyates/genmon-ha) provide
+  a candidate local telemetry path. The [Generac model spec](https://s1.img-b.com/build.com/mediabase/specifications/generac/2105100/generac-7260-specification-sheet.pdf)
+  identifies the installed model’s controller family. Verify controller
+  and transfer-switch readings and Mobile Link coexistence on this unit
+  before relying on a specific signal. State proposals in this review
+  remain preview-only.
