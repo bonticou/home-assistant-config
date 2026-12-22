@@ -2009,92 +2009,26 @@ views:
         card_mod:
           style: *home_weather_status_style
 
-      - type: grid
-        columns: 2
-        square: false
-        cards:
-          - type: picture-entity
+      - type: custom:camera-motion-grid
+        cameras:
+          - name: Front Yard
             entity: camera.g6_instant_high_resolution_channel_2
-            name: Front Yard
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: &home_camera_tile_style
-              style: |
-                :host ha-card {
-                  --camera-caption-height: 32px;
-                  background: #121d2c;
-                  border: 1px solid #283242;
-                  border-radius: 14px;
-                  box-shadow: none;
-                }
-                ha-card > .image-container {
-                  /* Keep the caption within the camera's tap target. */
-                  height: auto;
-                  padding-block-end: var(--camera-caption-height);
-                }
-                ha-card hui-image {
-                  height: auto;
-                }
-                ha-card > .footer.single {
-                  display: flex;
-                  align-items: center;
-                  box-sizing: border-box;
-                  min-height: var(--camera-caption-height);
-                  padding: 4px 9px;
-                  background: transparent;
-                  color: var(--primary-text-color);
-                  font-size: 13px;
-                  font-weight: 620;
-                  text-align: left;
-                }
-          - type: picture-entity
+            motion: [binary_sensor.g6_instant_motion_2]
+          - name: Wynn's Room
             entity: camera.wynn_s_room_high_resolution_channel
-            name: Wynn's Room
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: *home_camera_tile_style
-          - type: picture-entity
+            motion: [binary_sensor.wynn_s_room_motion, binary_sensor.wynn_s_room_person_detected]
+          - name: Mudroom
             entity: camera.mud_room_high_resolution_channel
-            name: Mudroom
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: *home_camera_tile_style
-          - type: picture-entity
+            motion: [binary_sensor.mud_room_motion, binary_sensor.mud_room_person_detected]
+          - name: Play Room
             entity: camera.g6_instant_high_resolution_channel
-            name: Play Room
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: *home_camera_tile_style
-          - type: picture-entity
+            motion: [binary_sensor.g6_instant_motion, binary_sensor.play_room_person_detected]
+          - name: Garage
             entity: camera.g6_instant_high_resolution_channel_3
-            name: Garage
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: *home_camera_tile_style
-          - type: picture-entity
+            motion: [binary_sensor.g6_instant_motion_3, binary_sensor.garage_person_detected]
+          - name: Mechanical Room
             entity: camera.mechanical_room_high_resolution_channel
-            name: Mechanical Room
-            aspect_ratio: 16x9
-            fit_mode: contain
-            show_state: false
-            tap_action:
-              action: more-info
-            card_mod: *home_camera_tile_style
+            motion: [binary_sensor.mechanical_room_motion, binary_sensor.mechanical_room_person_detected]
 
       - type: custom:mushroom-title-card
         title: Environment

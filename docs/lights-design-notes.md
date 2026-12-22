@@ -817,3 +817,32 @@ Both lead to the existing `wine` view. Deployment
 file verification. The resource registry uses `/local/calm-mobile-soft-line.js?v=8`.
 Safari at 390 CSS pixels confirmed both labels fit the existing layout.
 The Home tile opened the Cellar view during the live check.
+
+### Camera tile motion times
+
+Trevor asked for each camera’s latest motion time in regular weight, aligned
+right. The names and times share a caption below each unshaded 16:9 picture.
+The compact elapsed label uses the most recent recorded motion or person
+detection for that camera. The grid reads seven days of existing binary-sensor
+history in one request and updates for new detections. Unavailable history
+does not produce a timestamp. Camera actions still open the same viewers.
+
+Deployments `3f1161267ab649d2a79f5b7e8a703d47`,
+`3afb856e2544419e9f44819c660e5dd8`, and
+`7b4868dc40a94d19b3ce068c590b865d` passed live file and configuration checks.
+The first browser check exposed the History API’s default one-day window.
+The corrected request sends both bounds and is served through the resource
+`/local/camera-motion-grid.js?v=2`. Safari at 390 CSS pixels confirmed all
+six captions and image framing. The Front Yard tile opened its camera popup.
+
+### Security popup concepts
+
+Quiet list puts each entry’s status next to its name and reveals its action
+on demand. House check prioritizes a consolidated verdict and groups entry
+actions in a disclosure. By entrance keeps explicit controls visible in
+Garage and Mudroom groups. All three give away motion alerts their own row.
+Using the shared visual style guide and Butterick’s rules on headings,
+emphasis and borders, the designs use the existing serif title, reserve
+color for meaningful states, and group with spacing and quiet rules.
+Carousel navigation and a simulated garage confirmation passed in the
+standalone preview. These are proposals for the existing Security popup.
