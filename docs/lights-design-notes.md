@@ -895,3 +895,8 @@ Trevor supplied the squared G with a tapered underline for Generator. The
 trace keeps both shapes in the existing status color on the Home tile and
 the pop-up. Deployment `3b681ee18e6f4334be7ec1913bc0e486` passed validation
 and Safari showed both icons using `/local/calm-mobile-soft-line.js?v=9`.
+
+Trevor requested slightly more negative space. The trace now has lighter
+outer edges, a more open G, and a slightly thinner underline with more
+separation. Deployment `9ed1dbf40f544ffb8bb092d21783c6b0` passed validation.
+Safari at 390 CSS pixels showed both icons with resource version 10.

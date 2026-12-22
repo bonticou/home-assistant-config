@@ -36,12 +36,12 @@ const motionIcon = {
 };
 
 // Traced from the supplied Generator badge. Use the tile's status color
-// for both the lettering and the narrow underline at dashboard scale.
+// for both shapes, with slightly more open contours at dashboard scale.
 const generatorIcon = {
   viewBox: "27 29 134 134",
   path: [
-    "M79 33H114C136 33 144 41 145 67H120C119 60 116 57 109 57H79C70 57 67 60 67 69V96C67 105 70 109 79 109H109C116 109 120 106 120 98V96H92V74H145V98C145 123 135 133 112 133H79C52 133 43 122 43 96V70C43 44 53 33 79 33Z",
-    "M44 147L144 138V159L44 151Z",
+    "M79 35H114C134 35 141 43 143 65H122C121 58 117 55 109 55H79C69 55 65 59 65 69V96C65 106 69 111 79 111H109C117 111 122 107 122 98V94H94V76H143V98C143 122 133 131 112 131H79C54 131 45 121 45 96V70C45 46 54 35 79 35Z",
+    "M46 147.5L142 140V157L46 150.5Z",
   ].join(" "),
 };
 
