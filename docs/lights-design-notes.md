@@ -866,3 +866,7 @@ Trevor’s garage uses the standalone
 The marks replace the matching generic garage icons and share a 17-pixel
 box. Browser checks at 320 and 390 CSS pixels confirmed the two outlines,
 both garage marks and unclipped controls.
+
+Trevor shortened the garage button labels to **Open Bronco** and
+**Open Tesla**. In the preview, the verb changes to **Close** when the
+corresponding door is open. The confirmation still names the physical garage.
