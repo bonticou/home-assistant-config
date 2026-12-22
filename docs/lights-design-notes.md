@@ -1018,3 +1018,26 @@ now uses that tab's exact Soft line path, including its inner water line, with
 the current tile sizing, status colors and spacing. This reuses the established
 icon vocabulary. Deployment `555e170dbac442e78e5dd1de41931b57` passed validation
 and exact live readback; a fresh desktop Safari tab verified the visual match.
+
+## December 22, 2026 — Vacation lighting popup concepts
+
+Trevor requested quieter mockups for the crowded Vacation sheet and a review
+of its purpose and actual automation behavior. **Quiet summary** is the
+assistant's recommendation; **Night plan** and **Rooms first** expose the same
+plan through time or room scope. None has been selected or deployed.
+
+The concepts separate enabled mode from current routine, replace solar-degree
+telemetry with ordinary language, and make ending an explicit confirmed action.
+The plan and room details disclose on request. Existing Home status styling,
+requested vacation pushes, intentional-light alert exclusions and return/Wynn
+protection remain controlling. Potential staggered room activity, guest pause,
+manual arrival handoff and more accurate dawn behavior/copy are proposals.
+
+The [behavior review and design evidence](audit-history/2026-12-22-vacation-lighting-design-review.md)
+retain the live-source boundaries, phase table, open preference questions and
+source-to-decision reasoning. The shared visual guide, Butterick headings/space
+and Brown flexible-typesetting passages informed restrained emphasis, grouping
+and actual-size checks. The uncommitted inline preview is
+`.tmp/ha-home-design/vacation-lighting-concepts.html`. Static validation and in-app
+browser checks at 390 and 320 CSS pixels passed for the inspected layouts and
+local interactions; physical iPhone and live HA behavior remain untested.
