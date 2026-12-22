@@ -1737,7 +1737,12 @@ views:
                       const flow = Number(stateMap['sensor.flo_shutoff_water_flow_rate']?.state ?? 0);
                       const closed = entity?.state === 'off';
                       const color = closed ? '#f48288' : flow > 0.1 ? '#82b8ef' : '#65d391';
-                      return `<div class="tile-icon home-system" data-level="${closed ? 'alert' : 'normal'}"><ha-icon icon="mdi:water-outline" style="color:${color}"></ha-icon></div>`;
+                      return `<div class="tile-icon home-system" data-level="${closed ? 'alert' : 'normal'}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" style="color:${color};width:19px;height:19px">
+                          <!-- Same droplet and water line as the Soft line Water tab. -->
+                          <path fill="currentColor" d="M12.74 2.8Q13.07 3.4 14.62 5.42Q19.44 11.66 19.44 14.4Q19.44 17.48 17.26 19.66Q15.08 21.84 12 21.84Q8.92 21.84 6.74 19.66Q4.56 17.48 4.56 14.4Q4.56 11.66 9.38 5.42Q10.93 3.4 11.26 2.8Q11.66 2.06 12.4 2.46Q12.62 2.58 12.74 2.8ZM12 4.72Q11.5 5.42 10.71 6.44Q6.24 12.24 6.24 14.4Q6.24 16.79 7.93 18.47Q9.61 20.16 12 20.16Q14.39 20.16 16.07 18.47Q17.76 16.79 17.76 14.4Q17.76 12.24 13.29 6.44Q12.5 5.42 12 4.72ZM8.13 14.5Q10.4 12.99 12.67 14.5Q14 15.39 15.33 14.5Q16.03 14.04 16.5 14.73Q16.96 15.43 16.27 15.9Q14 17.41 11.73 15.9Q10.4 15.01 9.07 15.9Q8.37 16.36 7.9 15.67Q7.44 14.97 8.13 14.5Z"/>
+                        </svg>
+                      </div>`;
                     ]]]
                   text: >-
                     [[[

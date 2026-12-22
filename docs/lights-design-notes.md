@@ -1012,3 +1012,9 @@ Trevor then requested another 10% enlargement. The current system icon scale is
 `1.21` (10% above `1.1`, or 21% above the original), with the same 12-pixel text
 gap. Deployment `d1c168eb6f164779a826dcb4ecf5f56c` passed validation and exact
 readback. A fresh desktop Safari tab confirmed the enlarged icons fit cleanly.
+
+Trevor requested the Home systems Water drop match the top Water tab. The tile
+now uses that tab's exact Soft line path, including its inner water line, with
+the current tile sizing, status colors and spacing. This reuses the established
+icon vocabulary. Deployment `555e170dbac442e78e5dd1de41931b57` passed validation
+and exact live readback; a fresh desktop Safari tab verified the visual match.

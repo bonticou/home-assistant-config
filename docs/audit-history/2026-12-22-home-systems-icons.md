@@ -61,3 +61,18 @@ live readback matched
 A fresh authenticated Safari tab showed the enlarged icons with clear spacing
 and no clipping; the temporary check tab was closed. Physical iPhone
 presentation remains untested.
+
+## Follow-up: match the Water tab
+
+Trevor requested the Home systems Water drop match the top navigation tab.
+Replaced only that tile's stock drop with the exact `icons.water` path from
+`www/calm-mobile-soft-line.js`, including its inner water line. Kept its
+19-pixel base, shared 1.21 scale, status colors, flow text and actions.
+
+Both YAML files parsed, the path matched the live and repository navigation
+source, and four valve/flow rendering cases preserved severity and color.
+Reviewed deployment `555e170dbac442e78e5dd1de41931b57` passed Home Assistant
+validation without reload or restart. Independent live readback matched
+`afcbc18c0ca56aa535a7bfa14c0245a92616564366536a1a510ebe7a4bab3e78`.
+A fresh authenticated Safari tab showed the matching droplet shapes in the
+navigation and tile; the temporary tab was closed. No valve action was invoked.
