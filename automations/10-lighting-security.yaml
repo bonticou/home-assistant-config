@@ -1800,6 +1800,8 @@
       entity_id: input_boolean.vacation_mode
       to: "on"
     - trigger: state
+      entity_id: input_boolean.away_motion_security_guest_stay
+    - trigger: state
       entity_id: sensor.vacation_activity_window
   conditions:
     - condition: state
@@ -1873,6 +1875,9 @@
     - condition: state
       entity_id: input_boolean.vacation_mode
       state: "on"
+    - condition: state
+      entity_id: input_boolean.away_motion_security_guest_stay
+      state: "off"
     - condition: template
       value_template: >-
         {{ trigger.from_state is not none
@@ -2018,6 +2023,18 @@
         - action: script.casey_left_garage_clear_alert
         - action: script.casey_left_lights_clear_alert
         - stop: Expected housekeeper window suppresses routine away-security reminders.
+    # Planned room changes remove exemptions before an eight-second fade ends.
+    # Settle lighting-only changes, then read current facts. Entry issues bypass
+    # this grace and a new entry trigger restarts the automation immediately.
+    - if:
+        - condition: template
+          value_template: >-
+            {{ trigger.id == 'issue_changed'
+               and states('sensor.away_security_entry_point_issues') | int(0) == 0
+               and states('sensor.away_security_active_lights') | int(0) > 0 }}
+      then:
+        - delay:
+            seconds: 20
     - variables:
         trevor_state: "{{ states('device_tracker.trevor_iphone') }}"
         casey_state: "{{ states('device_tracker.unifi_default_42_15_78_4a_d9_f8') }}"

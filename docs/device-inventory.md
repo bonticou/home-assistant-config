@@ -62,6 +62,18 @@ the separate Flo detector. No appliance controls were exercised. See the
 [notification evidence](audit-history/2026-11-20-dishwasher-notifications.md) and
 [connection history](audit-history/2026-11-19-dishwasher-connection-check.md).
 
+## Vacation lighting plan — December 22
+
+`sensor.vacation_lighting_plan` is a derived daily plan in
+`helpers/vacation_lighting.yaml`, beside the preserved Vacation Activity Window
+entity. It varies room order, bounded times and brightness while keeping the
+same plan through refreshes/restarts. Existing physical lights and inventory
+coverage are unchanged. Houseguests pauses vacation writes without switching
+current lights off; the overnight foyer remains at 20% when running.
+The JSON reconciliation adds this one sensor without revising historical global
+totals. Recorder inventory was regenerated without a database copy; row counts
+and actual write frequency remain unmeasured.
+
 ## At A Glance
 
 - Base live snapshot: `2026-07-29T14:29:24.057042+00:00`; repository-defined entities reconciled through `2026-09-11`

@@ -1,0 +1,109 @@
+# One reproducible daily plan: no random re-rolls during refresh or restart.
+# Seeded HA shuffle gives independent bounded draws; shared pace/profile keeps
+# those draws related, like one household evening rather than unrelated timers.
+sensor:
+  - name: Vacation Lighting Plan
+    unique_id: vacation_lighting_plan
+    icon: mdi:calendar-clock
+    state: "{{ now().date().isoformat() }}"
+    attributes:
+      schedule: >-
+        {% set day = now().date().isoformat() %}
+        {% set seed = 'vacation-v2/' ~ day ~ '/' %}
+        {% set profile = shuffle(['family_evening', 'family_evening', 'office_evening', 'early_night'], seed=seed ~ 'profile') | first %}
+        {% set pace = shuffle(range(-5, 6) | list, seed=seed ~ 'pace') | first %}
+        {% set late_shift = -10 if profile == 'early_night' else 8 if profile == 'office_evening' else 0 %}
+        {% set quiet_shift = -5 if profile == 'early_night' else 5 if profile == 'office_evening' else 0 %}
+        {% set late = as_timestamp(today_at('21:30')) + (late_shift + pace + (shuffle(range(-5, 6) | list, seed=seed ~ 'late') | first)) * 60 %}
+        {% set quiet = as_timestamp(today_at('23:40')) + (quiet_shift + pace + (shuffle(range(-5, 6) | list, seed=seed ~ 'quiet') | first)) * 60 %}
+        {% set evening_elevation = 10 + (shuffle(range(-10, 11) | list, seed=seed ~ 'evening-sun') | first) / 10 %}
+        {% set lead = 'office' if profile == 'office_evening' else 'family' %}
+        {% set gap = shuffle(range(18, 37) | list, seed=seed ~ 'room-gap') | first / 10 %}
+        {% set office_end = late + (shuffle(range(15, 51) | list, seed=seed ~ 'office-end') | first) * 60 %}
+        {% set family_end = quiet - (shuffle(range(3, 19) | list, seed=seed ~ 'family-end') | first) * 60 %}
+        {% set move = as_timestamp(today_at('19:40')) + (pace + (shuffle(range(-18, 19) | list, seed=seed ~ 'room-change') | first)) * 60 %}
+        {% set move_end = move + (shuffle(range(14, 28) | list, seed=seed ~ 'room-change-duration') | first) * 60 %}
+        {% set mudroom_first = as_timestamp(today_at('18:20')) + (shuffle(range(-18, 19) | list, seed=seed ~ 'mudroom-first') | first) * 60 %}
+        {% set mudroom_last = late - (shuffle(range(12, 31) | list, seed=seed ~ 'mudroom-last') | first) * 60 %}
+        {% set mudroom_duration = shuffle(range(9, 18) | list, seed=seed ~ 'mudroom-duration') | first %}
+        {% set bedtime_start = as_timestamp(today_at('20:15')) + (pace + (shuffle(range(-8, 9) | list, seed=seed ~ 'bedtime-start') | first)) * 60 %}
+        {% set bedtime_end = as_timestamp(today_at('21:00')) + (pace + (shuffle(range(-8, 9) | list, seed=seed ~ 'bedtime-end') | first)) * 60 %}
+        {% set morning_start = -14 + (shuffle(range(-6, 7) | list, seed=seed ~ 'morning-sun') | first) / 10 %}
+        {{ dict(day=day, version=2, profile=profile, lead_room=lead,
+          late_at=late, quiet_at=quiet, evening_elevation=evening_elevation,
+          family_elevation=evening_elevation if lead == 'family' else evening_elevation - gap,
+          office_elevation=evening_elevation if lead == 'office' else evening_elevation - gap,
+          office_end=office_end, family_end=family_end,
+          resting_room='family' if profile == 'office_evening' else 'office',
+          move_at=move, move_until=move_end,
+          mudroom_first=mudroom_first, mudroom_last=mudroom_last,
+          mudroom_duration=mudroom_duration,
+          bedtime_start=bedtime_start, bedtime_end=bedtime_end,
+          wynn_elevation=evening_elevation - (shuffle(range(4, 16) | list, seed=seed ~ 'wynn-start') | first) / 10,
+          wynn_peak=shuffle(range(38, 45) | list, seed=seed ~ 'wynn-peak') | first,
+          interior_offset=shuffle(range(-3, 4) | list, seed=seed ~ 'interior-level') | first,
+          exterior_offset=shuffle(range(-3, 4) | list, seed=seed ~ 'exterior-level') | first,
+          morning_start=morning_start, morning_end=4,
+          morning_lead=shuffle(['office', 'family'], seed=seed ~ 'morning-lead') | first,
+          morning_gap=(shuffle(range(15, 31) | list, seed=seed ~ 'morning-gap') | first) / 10) }}
+
+  - name: Vacation Activity Window
+    unique_id: vacation_activity_window
+    icon: mdi:island
+    state: >-
+      {% set p = state_attr('sensor.vacation_lighting_plan', 'schedule') %}
+      {% set e = state_attr('sun.sun', 'elevation') %}
+      {% if p is not mapping or p.day != now().date().isoformat() or e is not number
+            or states('sun.sun') not in ['above_horizon', 'below_horizon'] %}
+        unknown
+      {% elif is_state_attr('sun.sun', 'rising', true) and p.morning_start <= e <= p.morning_end %}
+        pre_sunrise
+      {% elif not is_state_attr('sun.sun', 'rising', true) and now().hour >= 12
+            and e <= p.evening_elevation and as_timestamp(now()) < p.quiet_at %}
+        evening
+      {% else %}off{% endif %}
+    attributes:
+      detail_phase: >-
+        {% set p = state_attr('sensor.vacation_lighting_plan', 'schedule') %}
+        {% set e = state_attr('sun.sun', 'elevation') %}
+        {% if p is not mapping or p.day != now().date().isoformat() or e is not number
+              or states('sun.sun') not in ['above_horizon', 'below_horizon'] %}unknown
+        {% elif not is_state('input_boolean.away_motion_security_guest_stay', 'off') %}
+          {{ 'guest_paused' if is_state('input_boolean.away_motion_security_guest_stay', 'on') else 'unknown' }}
+        {% elif is_state_attr('sun.sun', 'rising', true) and p.morning_start <= e <= p.morning_end %}morning_glow
+        {% elif not is_state_attr('sun.sun', 'rising', true) and now().hour >= 12
+              and e <= p.evening_elevation and as_timestamp(now()) < p.quiet_at %}
+          {{ 'evening_lived_in' if as_timestamp(now()) < p.late_at else 'late_glow' }}
+        {% elif is_state('sun.sun', 'above_horizon') %}daylight
+        {% else %}night_quiet{% endif %}
+      active_rooms: >-
+        {% set p = state_attr('sensor.vacation_lighting_plan', 'schedule') %}
+        {% set e = state_attr('sun.sun', 'elevation') %}
+        {% set t = as_timestamp(now()) %}
+        {% set r = namespace(rooms=[]) %}
+        {% if p is mapping and p.day == now().date().isoformat() and e is number
+              and states('sun.sun') in ['above_horizon', 'below_horizon'] %}
+          {% if is_state_attr('sun.sun', 'rising', true) and p.morning_start <= e <= p.morning_end %}
+            {% set r.rooms = ['foyer', 'exterior', 'entry'] %}
+            {% if e >= p.morning_start + (0 if p.morning_lead == 'family' else p.morning_gap) %}{% set r.rooms = r.rooms + ['family'] %}{% endif %}
+            {% if e >= p.morning_start + (0 if p.morning_lead == 'office' else p.morning_gap) and e < 2 %}{% set r.rooms = r.rooms + ['office'] %}{% endif %}
+            {% if -7 <= e <= -3 %}{% set r.rooms = r.rooms + ['mudroom'] %}{% endif %}
+          {% elif not is_state_attr('sun.sun', 'rising', true) and now().hour >= 12
+                and e <= p.evening_elevation and t < p.quiet_at %}
+            {% set r.rooms = ['foyer', 'exterior', 'entry'] %}
+            {% set moving = p.move_at <= t < p.move_until %}
+            {% if e <= p.family_elevation and t < p.family_end and not (moving and p.resting_room == 'family') %}{% set r.rooms = r.rooms + ['family'] %}{% endif %}
+            {% if e <= p.office_elevation and t < p.office_end and not (moving and p.resting_room == 'office') %}{% set r.rooms = r.rooms + ['office'] %}{% endif %}
+            {% if e <= p.wynn_elevation and t < p.bedtime_end %}{% set r.rooms = r.rooms + ['wynn'] %}{% endif %}
+            {% if p.mudroom_first <= t < p.mudroom_first + p.mudroom_duration * 60
+                  or p.mudroom_last <= t < p.mudroom_last + p.mudroom_duration * 60 %}{% set r.rooms = r.rooms + ['mudroom'] %}{% endif %}
+          {% elif e < 0 %}{% set r.rooms = ['foyer'] %}
+          {% elif is_state('binary_sensor.foyer_chandelier_schedule_active', 'on')
+                and is_state('input_boolean.foyer_chandelier_sleep_hold', 'off') %}
+            {% set r.rooms = ['foyer'] %}
+          {% endif %}
+          {% if 'entry' not in r.rooms and is_state('binary_sensor.door_lights_schedule_active', 'on') %}
+            {% set r.rooms = r.rooms + ['entry'] %}
+          {% endif %}
+        {% endif %}
+        {{ r.rooms }}

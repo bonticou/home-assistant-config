@@ -1,6 +1,8 @@
 # Vacation lighting: quieter controls and behavior review
 
-December 22, 2026. **Proposal only; no design selected or HA changes deployed.**
+December 22, 2026. **Night plan selected and deployed.** The initial proposal
+review is retained below; the implementation section records the later decision
+and verified rollout.
 
 Trevor supplied the existing Vacation popup screenshot, called it too busy, and
 requested several mockups rooted in the existing automations, purpose and first
@@ -120,3 +122,119 @@ No deployment or rollback is needed. Reconcile current live files again if
 Trevor selects a design or authorizes behavior changes. Natural return, room
 visibility, phase transitions and phone notification delivery remain separate
 functional verification work; no physical actions were used for this review.
+
+## Selected Night plan and implementation
+
+Trevor selected option two, **Night plan**, and requested quiet left-side
+iconography, especially sunrise and sunset. He confirmed natural occupancy
+activity **and** the overnight glow, plus a pause for houseguests. He then
+requested small timing variation and several coherent formulations using more
+sophisticated randomness. These explicit decisions supersede the open questions
+and the assistant's initial Quiet summary recommendation.
+
+### Behavior delivered
+
+- A separate daily `sensor.vacation_lighting_plan` owns the plan. The existing
+  Vacation Activity Window entity retains its identity in the same coherent
+  helper include. No physical light/device was added or renamed.
+- Home Assistant's documented [seeded shuffle](https://www.home-assistant.io/template-functions/shuffle/)
+  produces reproducible draws from the full local date and independent named
+  seeds. Weighted family-evening, office-evening and early-night patterns combine
+  a shared early/late pace with independent bounded variation. Refresh/restart
+  does not pick a new schedule; the next date gets a new plan.
+- Evening solar admission varies between 9 and 11 degrees. Lead/second-room
+  admission is staggered; office and family room finish separately. One room
+  briefly rests while activity shifts elsewhere. Mudroom visits are short.
+  Wynn's existing bedtime taper varies and now ends with the room off, remaining
+  excluded at dawn. Night quiet stays within 11:25–11:55 pm; wind-down stays
+  within 9:10–9:50 pm. Both clock and solar timing vary.
+- The quiet-period foyer target remains 20%. Exterior mudroom stairs preserve
+  their scheduled ownership. Dawn rooms start at different solar positions and
+  their dimmer targets now fade toward daylight.
+- No sleeping scripts or delayed random on-jobs accumulate. The sync reconciles
+  the present plan on room/window changes and at the existing five-minute
+  refresh. It isolates unavailable lights and preserves the patio's binary
+  service payload. Mode, known return and guest guards protect each room step;
+  ending cancels an in-flight apply script.
+- The existing Houseguests control now also pauses vacation writes. It leaves
+  current lights alone, including starting/ending vacation during a guest pause.
+  Turning it off resumes the present plan. This deliberately extends the prior
+  motion-only policy in the scope Trevor requested. Timed motion snoozes and
+  housekeeper windows do not implicitly pause lighting. Entry and other security
+  conditions remain independent.
+- Away-light exclusions now match planned-on rooms. A houseguest pause grants no
+  additional exemptions. A 20-second settling grace on lighting-only issue
+  changes avoids a nag during the eight-second off transition; actual entry
+  issues bypass it, with facts read again after the grace.
+- Requested vacation status pushes remain. They do not announce window changes
+  while houseguests have paused the lighting. The existing return handoff remains.
+
+### Interface delivered
+
+The compact opaque sheet uses one status inset and a four-stage timeline with
+subdued sunset, moon, lamp and sunrise icons in its left column. It shows the
+actual plan's wind-down/quiet times, not hardcoded daily times. The existing
+Home status row is retained with a houseguest-pause label and corrected actual
+daylight/overnight semantics. Houseguests is explicit and both its toggle and
+the end/start actions require confirmation. Other popup content and parsed
+styles, including Overrides' former shared style alias, were verified unchanged.
+
+The earlier checked Butterick hierarchy/spacing and Brown typesetting passages
+continue to apply. Exact icon scale, stroke vocabulary, spacing and color are
+implementation judgments within the selected design, not expert endorsements.
+
+### Checks, rollout and limits
+
+Local checks passed: 12 vacation tests (including the seven-phase exclusion
+matrix), 120 generated dates with timing bounds and stable plans, eight existing
+away-light/action tests, 1,199 parsed production Jinja templates, YAML structure
+and 181-reference physical inventory coverage. Tests exercise guest/unknown
+pause, start/end while paused, stale plan and absent sun, return guard, Wynn dawn
+exclusion, steady overnight targets, binary patio payload, unavailable Office
+isolation, dawn taper and the entry-safe light settling grace.
+
+The device inventory adds only the derived plan sensor. Recorder inventories
+were regenerated; no Recorder database copy was available, so actual row/write
+frequency remains unmeasured. The schedule dictionary stays stable within a
+local date and room metadata changes only at relevant boundaries.
+
+The first deployment preparation refused an independently changed live main
+configuration. Refreshed all affected baselines and applied the scoped patch to
+the new versions without losing the other update. Prepared deployment
+`9c2e201664d6445d976b928230d8ec2b` applied successfully: HA validation OK,
+script/template/automation reloads completed, no restart. Full local diffs
+supplemented the MCP's truncated large-removal previews. One semantic-scope
+assertion expected an unchanged description to be counted as a change; the apply
+call followed that failed assertion in the same orchestration cell. Corrected
+the expected set and completed scope verification immediately afterward: four
+scripts, three automation IDs and only the Vacation popup changed semantically.
+No unexpected implementation change was found. Future apply calls must be in a
+separate cell after all prerequisite checks succeed.
+
+Independent readback matched scripts, automation, dashboard and both helper
+hashes. The main configuration changed again through an independent frontend
+resource update after rollout; its new hash differed, but readback confirmed the
+new helper include present and the old inline window definition absent. Preserve
+that concurrent update; do not restore an entire main configuration from this
+deployment's snapshot.
+
+Read-only live discovery confirmed all three Vacation automations on. An initial
+apply during template reload stopped at the missing-plan guard; subsequent runs
+completed. Retained script trace `db6c34f5b9fc0bb1b1879f34917c8c06` showed today's
+family-evening plan, window `off`, and foyer/entry scheduled ownership, with no
+script error. Bounded logs contained no vacation-template match; unrelated
+irrigation template errors and notification-concurrency warnings were present
+and are not diagnosed or repaired by this scoped change.
+
+A fresh Safari tab verified the live sheet, all four icons and today's **9:37 pm**
+wind-down / **11:43 pm** quiet period. End and Houseguests confirmations opened
+and were cancelled; vacation remained Enabled and Houseguests Off. The actual
+390-pixel sheet fit without clipped copy in the desktop composition. Physical
+iPhone appearance, a real guest pause/resume, the full evening/morning sequence,
+physical output and handset pushes remain natural-use checks. No mode toggles,
+test pushes, scene execution or staged physical sequence were used for QA.
+
+Rollback remains guarded by live hashes. Because the main file has concurrent
+changes, reconcile the current file before any rollback; do not overwrite it
+with the old whole-file backup. The original prototype remains an exploration,
+not the authoritative implementation.

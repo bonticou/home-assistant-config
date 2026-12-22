@@ -1041,3 +1041,20 @@ and actual-size checks. The uncommitted inline preview is
 `.tmp/ha-home-design/vacation-lighting-concepts.html`. Static validation and in-app
 browser checks at 390 and 320 CSS pixels passed for the inspected layouts and
 local interactions; physical iPhone and live HA behavior remain untested.
+
+### Selected Night plan and varied activity
+
+Trevor selected **Night plan**, with quiet left-side icons, especially sunrise
+and sunset. He confirmed both natural occupancy activity and the overnight glow,
+and a houseguest pause. He additionally requested small daily timing variation
+and several coherent formulations with more sophisticated randomness. These are
+authorized decisions, superseding the open preference questions above.
+
+The implementation uses a stable date-seeded plan with weighted household
+patterns, a shared early/late pace, independently varied room starts and ends,
+short room changes and bounded clock/solar windows. Houseguests pauses further
+lighting changes without darkening an occupied house; switching it off resumes
+the current plan. The selected timeline uses subdued sunset/moon/lamp/sunrise
+icons, actual planned times for tonight and ordinary state language. The same
+checked Butterick and Brown passages above inform hierarchy and real-size QA.
+Implementation and live verification status are tracked in the vacation review.

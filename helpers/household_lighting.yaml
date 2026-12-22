@@ -14,7 +14,27 @@ sensor:
            if is_state('binary_sensor.door_lights_schedule_active', 'on') else [] %}
         {% set art = ['light.stairs_front_stairs']
            if is_state('binary_sensor.front_stairs_schedule_active', 'on') else [] %}
-        {{ door + art }}
+        {# Match the current planned-on rooms, not the whole vacation palette.
+           Guest pauses grant no new away-alert exemptions. #}
+        {% set vacation = namespace(ids=[]) %}
+        {% if is_state('input_boolean.vacation_mode', 'on')
+              and is_state('input_boolean.away_motion_security_guest_stay', 'off')
+              and states('sensor.vacation_activity_window') in ['evening', 'pre_sunrise', 'off'] %}
+          {% set rooms = state_attr('sensor.vacation_activity_window', 'active_rooms') %}
+          {% set loads = {
+            'office': ['light.office_office_main_lights', 'switch.office_uplights'],
+            'family': ['light.family_room_main_lights_1', 'light.family_room_main_lights_2', 'light.family_room_main_lights_3', 'switch.great_room_uplights'],
+            'foyer': ['light.front_foyer_chandelier'],
+            'mudroom': ['light.mudroom_main_lights', 'light.mudroom_nook_lights'],
+            'wynn': ['light.wynn_s_room_chandelier', 'light.wynn_s_room_ceiling_lights'],
+            'exterior': ['light.exterior_yard_lights', 'light.deck_deck_lights', 'light.back_patio_light'],
+            'entry': ['switch.exterior_mud_room_stairs']
+          } %}
+          {% if rooms is sequence and rooms is not string %}
+            {% for room in rooms %}{% set vacation.ids = vacation.ids + loads.get(room, []) %}{% endfor %}
+          {% endif %}
+        {% endif %}
+        {{ door + art + vacation.ids }}
       targets: >
         {% set known = {
           "light.back_patio_light": "Back Patio Light",

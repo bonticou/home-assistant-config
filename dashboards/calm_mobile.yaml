@@ -1074,7 +1074,8 @@ views:
                     daylight: 'Daylight watch',
                     evening_lived_in: 'Evening presence',
                     late_glow: 'Late glow',
-                    night_quiet: 'Night watch'
+                    night_quiet: 'Night watch',
+                    guest_paused: 'Paused for houseguests'
                   };
                   const available = sensor && !['unknown', 'unavailable'].includes(sensor.state);
                   return `Vacation · ${available && labels[phase] ? labels[phase] : 'Status unavailable'}`;
@@ -4065,479 +4066,192 @@ views:
         popup_card_id: vacation-mode-popup
         target:
           entity_id: input_boolean.vacation_mode
-        title: Vacation
+        title: Vacation lighting
         dismiss_icon: mdi:close
         initial_style: wide
         popup_styles:
           - style: all
             styles: |
               :host {
-                --primary-text-color: #f8fafc;
-                --secondary-text-color: #cbd5e1;
+                --primary-text-color: #f0f3f8;
+                --secondary-text-color: #aeb8c8;
                 --popup-padding-x: 0px;
                 --popup-padding-y: 0px;
               }
               ha-dialog {
-                --mdc-dialog-scrim-color: rgba(2, 6, 23, 0.72);
-                --dialog-backdrop-filter: blur(34px) saturate(170%);
-                --ha-dialog-border-radius: 30px;
+                --mdc-dialog-scrim-color: rgba(2, 6, 23, 0.65);
+                --dialog-backdrop-filter: blur(18px);
+                --ha-dialog-border-radius: 26px;
                 --mdc-dialog-container-color: transparent;
                 --mdc-theme-surface: transparent;
                 --ha-dialog-surface-background: transparent;
               }
-              dialog {
-                background: transparent !important;
-                box-shadow: none !important;
-              }
+              dialog { background: transparent !important; box-shadow: none !important; }
           - style: wide
             styles: |
-              .content {
-                width: min(390px, calc(100vw - 28px)) !important;
-                margin-inline: auto;
-              }
+              .content { width: min(390px, calc(100vw - 28px)) !important; margin-inline: auto; }
               .content .container {
-                max-height: min(650px, calc(100vh - 118px));
+                max-height: calc(100dvh - 96px);
                 overflow-y: auto;
                 box-sizing: border-box;
-                margin-top: clamp(96px, 18vh, 210px);
-                padding: 16px !important;
-                border-radius: 30px;
-                border: 1px solid rgba(148, 163, 184, 0.22);
-                background:
-                  radial-gradient(circle at 18% -10%, rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.13), transparent 38%),
-                  radial-gradient(circle at 96% 8%, rgba(129, 140, 248, 0.11), transparent 34%),
-                  linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(8, 13, 27, 0.90));
-                box-shadow:
-                  inset 0 1px 0 rgba(255, 255, 255, 0.07),
-                  0 26px 54px rgba(2, 6, 23, 0.46);
-                -webkit-backdrop-filter: blur(24px) saturate(155%);
-                backdrop-filter: blur(24px) saturate(155%);
+                margin-top: clamp(26px, 7vh, 76px);
+                padding: 20px !important;
+                border-radius: 26px;
+                border: 1px solid #2a3445;
+                background: #111a29;
+                box-shadow: 0 18px 50px rgba(2, 6, 23, 0.3);
               }
         card:
           type: vertical-stack
           cards:
             - type: custom:button-card
               entity: input_boolean.vacation_mode
+              triggers_update:
+                - sensor.vacation_activity_window
+                - sensor.vacation_lighting_plan
+                - input_boolean.away_motion_security_guest_stay
               show_icon: false
               show_name: false
               show_state: false
               tap_action:
+                action: none
+              hold_action:
                 action: none
               custom_fields:
                 body: >-
                   [[[
-                    const active = states['input_boolean.vacation_mode']?.state === 'on';
-                    const windowState = states['sensor.vacation_activity_window']?.state || 'off';
-                    const phase = states['sensor.vacation_activity_window']?.attributes?.detail_phase || 'unknown';
-                    const elevation = Number(states['sun.sun']?.attributes?.elevation ?? 0).toFixed(1);
-                    const phaseText = active && windowState === 'evening' && phase === 'evening_lived_in'
-                      ? 'Evening activity until about 9:30 PM'
-                      : active && windowState === 'evening'
-                        ? 'Late glow until about 11:45 PM'
-                      : active && windowState === 'pre_sunrise'
-                          ? 'Pre-sunrise activity until daylight'
-                          : active
-                            ? `Waiting for the next sun window · Sun ${elevation}°`
-                            : 'Ready when you are';
-                    const title = active ? 'Vacation glow is on' : 'Vacation glow';
-                    const copy = active
-                      ? 'The house is following the sun curve and adjusting only during the evening and pre-sunrise windows.'
-                      : 'Low-drama house theater: believable light after sunset, a tiny wakeup before sunrise, then daylight takes over.';
-                    return `
-                      <div class="vacation-hero-layout">
-                        <div class="vacation-hero-icon"><ha-icon icon="mdi:island"></ha-icon></div>
-                        <div class="vacation-hero-copy">
-                          <div class="vacation-hero-status">${phaseText}</div>
-                          <div class="vacation-hero-title">${title}</div>
-                          <div class="vacation-hero-body">${copy}</div>
-                        </div>
-                      </div>
-                    `;
+                    const enabled = entity?.state === 'on';
+                    const modeKnown = ['on', 'off'].includes(entity?.state);
+                    const guest = states['input_boolean.away_motion_security_guest_stay']?.state;
+                    const window = states['sensor.vacation_activity_window'];
+                    const phase = window?.attributes?.detail_phase;
+                    const plan = states['sensor.vacation_lighting_plan']?.attributes?.schedule;
+                    const known = plan && window && !['unknown', 'unavailable'].includes(window.state)
+                      && guest === 'off' && phase && phase !== 'unknown';
+                    const clock = stamp => new Date(Number(stamp) * 1000).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+                    const labels = {daylight:'Daytime pause', evening_lived_in:'Evening activity', late_glow:'Winding down', night_quiet:'Overnight glow', morning_glow:'Morning activity'};
+                    const status = !modeKnown ? 'Status unavailable' : !enabled ? 'Ready for your next trip' : guest === 'on' ? 'Paused for houseguests' : known ? labels[phase] || 'Status unavailable' : 'Status unavailable';
+                    const copy = !enabled ? 'A varied lighting routine while you’re away.' : guest === 'on'
+                      ? 'Current lights are left alone. Resumes when Houseguests is off.' : !known
+                      ? 'The current routine cannot be confirmed.' : phase === 'daylight'
+                      ? 'Evening activity resumes as the sun lowers.' : phase === 'night_quiet'
+                      ? 'Foyer at 20%; exterior stairs follow their schedule.' : phase === 'morning_glow'
+                      ? 'Staggered morning activity fades with daylight.' : phase === 'late_glow'
+                      ? 'Rooms settle in stages; the foyer glow stays overnight.'
+                      : 'Rooms take turns, with small changes from day to day.';
+                    const lead = plan?.lead_room === 'office' ? 'Office, then family room' : 'Family room, then office';
+                    const rows = [
+                      ['mdi:weather-sunset-down', 'Before sunset', 'Evening activity', `${lead}; small visits to the mudroom.`],
+                      ['mdi:weather-night', plan ? clock(plan.late_at) : 'Late evening', 'Wind down', 'Rooms dim and switch off at different times.'],
+                      ['mdi:lamp-outline', plan ? clock(plan.quiet_at) : 'Overnight', 'Overnight glow', 'Foyer at 20%. Exterior stairs follow their schedule.'],
+                      ['mdi:weather-sunset-up', 'Before sunrise', 'Morning activity', 'Common rooms and exterior; Wynn’s room stays off.']
+                    ];
+                    return `<div class="vl-heading"><h2>Vacation lighting</h2><span>${modeKnown ? enabled ? 'Enabled' : 'Off' : 'Unavailable'}</span></div>
+                      <div class="vl-current"><div class="vl-status">${status}</div><div class="vl-copy">${copy}</div></div>
+                      <ol class="vl-plan" aria-label="Daily lighting plan">${rows.map(([icon,when,title,detail]) =>
+                        `<li><div class="vl-time"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${when}</span></div><div class="vl-step"><div class="vl-step-title">${title}</div><div class="vl-copy">${detail}</div></div></li>`).join('')}</ol>
+                      <div class="vl-return">Ends when you or Casey are detected home.</div>`;
                   ]]]
               styles:
                 card:
-                  - padding: 6px 4px 4px
-                  - border: 0
+                  - padding: 0
+                  - border: none
                   - background: transparent
                   - box-shadow: none
                   - cursor: default
                 grid:
                   - grid-template-areas: '"body"'
+                  - grid-template-columns: minmax(0, 1fr)
                 custom_fields:
                   body:
-                    - grid-area: body
+                    - min-width: 0
                     - text-align: left
                     - white-space: normal
-                    - overflow: visible
               extra_styles: |
-                .vacation-hero-layout {
-                  display: grid;
-                  grid-template-columns: 32px minmax(0, 1fr);
-                  column-gap: 10px;
-                  align-items: start;
-                }
-                .vacation-hero-icon {
-                  width: 28px;
-                  height: 28px;
-                  display: grid;
-                  place-items: center;
-                  color: var(--calm-pale-yellow, #efcd96);
-                }
-                .vacation-hero-icon ha-icon {
-                  --mdc-icon-size: 23px;
-                }
-                .vacation-hero-copy {
-                  min-width: 0;
-                  padding-top: 0;
-                }
-                .vacation-hero-status {
-                  color: var(--calm-pale-yellow, #efcd96);
-                  font-size: 11px;
-                  font-weight: 760;
-                  line-height: 1.15;
-                }
-                .vacation-hero-title {
-                  margin-top: 6px;
-                  color: #f8fafc;
-                  font-size: 25px;
-                  font-weight: 700;
-                  line-height: 1.12;
-                }
-                .vacation-hero-body {
-                  margin-top: 7px;
-                  color: #cbd5e1;
-                  font-size: 13px;
-                  font-weight: 560;
-                  line-height: 1.45;
-                }
-            - type: conditional
-              conditions:
-                - entity: input_boolean.vacation_mode
-                  state: "off"
-                - entity: input_boolean.vacation_mode_start_confirm
-                  state: "off"
-              card:
-                type: custom:button-card
-                name: Start vacation
-                label: Review before starting.
-                icon: mdi:island
-                show_label: true
-                tap_action:
-                  action: call-service
-                  service: input_boolean.turn_on
-                  target:
-                    entity_id: input_boolean.vacation_mode_start_confirm
-                styles: &vacation_mode_action_styles
-                  card:
-                    - height: 58px
-                    - padding: 0 10px
-                    - border-radius: 22px
-                    - border: 0
-                    - background: linear-gradient(180deg, rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.24), rgba(15, 23, 42, 0.84))
-                    - box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 30px rgba(2, 8, 23, 0.24)
-                  grid:
-                    - grid-template-areas: '"i n" "i l"'
-                    - grid-template-columns: 26px minmax(0, 1fr)
-                    - grid-template-rows: min-content min-content
-                    - column-gap: 10px
-                    - row-gap: 2px
-                    - height: 100%
-                    - align-content: center
-                    - align-items: center
-                  icon:
-                    - width: 22px
-                    - color: 'var(--calm-pale-yellow, #efcd96)'
-                  img_cell:
-                    - width: 24px
-                    - height: 24px
-                    - background: transparent
-                    - align-self: center
-                    - justify-self: center
-                  name:
-                    - justify-self: start
-                    - align-self: end
-                    - color: '#f8fafc'
-                    - font-size: 15px
-                    - font-weight: 780
-                    - line-height: 1.15
-                  label:
-                    - justify-self: start
-                    - align-self: start
-                    - color: '#cbd5e1'
-                    - font-size: 12px
-                    - font-weight: 650
-                    - line-height: 1.2
-                    - white-space: normal
-                    - text-align: left
-            - type: conditional
-              conditions:
-                - entity: input_boolean.vacation_mode
-                  state: "off"
-                - entity: input_boolean.vacation_mode_start_confirm
-                  state: "on"
-              card:
-                type: vertical-stack
-                cards:
-                  - type: custom:button-card
-                    show_icon: false
-                    show_name: false
-                    show_state: false
-                    tap_action:
-                      action: none
-                    custom_fields:
-                      body: |
-                        [[[
-                          return `
-                            <div class="vacation-confirm-layout">
-                              <div class="vacation-confirm-icon"><ha-icon icon="mdi:island"></ha-icon></div>
-                              <div class="vacation-confirm-copy">
-                                <div class="vacation-confirm-title">Start vacation glow?</div>
-                                <div class="vacation-confirm-text">This clears temporary lighting holds, settles stray normal lights, and lets the house do the away routine. A little theater, very practical.</div>
-                              </div>
-                            </div>
-                          `;
-                        ]]]
-                    styles:
-                      card:
-                        - min-height: 98px
-                        - padding: 6px 4px 2px
-                        - border: 0
-                        - background: transparent
-                        - box-shadow: none
-                        - cursor: default
-                      grid:
-                        - grid-template-areas: '"body"'
-                      custom_fields:
-                        body:
-                          - grid-area: body
-                          - display: block
-                          - text-align: left
-                          - white-space: normal
-                          - overflow: visible
-                    extra_styles: |
-                      .vacation-confirm-layout {
-                        display: grid;
-                        grid-template-columns: 32px minmax(0, 1fr);
-                        column-gap: 10px;
-                        align-items: start;
-                      }
-                      .vacation-confirm-icon {
-                        width: 28px;
-                        height: 28px;
-                        display: grid;
-                        place-items: center;
-                        color: var(--calm-pale-yellow, #efcd96);
-                      }
-                      .vacation-confirm-icon ha-icon {
-                        --mdc-icon-size: 22px;
-                      }
-                      .vacation-confirm-title {
-                        color: #f8fafc;
-                        font-size: 16px;
-                        font-weight: 780;
-                        line-height: 1.18;
-                      }
-                      .vacation-confirm-text {
-                        margin-top: 4px;
-                        color: #cbd5e1;
-                        font-size: 12px;
-                        font-weight: 560;
-                        line-height: 1.42;
-                      }
-                  - type: horizontal-stack
-                    cards:
-                      - type: custom:button-card
-                        name: Not yet
-                        icon: mdi:close
-                        tap_action:
-                          action: call-service
-                          service: input_boolean.turn_off
-                          target:
-                            entity_id: input_boolean.vacation_mode_start_confirm
-                        styles: &vacation_confirm_button_styles
-                          card:
-                            - height: 50px
-                            - padding: 0 12px
-                            - border-radius: 20px
-                            - border: 1px solid rgba(148, 163, 184, 0.18)
-                            - background: rgba(148, 163, 184, 0.08)
-                            - box-shadow: none
-                          grid:
-                            - grid-template-areas: '"i n"'
-                            - grid-template-columns: 24px minmax(0, 1fr)
-                            - column-gap: 7px
-                            - align-items: center
-                          icon:
-                            - width: 19px
-                            - color: '#cbd5e1'
-                          img_cell:
-                            - width: 22px
-                            - height: 22px
-                            - background: transparent
-                          name:
-                            - justify-self: start
-                            - color: '#e2e8f0'
-                            - font-size: 14px
-                            - font-weight: 740
-                      - type: custom:button-card
-                        name: Start glow
-                        icon: mdi:island
-                        tap_action:
-                          action: call-service
-                          service: script.turn_on
-                          target:
-                            entity_id: script.vacation_mode_start
-                        styles:
-                          <<: *vacation_confirm_button_styles
-                          card:
-                            - height: 50px
-                            - padding: 0 12px
-                            - border-radius: 20px
-                            - border: 0
-                            - background: linear-gradient(180deg, rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.28), rgba(15, 23, 42, 0.84))
-                            - box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 26px rgba(2, 8, 23, 0.22)
-                          icon:
-                            - width: 20px
-                            - color: 'var(--calm-pale-yellow, #efcd96)'
-                          name:
-                            - justify-self: start
-                            - color: '#f8fafc'
-                            - font-size: 14px
-                            - font-weight: 780
-            - type: conditional
-              conditions:
-                - entity: input_boolean.vacation_mode
-                  state: "on"
-              card:
-                type: custom:button-card
-                name: End vacation
-                label: Stop simulated activity and return lighting to normal schedules.
-                icon: mdi:home-import-outline
-                show_label: true
-                tap_action:
-                  action: call-service
-                  service: script.turn_on
-                  target:
-                    entity_id: script.vacation_mode_end
-                styles:
-                  <<: *vacation_mode_action_styles
-                  card:
-                    - height: 58px
-                    - padding: 0 10px
-                    - border-radius: 22px
-                    - border: 0
-                    - background: linear-gradient(180deg, rgba(59, 130, 246, 0.32), rgba(15, 23, 42, 0.82))
-                    - box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 16px 30px rgba(2, 8, 23, 0.24)
-                  icon:
-                    - width: 23px
-                    - color: '#93c5fd'
-                  img_cell:
-                    - width: 24px
-                    - height: 24px
-                    - background: transparent
+                .vl-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+                .vl-heading h2 { margin:0; font-size:19px; line-height:1.3; font-weight:600; letter-spacing:-.25px; }
+                .vl-heading > span { font-size:12px; font-weight:400; color:#aeb8c8; white-space:nowrap; }
+                .vl-current { margin-top:22px; padding:12px 14px; background:#1b2637; border-radius:12px; }
+                .vl-status { font-size:16px; font-weight:500; line-height:1.3; }
+                .vl-copy { margin-top:4px; font-size:12px; font-weight:400; line-height:1.5; color:#aeb8c8; overflow-wrap:anywhere; }
+                .vl-plan { margin:24px 0 20px; padding:0; list-style:none; }
+                .vl-plan li { display:grid; grid-template-columns:76px minmax(0,1fr); gap:14px; padding-bottom:19px; }
+                .vl-plan li:last-child { padding-bottom:0; }
+                .vl-time { display:flex; flex-direction:column; align-items:flex-start; gap:5px; font-size:11px; line-height:1.4; font-weight:400; color:#aeb8c8; }
+                .vl-time ha-icon { --mdc-icon-size:18px; color:#c4b392; opacity:.85; }
+                .vl-step { padding-left:14px; border-left:1px solid #2a3445; }
+                .vl-step-title { font-size:14px; font-weight:500; line-height:1.35; }
+                .vl-return { padding-top:15px; border-top:1px solid #2a3445; color:#aeb8c8; font-size:12px; font-weight:400; line-height:1.5; }
+                @media(max-width:350px) { .vl-plan li { grid-template-columns:64px minmax(0,1fr); gap:10px; } .vl-step { padding-left:12px; } }
             - type: custom:button-card
-              show_icon: false
-              show_name: false
-              show_state: false
+              entity: input_boolean.away_motion_security_guest_stay
+              name: Houseguests
+              icon: mdi:account-group-outline
+              show_state: true
+              state_display: "[[[ return entity?.state === 'on' ? 'On · lighting paused' : entity?.state === 'off' ? 'Off' : 'Unavailable'; ]]]"
               tap_action:
-                action: none
-              custom_fields:
-                body: |
-                  [[[
-                    return `
-                      <div class="vacation-examples">
-                        <div class="vacation-examples-title">Plan preview</div>
-                        <div class="vacation-example-row">
-                          <div class="vacation-example-icon amber"><ha-icon icon="mdi:weather-sunset"></ha-icon></div>
-                          <div class="vacation-example-copy">
-                            <div class="vacation-example-title">After sunset</div>
-                            <div class="vacation-example-text">Family room and Wynn's room come alive while yard and deck lights follow the darkening sky.</div>
-                          </div>
-                        </div>
-                        <div class="vacation-example-row">
-                          <div class="vacation-example-icon blue"><ha-icon icon="mdi:weather-night"></ha-icon></div>
-                          <div class="vacation-example-copy">
-                            <div class="vacation-example-title">Late night</div>
-                            <div class="vacation-example-text">Interior rooms fade down gradually while the foyer and exterior markers keep the home visibly occupied.</div>
-                          </div>
-                        </div>
-                        <div class="vacation-example-row">
-                          <div class="vacation-example-icon dawn"><ha-icon icon="mdi:weather-sunset-up"></ha-icon></div>
-                          <div class="vacation-example-copy">
-                            <div class="vacation-example-title">Before sunrise</div>
-                            <div class="vacation-example-text">Common and exterior lights wake gently, then fade as daylight takes over.</div>
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  ]]]
-              styles:
+                action: call-service
+                service: script.away_motion_security_guest_toggle
+                confirmation:
+                  text: "[[[ return entity?.state === 'on' ? 'End Houseguests? Away motion alerts re-arm and vacation lighting resumes if enabled.' : 'Enable Houseguests? Pause away motion alerts and vacation lighting, leaving current lights alone.'; ]]]"
+              styles: &vacation_plan_action_styles
                 card:
-                  - padding: 3px 4px 0
-                  - border: 0
+                  - min-height: 44px
+                  - padding: 8px 0
+                  - border: none
+                  - border-radius: 10px
                   - background: transparent
                   - box-shadow: none
-                  - cursor: default
                 grid:
-                  - grid-template-areas: '"body"'
-                custom_fields:
-                  body:
-                    - grid-area: body
-                    - text-align: left
-              extra_styles: |
-                .vacation-examples-title {
-                  margin: 10px 0 8px 42px;
-                  color: #94a3b8;
-                  font-size: 12px;
-                  font-weight: 760;
-                  line-height: 1;
-                }
-                .vacation-example-row {
-                  display: grid;
-                  grid-template-columns: 32px minmax(0, 1fr);
-                  column-gap: 10px;
-                  align-items: start;
-                  padding: 11px 0;
-                  border-top: 1px solid rgba(148, 163, 184, 0.12);
-                }
-                .vacation-example-icon {
-                  width: 26px;
-                  height: 26px;
-                  display: grid;
-                  place-items: center;
-                  color: #cbd5e1;
-                }
-                .vacation-example-icon.amber {
-                  color: var(--calm-pale-yellow, #efcd96);
-                }
-                .vacation-example-icon.blue {
-                  color: #93c5fd;
-                }
-                .vacation-example-icon.dawn {
-                  color: #c4b5fd;
-                }
-                .vacation-example-icon ha-icon {
-                  --mdc-icon-size: 20px;
-                }
-                .vacation-example-copy {
-                  min-width: 0;
-                }
-                .vacation-example-title {
-                  color: #f8fafc;
-                  font-size: 13px;
-                  font-weight: 760;
-                  line-height: 1.15;
-                  white-space: normal;
-                }
-                .vacation-example-text {
-                  margin-top: 3px;
-                  color: #cbd5e1;
-                  font-size: 12px;
-                  font-weight: 560;
-                  line-height: 1.38;
-                  white-space: normal;
-                  overflow: visible;
-                }
+                  - grid-template-areas: '"i n s"'
+                  - grid-template-columns: 20px minmax(0, 1fr) max-content
+                  - column-gap: 8px
+                name:
+                  - justify-self: start
+                  - font-size: 13px
+                  - font-weight: 400
+                  - color: '#b7cbe8'
+                state:
+                  - font-size: 11px
+                  - font-weight: 400
+                  - color: '#aeb8c8'
+                icon:
+                  - width: 17px
+                  - color: '#aeb8c8'
+            - type: conditional
+              conditions:
+                - entity: input_boolean.vacation_mode
+                  state: "off"
+              card:
+                type: custom:button-card
+                name: Start vacation lighting
+                tap_action:
+                  action: call-service
+                  service: script.vacation_mode_start
+                  confirmation:
+                    text: Start vacation lighting? Clears temporary lighting holds and selected normal lights, then begins the current plan. With Houseguests on, it waits without changing lights.
+                styles:
+                  <<: *vacation_plan_action_styles
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: minmax(0, 1fr)
+            - type: conditional
+              conditions:
+                - entity: input_boolean.vacation_mode
+                  state: "on"
+              card:
+                type: custom:button-card
+                name: End vacation lighting
+                tap_action:
+                  action: call-service
+                  service: script.vacation_mode_end
+                  confirmation:
+                    text: End vacation lighting? Clears simulated lights and returns control to normal lighting rules. During a houseguest pause, current lights are left alone.
+                styles:
+                  <<: *vacation_plan_action_styles
+                  grid:
+                    - grid-template-areas: '"n"'
+                    - grid-template-columns: minmax(0, 1fr)
 
       - type: custom:popup-card
         popup_card_id: lights-overrides-popup
@@ -4652,7 +4366,31 @@ views:
                           service: input_boolean.turn_off
                           target:
                             entity_id: input_boolean.interior_lights_guest_override_confirm
-                        styles: *vacation_confirm_button_styles
+                        styles:
+                          card:
+                          - height: 50px
+                          - padding: 0 12px
+                          - border-radius: 20px
+                          - border: 1px solid rgba(148, 163, 184, 0.18)
+                          - background: rgba(148, 163, 184, 0.08)
+                          - box-shadow: none
+                          grid:
+                          - grid-template-areas: '"i n"'
+                          - grid-template-columns: 24px minmax(0, 1fr)
+                          - column-gap: 7px
+                          - align-items: center
+                          icon:
+                          - width: 19px
+                          - color: '#cbd5e1'
+                          img_cell:
+                          - width: 22px
+                          - height: 22px
+                          - background: transparent
+                          name:
+                          - justify-self: start
+                          - color: '#e2e8f0'
+                          - font-size: 14px
+                          - font-weight: 740
                       - type: custom:button-card
                         name: Pause schedules
                         icon: mdi:cancel
@@ -4662,7 +4400,31 @@ views:
                           target:
                             entity_id: script.interior_lights_guest_override_start
                         styles:
-                          <<: *vacation_confirm_button_styles
+                          <<:
+                            card:
+                            - height: 50px
+                            - padding: 0 12px
+                            - border-radius: 20px
+                            - border: 1px solid rgba(148, 163, 184, 0.18)
+                            - background: rgba(148, 163, 184, 0.08)
+                            - box-shadow: none
+                            grid:
+                            - grid-template-areas: '"i n"'
+                            - grid-template-columns: 24px minmax(0, 1fr)
+                            - column-gap: 7px
+                            - align-items: center
+                            icon:
+                            - width: 19px
+                            - color: '#cbd5e1'
+                            img_cell:
+                            - width: 22px
+                            - height: 22px
+                            - background: transparent
+                            name:
+                            - justify-self: start
+                            - color: '#e2e8f0'
+                            - font-size: 14px
+                            - font-weight: 740
                           card:
                             - height: 50px
                             - padding: 0 12px

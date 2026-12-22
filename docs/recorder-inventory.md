@@ -7,11 +7,11 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 | Thing | Count |
 | --- | --- |
 | Configured retention | 30 days |
-| Entities reviewed | 2631 |
-| Recorder candidates | 1610 |
+| Entities reviewed | 2632 |
+| Recorder candidates | 1611 |
 | Excluded by Recorder config | 664 |
 | Disabled in registry | 357 |
-| Low stateful-need candidates | 174 |
+| Low stateful-need candidates | 175 |
 | Medium stateful-need candidates | 494 |
 | High stateful-need candidates | 530 |
 
@@ -34,7 +34,7 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 
 | Category | Entities | Low | Medium | High | DB rows | Live attr bytes |
 | --- | --- | --- | --- | --- | --- | --- |
-| derived_summary_or_dashboard_state | 144 | 144 | 0 | 0 |  |  |
+| derived_summary_or_dashboard_state | 145 | 145 | 0 | 0 |  |  |
 | camera_or_event_state | 18 | 18 | 0 | 0 |  |  |
 | integration_config_or_update_state | 8 | 8 | 0 | 0 |  |  |
 | infrastructure_health_diagnostic | 2 | 2 | 0 | 0 |  |  |
@@ -49,7 +49,7 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 
 | Domain | Recorder candidates | Low | Medium | High | Unknown | DB rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| sensor | 469 | 109 | 20 | 235 | 105 |  |
+| sensor | 470 | 110 | 20 | 235 | 105 |  |
 | binary_sensor | 295 | 4 | 49 | 152 | 90 |  |
 | automation | 191 | 14 | 177 | 0 | 0 |  |
 | script | 154 | 10 | 144 | 0 | 0 |  |

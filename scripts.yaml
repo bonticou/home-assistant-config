@@ -975,421 +975,276 @@ interior_lights_guest_override_end:
 
 vacation_mode_start:
   alias: Vacation Mode Start
-  description: Enable vacation mode, settle temporary overrides, and start the current lived-in lighting window if one is active.
+  description: Enable vacation lighting; pause without changing lights while houseguests are enabled, otherwise
+    settle holds and begin today’s varied plan.
   icon: mdi:island
   mode: restart
   sequence:
-    - variables:
-        was_vacation_active: "{{ is_state('input_boolean.vacation_mode', 'on') }}"
-        window: "{{ states('sensor.vacation_activity_window') }}"
-    - action: input_boolean.turn_on
-      target:
-        entity_id: input_boolean.vacation_mode
-    - action: input_boolean.turn_off
-      target:
-        entity_id:
-          - input_boolean.vacation_mode_start_confirm
-          - input_boolean.interior_lights_guest_override
-          - input_boolean.interior_lights_guest_override_confirm
-          - input_boolean.foyer_chandelier_sleep_hold
-          - input_boolean.front_stairs_sleep_override
-          - input_boolean.tv_lighting_scene_hold
-    - action: light.turn_off
-      data:
-        entity_id:
-          - light.front_foyer_ceiling_lights
-          - light.back_stairs_back_stairs
-          - light.upstairs_hallway_main_lights
-          - light.vestibule_main_lights
-          - light.mudroom_main_lights
-          - light.mudroom_nook_lights
-          - light.wynn_s_room_chandelier
-          - light.wynn_s_room_ceiling_lights
-          - light.master_casey_s_closet
-          - light.master_bedroom_lantern
-        transition: 3
-    - action: switch.turn_off
-      data:
-        entity_id: switch.garage_garage_lights
-    - action: script.vacation_activity_apply
-    - choose:
-        - conditions:
-            - condition: template
-              value_template: "{{ not was_vacation_active and window == 'evening' }}"
-          sequence:
-            - action: script.notify_trevor_phone
-              data:
-                title: "🌴✨ Vacation glow is on"
-                message: Home lighting is simulating activity for the evening. The house is doing its lived-in routine.
-                data:
-                  tag: vacation-activity-evening
-                  group: lighting
-                  url: /calm-mobile
-        - conditions:
-            - condition: template
-              value_template: "{{ not was_vacation_active and window == 'pre_sunrise' }}"
-          sequence:
-            - action: script.notify_trevor_phone
-              data:
-                title: "🌅🌴 Vacation morning glow"
-                message: Home lighting is simulating early-morning activity as sunrise approaches.
-                data:
-                  tag: vacation-activity-morning
-                  group: lighting
-                  url: /calm-mobile
+  - variables:
+      was_vacation_active: '{{ is_state(''input_boolean.vacation_mode'', ''on'') }}'
+      window: '{{ states(''sensor.vacation_activity_window'') }}'
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.vacation_mode
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.vacation_mode_start_confirm
+  - condition: state
+    entity_id: input_boolean.away_motion_security_guest_stay
+    state: 'off'
+  - action: input_boolean.turn_off
+    target:
+      entity_id:
+      - input_boolean.vacation_mode_start_confirm
+      - input_boolean.interior_lights_guest_override
+      - input_boolean.interior_lights_guest_override_confirm
+      - input_boolean.foyer_chandelier_sleep_hold
+      - input_boolean.front_stairs_sleep_override
+      - input_boolean.tv_lighting_scene_hold
+  - action: light.turn_off
+    data:
+      entity_id:
+      - light.front_foyer_ceiling_lights
+      - light.back_stairs_back_stairs
+      - light.upstairs_hallway_main_lights
+      - light.vestibule_main_lights
+      - light.mudroom_main_lights
+      - light.mudroom_nook_lights
+      - light.wynn_s_room_chandelier
+      - light.wynn_s_room_ceiling_lights
+      - light.master_casey_s_closet
+      - light.master_bedroom_lantern
+      transition: 3
+  - action: switch.turn_off
+    data:
+      entity_id: switch.garage_garage_lights
+  - action: script.vacation_activity_apply
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ not was_vacation_active and window == ''evening'' }}'
+      sequence:
+      - action: script.notify_trevor_phone
+        data:
+          title: 🌴✨ Vacation glow is on
+          message: Home lighting is simulating activity for the evening. The house is doing its lived-in routine.
+          data:
+            tag: vacation-activity-evening
+            group: lighting
+            url: /calm-mobile
+    - conditions:
+      - condition: template
+        value_template: '{{ not was_vacation_active and window == ''pre_sunrise'' }}'
+      sequence:
+      - action: script.notify_trevor_phone
+        data:
+          title: 🌅🌴 Vacation morning glow
+          message: Home lighting is simulating early-morning activity as sunrise approaches.
+          data:
+            tag: vacation-activity-morning
+            group: lighting
+            url: /calm-mobile
 
 vacation_mode_end:
   alias: Vacation Mode End
-  description: Disable vacation mode, clear simulated activity lights, and hand the foyer chandelier back to its normal schedule.
+  description: End vacation lighting and cancel simulation; preserve guest-controlled lights during a guest pause,
+    otherwise clean up and hand foyer back to normal rules.
   icon: mdi:island
   mode: restart
   sequence:
-    - action: input_boolean.turn_off
-      target:
-        entity_id:
-          - input_boolean.vacation_mode
-          - input_boolean.vacation_mode_start_confirm
-          - input_boolean.interior_lights_guest_override_confirm
-    - action: light.turn_off
-      data:
-        entity_id:
-          - light.office_office_main_lights
-          - light.family_room_main_lights_1
-          - light.family_room_main_lights_2
-          - light.family_room_main_lights_3
-          - light.mudroom_main_lights
-          - light.mudroom_nook_lights
-          - light.wynn_s_room_chandelier
-          - light.wynn_s_room_ceiling_lights
-          - light.deck_deck_lights
-          - light.exterior_yard_lights
-          - light.back_patio_light
-        transition: 8
-    - action: switch.turn_off
-      data:
-        entity_id:
-          - switch.office_uplights
-          - switch.great_room_uplights
-          - switch.exterior_mud_room_stairs
-    - choose:
-        - conditions:
-            - condition: state
-              entity_id: binary_sensor.foyer_chandelier_schedule_active
-              state: "on"
-            - condition: state
-              entity_id: input_boolean.foyer_chandelier_sleep_hold
-              state: "off"
-          sequence:
-            - action: script.foyer_chandelier_schedule_on
-      default:
-        - action: script.foyer_chandelier_schedule_off
+  - variables:
+      guest_paused: '{{ not is_state(''input_boolean.away_motion_security_guest_stay'', ''off'') }}'
+  - action: script.turn_off
+    target:
+      entity_id: script.vacation_activity_apply
+  - action: input_boolean.turn_off
+    target:
+      entity_id:
+      - input_boolean.vacation_mode
+      - input_boolean.vacation_mode_start_confirm
+      - input_boolean.interior_lights_guest_override_confirm
+  - condition: template
+    value_template: '{{ not guest_paused }}'
+  - action: light.turn_off
+    data:
+      entity_id:
+      - light.office_office_main_lights
+      - light.family_room_main_lights_1
+      - light.family_room_main_lights_2
+      - light.family_room_main_lights_3
+      - light.mudroom_main_lights
+      - light.mudroom_nook_lights
+      - light.wynn_s_room_chandelier
+      - light.wynn_s_room_ceiling_lights
+      - light.deck_deck_lights
+      - light.exterior_yard_lights
+      - light.back_patio_light
+      transition: 8
+  - action: switch.turn_off
+    data:
+      entity_id:
+      - switch.office_uplights
+      - switch.great_room_uplights
+      - switch.exterior_mud_room_stairs
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: binary_sensor.foyer_chandelier_schedule_active
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.foyer_chandelier_sleep_hold
+        state: 'off'
+      sequence:
+      - action: script.foyer_chandelier_schedule_on
+    default:
+    - action: script.foyer_chandelier_schedule_off
 
 vacation_activity_apply:
   alias: Vacation Activity Apply
-  description: Apply the current vacation activity lighting target for the evening or pre-sunrise sun curve, with a date-varied bedtime taper for Wynn's room.
+  description: Apply today's stable, varied room sequence; leave lights untouched for houseguests and retain the overnight foyer glow.
   icon: mdi:island
   mode: restart
   sequence:
     - condition: state
       entity_id: input_boolean.vacation_mode
       state: "on"
+    - condition: state
+      entity_id: input_boolean.away_motion_security_guest_stay
+      state: "off"
     - variables:
+        plan: "{{ state_attr('sensor.vacation_lighting_plan', 'schedule') }}"
         window: "{{ states('sensor.vacation_activity_window') }}"
-        detail_phase: "{{ state_attr('sensor.vacation_activity_window', 'detail_phase') | default('unknown', true) }}"
+        active_rooms: "{{ state_attr('sensor.vacation_activity_window', 'active_rooms') }}"
+    # A missing/stale plan or sun must never become a new lighting command.
+    - condition: template
+      value_template: >-
+        {{ plan is mapping and plan.day == now().date().isoformat()
+           and window in ['evening', 'pre_sunrise', 'off']
+           and active_rooms is sequence and active_rooms is not string }}
+    - variables:
         elevation: "{{ state_attr('sun.sun', 'elevation') | float(0) }}"
-        darkness: >-
-          {% set raw = (10 - (elevation | float(0))) / 18 %}
-          {{ [0, [1, raw] | min] | max }}
-        morning_progress: >-
-          {% set raw = ((elevation | float(0)) + 14) / 18 %}
-          {{ [0, [1, raw] | min] | max }}
-        late_progress: >-
-          {% set start = as_timestamp(today_at('21:30')) %}
-          {% set end = as_timestamp(today_at('23:45')) %}
-          {% set span = [1, end - start] | max %}
-          {% set raw = (as_timestamp(now()) - start) / span %}
-          {{ [0, [1, raw] | min] | max }}
-        late_remaining: "{{ 1 - (late_progress | float(0)) }}"
-        vacation_day_seed: "{{ now().strftime('%j') | int(0) }}"
-        wynn_bedtime_start_offset_minutes: "{{ (((vacation_day_seed | int(0)) * 7) % 25) - 12 }}"
-        wynn_bedtime_end_offset_minutes: "{{ (((vacation_day_seed | int(0)) * 11) % 21) - 10 }}"
-        wynn_bedtime_chandelier_peak_pct: "{{ 38 + (((vacation_day_seed | int(0)) * 5) % 7) }}"
-        wynn_bedtime_ceiling_peak_pct: "{{ 20 + (((vacation_day_seed | int(0)) * 3) % 5) }}"
-        vacation_interior_offset_pct: "{{ (((vacation_day_seed | int(0)) * 3) % 7) - 3 }}"
-        vacation_secondary_offset_pct: "{{ (((vacation_day_seed | int(0)) * 5) % 7) - 3 }}"
-        vacation_exterior_offset_pct: "{{ (((vacation_day_seed | int(0)) * 13) % 7) - 3 }}"
-        wynn_bedtime_remaining: >-
-          {% set start = as_timestamp(today_at('20:15')) + ((wynn_bedtime_start_offset_minutes | int(0)) * 60) %}
-          {% set end = as_timestamp(today_at('21:00')) + ((wynn_bedtime_end_offset_minutes | int(0)) * 60) %}
-          {% set span = [1, end - start] | max %}
-          {% set raw = 1 - ((as_timestamp(now()) - start) / span) %}
-          {{ [0, [1, raw] | min] | max }}
-        evening_family_pct: "{{ [1, [100, (24 + (12 * (darkness | float(0))) + (vacation_interior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        evening_wynn_chandelier_pct: "{{ (1 + (((wynn_bedtime_chandelier_peak_pct | int(40)) - 1) * (wynn_bedtime_remaining | float(0)))) | round(0) | int }}"
-        evening_wynn_ceiling_pct: "{{ (1 + (((wynn_bedtime_ceiling_peak_pct | int(22)) - 1) * (wynn_bedtime_remaining | float(0)))) | round(0) | int }}"
-        evening_foyer_pct: "{{ [1, [100, (26 + (14 * (darkness | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        evening_mudroom_main_pct: "{{ [1, [100, (18 + (10 * (darkness | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        evening_mudroom_nook_pct: "{{ [1, [100, (12 + (8 * (darkness | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        evening_yard_pct: "{{ [1, [100, (35 + (25 * (darkness | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        evening_deck_pct: "{{ [1, [100, (30 + (22 * (darkness | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_family_pct: "{{ [1, [100, (8 + (18 * (late_remaining | float(0))) + (vacation_interior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_wynn_chandelier_pct: 1
-        late_wynn_ceiling_pct: 1
-        late_foyer_pct: "{{ [1, [100, (24 + (18 * (late_remaining | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_mudroom_main_pct: "{{ [1, [100, (5 + (16 * (late_remaining | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_mudroom_nook_pct: "{{ [1, [100, (3 + (11 * (late_remaining | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_yard_pct: "{{ [1, [100, (40 + (8 * (late_remaining | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        late_deck_pct: "{{ [1, [100, (32 + (8 * (late_remaining | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_family_pct: "{{ [1, [100, (12 + (8 * (morning_progress | float(0))) + (vacation_interior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_foyer_pct: "{{ [1, [100, (18 + (10 * (morning_progress | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_mudroom_main_pct: "{{ [1, [100, (10 + (6 * (morning_progress | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_mudroom_nook_pct: "{{ [1, [100, (6 + (4 * (morning_progress | float(0))) + (vacation_secondary_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_yard_pct: "{{ [1, [100, (18 + (14 * (morning_progress | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-        morning_deck_pct: "{{ [1, [100, (16 + (12 * (morning_progress | float(0))) + (vacation_exterior_offset_pct | int(0))) | round(0) | int] | min] | max }}"
-    - choose:
-        - conditions:
-            - condition: template
-              value_template: "{{ window == 'evening' and detail_phase == 'evening_lived_in' }}"
-          sequence:
-            - parallel:
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id:
-                          - light.office_office_main_lights
-                          - light.family_room_main_lights_1
-                          - light.family_room_main_lights_2
-                          - light.family_room_main_lights_3
-                        brightness_pct: "{{ evening_family_pct }}"
-                        transition: 8
-                    - action: switch.turn_on
-                      data:
-                        entity_id:
-                          - switch.office_uplights
-                          - switch.great_room_uplights
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.front_foyer_chandelier
-                        brightness_pct: "{{ evening_foyer_pct }}"
-                        transition: 10
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_main_lights
-                        brightness_pct: "{{ evening_mudroom_main_pct }}"
-                        transition: 10
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_nook_lights
-                        brightness_pct: "{{ evening_mudroom_nook_pct }}"
-                        transition: 10
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.wynn_s_room_chandelier
-                        brightness_pct: "{{ evening_wynn_chandelier_pct }}"
-                        transition: 10
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.wynn_s_room_ceiling_lights
-                        brightness_pct: "{{ evening_wynn_ceiling_pct }}"
-                        transition: 10
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.exterior_yard_lights
-                        brightness_pct: "{{ evening_yard_pct }}"
-                        transition: 8
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.deck_deck_lights
-                        brightness_pct: "{{ evening_deck_pct }}"
-                        transition: 8
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.back_patio_light
-                        transition: 3
-                    - action: switch.turn_on
-                      data:
-                        entity_id: switch.exterior_mud_room_stairs
-        - conditions:
-            - condition: template
-              value_template: "{{ window == 'evening' and detail_phase == 'late_glow' }}"
-          sequence:
-            - parallel:
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id:
-                          - light.office_office_main_lights
-                          - light.family_room_main_lights_1
-                          - light.family_room_main_lights_2
-                          - light.family_room_main_lights_3
-                        brightness_pct: "{{ late_family_pct }}"
-                        transition: 240
-                    - action: switch.turn_on
-                      data:
-                        entity_id:
-                          - switch.office_uplights
-                          - switch.great_room_uplights
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.front_foyer_chandelier
-                        brightness_pct: "{{ late_foyer_pct }}"
-                        transition: 240
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.wynn_s_room_chandelier
-                        brightness_pct: "{{ late_wynn_chandelier_pct }}"
-                        transition: 240
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.wynn_s_room_ceiling_lights
-                        brightness_pct: "{{ late_wynn_ceiling_pct }}"
-                        transition: 240
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_main_lights
-                        brightness_pct: "{{ late_mudroom_main_pct }}"
-                        transition: 240
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_nook_lights
-                        brightness_pct: "{{ late_mudroom_nook_pct }}"
-                        transition: 240
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.exterior_yard_lights
-                        brightness_pct: "{{ late_yard_pct }}"
-                        transition: 60
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.deck_deck_lights
-                        brightness_pct: "{{ late_deck_pct }}"
-                        transition: 60
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.back_patio_light
-                        transition: 3
-                    - action: switch.turn_on
-                      data:
-                        entity_id: switch.exterior_mud_room_stairs
-        - conditions:
-            - condition: template
-              value_template: "{{ window == 'pre_sunrise' }}"
-          sequence:
-            - parallel:
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id:
-                          - light.office_office_main_lights
-                          - light.family_room_main_lights_1
-                          - light.family_room_main_lights_2
-                          - light.family_room_main_lights_3
-                        brightness_pct: "{{ morning_family_pct }}"
-                        transition: 10
-                    - action: switch.turn_on
-                      data:
-                        entity_id:
-                          - switch.office_uplights
-                          - switch.great_room_uplights
-                - sequence:
-                    - action: light.turn_off
-                      data:
-                        entity_id:
-                          - light.wynn_s_room_chandelier
-                          - light.wynn_s_room_ceiling_lights
-                        transition: 8
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.front_foyer_chandelier
-                        brightness_pct: "{{ morning_foyer_pct }}"
-                        transition: 10
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_main_lights
-                        brightness_pct: "{{ morning_mudroom_main_pct }}"
-                        transition: 10
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.mudroom_nook_lights
-                        brightness_pct: "{{ morning_mudroom_nook_pct }}"
-                        transition: 10
-                - sequence:
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.exterior_yard_lights
-                        brightness_pct: "{{ morning_yard_pct }}"
-                        transition: 10
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.deck_deck_lights
-                        brightness_pct: "{{ morning_deck_pct }}"
-                        transition: 10
-                    - action: light.turn_on
-                      data:
-                        entity_id: light.back_patio_light
-                        transition: 3
-                    - action: switch.turn_on
-                      data:
-                        entity_id: switch.exterior_mud_room_stairs
-      default:
-        - action: light.turn_off
-          data:
-            entity_id:
-              - light.office_office_main_lights
-              - light.family_room_main_lights_1
-              - light.family_room_main_lights_2
-              - light.family_room_main_lights_3
-              - light.wynn_s_room_chandelier
-              - light.wynn_s_room_ceiling_lights
-              - light.mudroom_main_lights
-              - light.mudroom_nook_lights
-              - light.exterior_yard_lights
-              - light.deck_deck_lights
-              - light.back_patio_light
-            transition: 8
-        - action: switch.turn_off
-          data:
-            entity_id:
-              - switch.office_uplights
-              - switch.great_room_uplights
-        - if:
-            - condition: state
-              entity_id: binary_sensor.door_lights_schedule_active
-              state: "off"
-          then:
-            - action: switch.turn_off
-              data:
-                entity_id: switch.exterior_mud_room_stairs
-        - choose:
-            - conditions:
-                - condition: template
-                  value_template: "{{ window == 'off' and (elevation | float(90)) < 0 }}"
-              sequence:
-                - action: light.turn_on
-                  data:
-                    entity_id: light.front_foyer_chandelier
-                    brightness_pct: 20
-                    transition: 30
-            - conditions:
-                - condition: state
-                  entity_id: binary_sensor.foyer_chandelier_schedule_active
-                  state: "on"
-                - condition: state
-                  entity_id: input_boolean.foyer_chandelier_sleep_hold
-                  state: "off"
-              sequence:
-                - action: script.foyer_chandelier_schedule_on
-          default:
-            - action: script.foyer_chandelier_schedule_off
+        darkness: "{{ [0, [1, (plan.evening_elevation - elevation | float) / 18] | min] | max }}"
+        late_remaining: >-
+          {{ [0, [1, (plan.quiet_at - as_timestamp(now())) / (plan.quiet_at - plan.late_at)] | min] | max }}
+        morning_strength: >-
+          {% set progress = (elevation | float - plan.morning_start) / (plan.morning_end - plan.morning_start) %}
+          {{ [0, [1, progress * 2, (1 - progress) * 2] | min] | max }}
+        bedtime_remaining: >-
+          {{ [0, [1, (plan.bedtime_end - as_timestamp(now())) / (plan.bedtime_end - plan.bedtime_start)] | min] | max }}
+        rooms:
+          - key: family
+            lights: [light.family_room_main_lights_1, light.family_room_main_lights_2, light.family_room_main_lights_3]
+            switches: [switch.great_room_uplights]
+          - key: office
+            lights: [light.office_office_main_lights]
+            switches: [switch.office_uplights]
+          - key: mudroom
+            lights: [light.mudroom_main_lights, light.mudroom_nook_lights]
+            switches: []
+          - key: wynn
+            lights: [light.wynn_s_room_chandelier]
+            switches: []
+          - key: wynn_ceiling
+            activity: wynn
+            lights: [light.wynn_s_room_ceiling_lights]
+            switches: []
+          - key: foyer
+            lights: [light.front_foyer_chandelier]
+            switches: []
+          - key: exterior
+            lights: [light.exterior_yard_lights, light.deck_deck_lights]
+            switches: []
+          - key: patio
+            activity: exterior
+            binary: true
+            lights: [light.back_patio_light]
+            switches: []
+          - key: entry
+            lights: []
+            switches: [switch.exterior_mud_room_stairs]
+    # No delayed jobs survive a pause/return. Reconcile the present plan, with
+    # a fresh mode/guest guard before each room. Missing devices are retried by
+    # the ordinary sync, independently of the available rooms.
+    - repeat:
+        for_each: "{{ rooms }}"
+        sequence:
+          - condition: template
+            value_template: >-
+              {{ is_state('input_boolean.vacation_mode', 'on')
+                 and is_state('input_boolean.away_motion_security_guest_stay', 'off')
+                 and not is_state('person.bonticou', 'home')
+                 and not is_state('person.casey', 'home') }}
+          - variables:
+              room: "{{ repeat.item }}"
+              wanted: "{{ repeat.item.get('activity', repeat.item.key) in active_rooms }}"
+              level: >-
+                {% set k = repeat.item.key %}
+                {% if k == 'foyer' and window == 'off' %}
+                  {{ 20 if elevation | float < 0 else 10 }}
+                {% elif window == 'pre_sunrise' %}
+                  {% set peak = 26 if k == 'exterior' else 24 if k == 'foyer' else 18 %}
+                  {{ [1, (1 + (peak - 1) * morning_strength | float + plan.interior_offset) | round(0) | int] | max }}
+                {% elif k in ['wynn', 'wynn_ceiling'] %}
+                  {% set peak = plan.wynn_peak if k == 'wynn' else (plan.wynn_peak * 0.55) %}
+                  {{ (1 + (peak - 1) * bedtime_remaining | float) | round(0) | int }}
+                {% elif as_timestamp(now()) >= plan.late_at %}
+                  {% set floor = 32 if k == 'exterior' else 20 if k == 'foyer' else 8 %}
+                  {% set range = 8 if k == 'exterior' else 14 if k == 'foyer' else 16 %}
+                  {{ [1, (floor + range * late_remaining | float + plan.interior_offset) | round(0) | int] | max }}
+                {% else %}
+                  {% set base = 35 if k == 'exterior' else 26 if k == 'foyer' else 18 if k == 'mudroom' else 24 %}
+                  {% set span = 25 if k == 'exterior' else 14 if k == 'foyer' else 10 if k == 'mudroom' else 12 %}
+                  {{ [1, (base + span * darkness | float + (plan.exterior_offset if k == 'exterior' else plan.interior_offset)) | round(0) | int] | max }}
+                {% endif %}
+          - variables:
+              light_targets: >-
+                {% set ns = namespace(ids=[]) %}
+                {% for e in room.lights %}
+                  {% if (wanted and states(e) in ['on', 'off']
+                        and (is_state(e, 'off') or state_attr(e, 'brightness') is number
+                          and ((state_attr(e, 'brightness') / 2.55) - level | float) | abs >= 2))
+                        or (not wanted and is_state(e, 'on')) %}
+                    {% set ns.ids = ns.ids + [e] %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.ids }}
+              switch_targets: >-
+                {% set ns = namespace(ids=[]) %}
+                {% for e in room.switches %}
+                  {% if is_state(e, 'off' if wanted else 'on') %}{% set ns.ids = ns.ids + [e] %}{% endif %}
+                {% endfor %}
+                {{ ns.ids }}
+          - if: "{{ light_targets | length > 0 }}"
+            then:
+              - choose:
+                  - conditions: "{{ wanted and room.get('binary', false) }}"
+                    sequence:
+                      - action: light.turn_on
+                        target:
+                          entity_id: "{{ light_targets }}"
+                        continue_on_error: true
+                  - conditions: "{{ wanted }}"
+                    sequence:
+                      - action: light.turn_on
+                        target:
+                          entity_id: "{{ light_targets }}"
+                        data:
+                          brightness_pct: "{{ level }}"
+                          transition: 20
+                        continue_on_error: true
+                default:
+                  - action: light.turn_off
+                    target:
+                      entity_id: "{{ light_targets }}"
+                    data:
+                      transition: 8
+                    continue_on_error: true
+          - if: "{{ switch_targets | length > 0 }}"
+            then:
+              - action: "{{ 'switch.turn_on' if wanted else 'switch.turn_off' }}"
+                target:
+                  entity_id: "{{ switch_targets }}"
+                continue_on_error: true
 
 notify_trevor_phone:
   alias: Notify Trevor Phone
@@ -4991,7 +4846,7 @@ away_motion_security_guest_stay_start:
 
 away_motion_security_guest_toggle:
   alias: Away Motion Security Guest Toggle
-  description: Toggles the house-guest away motion security pause.
+  description: Toggles House guests; away motion alerts and vacation lighting pause, without switching current lights off.
   icon: mdi:motion-sensor-off
   mode: restart
   sequence:

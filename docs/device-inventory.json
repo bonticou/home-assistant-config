@@ -37065,6 +37065,22 @@
       "availability": "not_enriched",
       "capability_keys": [],
       "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "sensor",
+      "entity_category": "",
+      "entity_id": "sensor.vacation_lighting_plan",
+      "hidden_by": "",
+      "name": "Vacation Lighting Plan",
+      "platform": "template",
+      "role": "telemetry",
+      "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
       "device_id": "device_706e4c03d904",
       "disabled_by": "",
       "domain": "sensor",
@@ -63927,6 +63943,22 @@
       "disabled_by": "",
       "domain": "sensor",
       "entity_category": "",
+      "entity_id": "sensor.vacation_lighting_plan",
+      "hidden_by": "",
+      "name": "Vacation Lighting Plan",
+      "platform": "template",
+      "role": "telemetry",
+      "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "sensor",
+      "entity_category": "",
       "entity_id": "sensor.water_guard_alert_events",
       "hidden_by": "",
       "name": "Water Guard Alert Events",
@@ -65105,5 +65137,12 @@
     "sconces": "Existing linked pair; both must be off; left commands drive existing sync",
     "ownership": "Only acknowledged automation-started cycles; relinquish on mode/scene/manual changes",
     "status": "Deployed and enabled; natural physical cycle pending"
+  },
+  "vacation_lighting_plan_reconciliation": {
+    "date": "2026-12-22",
+    "scope": "One derived template sensor; no new devices or physical lighting endpoints. Historical global totals unchanged.",
+    "entity_id": "sensor.vacation_lighting_plan",
+    "source": "helpers/vacation_lighting.yaml",
+    "purpose": "Stable date-seeded room sequence and bounded daily timing; shared by UI, simulation and alert exclusions."
   }
 }
