@@ -46,3 +46,18 @@ not a mobile-browser or physical iPhone rendering claim. The earlier concept
 review remains separate phone-size evidence.
 
 Deployment is complete. No behavioral follow-up is required.
+
+## Follow-up: another 10% larger
+
+Trevor requested another 10% icon enlargement. Increased the shared transform
+from `scale(1.1)` to `scale(1.21)`, which is 10% above the previous size and 21%
+above the original. The 12-pixel text gap and all other settings were retained.
+
+Both YAML copies parsed, and the six system cards were checked for the new
+scale. Reviewed deployment `d1c168eb6f164779a826dcb4ecf5f56c` changed only that
+line. Home Assistant validation passed with no reload or restart, and exact
+live readback matched
+`ed51baa50a73e558255a66763f8660da815a72a93749f37d147bbea5b5664879`.
+A fresh authenticated Safari tab showed the enlarged icons with clear spacing
+and no clipping; the temporary check tab was closed. Physical iPhone
+presentation remains untested.

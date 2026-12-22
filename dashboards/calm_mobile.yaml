@@ -1694,7 +1694,7 @@ views:
                   }
                   .home-system {
                     background: none;
-                    transform: scale(1.1);
+                    transform: scale(1.21);
                   }
                   .home-system ha-icon {
                     width: 19px;

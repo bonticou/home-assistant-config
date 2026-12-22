@@ -1007,3 +1007,8 @@ and exact live readback. Refreshed desktop Safari showed all six icons and the
 new heading. The approved cup paths, six state/color cases and scoped spacing
 were checked locally. Mobile-client verification remains separate. See the
 [implementation evidence](audit-history/2026-12-22-home-systems-icons.md).
+
+Trevor then requested another 10% enlargement. The current system icon scale is
+`1.21` (10% above `1.1`, or 21% above the original), with the same 12-pixel text
+gap. Deployment `d1c168eb6f164779a826dcb4ecf5f56c` passed validation and exact
+readback. A fresh desktop Safari tab confirmed the enlarged icons fit cleanly.
