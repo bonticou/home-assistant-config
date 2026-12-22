@@ -758,6 +758,12 @@ Trevor renamed the Find My shortcut to Location. It opens the same Find My
 destination. Deployment `703f0db9e7bf4b039653da7c9bf3a2f1` passed HA validation
 and exact file readback. Safari showed Location alongside Call and Text.
 
+Trevor changed Casey’s displayed Away status to **Not home**. The same label
+appears in the timeline legend and Last 24 hours rows. Deployment
+`ea6ba5a5d9844a86b5d3566724fd35d2` passed configuration validation and
+uses `/local/casey-presence-timeline-card.js?v=9`. Safari at 390 CSS pixels
+confirmed the current status, legend and expanded history alignment.
+
 ### Lights quick popup concepts
 
 Trevor asked to mock up the Home shortcut's four lighting scenes. The

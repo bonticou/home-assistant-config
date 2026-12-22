@@ -2229,7 +2229,7 @@ views:
               entity: device_tracker.unifi_default_42_15_78_4a_d9_f8
               primary: >-
                 {% set presence = states('device_tracker.unifi_default_42_15_78_4a_d9_f8') %}
-                {{ 'Home' if presence == 'home' else 'Away' if presence == 'not_home' else 'Presence unavailable' }}
+                {{ 'Home' if presence == 'home' else 'Not home' if presence == 'not_home' else 'Presence unavailable' }}
               secondary: >-
                 {% set tracker = states['device_tracker.unifi_default_42_15_78_4a_d9_f8'] %}
                 {% if tracker and tracker.state in ['home', 'not_home'] %}

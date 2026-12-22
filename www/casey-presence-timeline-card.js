@@ -92,7 +92,7 @@ class CaseyPresenceTimelineCard extends HTMLElement {
   }
 
   labelFor(state) {
-    return state === "home" ? "Home" : "Away";
+    return state === "home" ? "Home" : "Not home";
   }
 
   rowTime(row) {
@@ -167,11 +167,11 @@ class CaseyPresenceTimelineCard extends HTMLElement {
       ? '<span><i class="unknown"></i>No data</span>' : "";
     const description = known.length
       ? known.map(period => `${this.labelFor(period.state)} ${this.periodLabel(period.start, period.end)}`).join("; ")
-      : "No home or away readings";
+      : "No presence readings";
     return `
       <div class="bar" role="img" aria-label="${description}">${segments}</div>
       <div class="axis">${markers.join("")}<span class="now">Now</span></div>
-      <div class="keys"><span><i class="home"></i>Home</span><span><i class="not_home"></i>Away</span>${legend}</div>
+      <div class="keys"><span><i class="home"></i>${this.labelFor("home")}</span><span><i class="not_home"></i>${this.labelFor("not_home")}</span>${legend}</div>
     `;
   }
 
@@ -191,7 +191,7 @@ class CaseyPresenceTimelineCard extends HTMLElement {
     const rows = periods.filter(period => this.validState(period.state)).reverse()
       .slice(0, Number(this._config.limit || 24)).map(period => this.renderPeriod(period)).join("");
     const message = this._error || (!this._history && this._loading ? "Loading history…" :
-      !rows ? "No home or away history available." : "");
+      !rows ? "No presence history available." : "");
     const expanded = this.shadowRoot.querySelector("details")?.open;
     const summaryFocused = this.shadowRoot.activeElement?.tagName === "SUMMARY";
 
@@ -223,7 +223,7 @@ class CaseyPresenceTimelineCard extends HTMLElement {
         }
         details[open] summary svg { transform: rotate(180deg); }
         ul { margin: 0; padding: 0; list-style: none; }
-        li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px;
+        li { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 10px;
           border-top: 1px solid #293649; padding: 7px 0; font-size: 13px; }
         li span { color: var(--quiet); font-size: 12px; text-align: left; }
         p { margin: 0 0 6px; color: var(--quiet); font-size: 12px; }
