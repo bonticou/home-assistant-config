@@ -906,3 +906,11 @@ Trevor requested slightly more negative space. The trace now has lighter
 outer edges, a more open G, and a slightly thinner underline with more
 separation. Deployment `9ed1dbf40f544ffb8bb092d21783c6b0` passed validation.
 Safari at 390 CSS pixels showed both icons with resource version 10.
+
+### Home Security icon options
+
+Trevor asked for more personality in the Security tile. Shield & sword,
+Knight’s visor, and Gatehouse use the Soft line family’s rounded strokes
+and preserve the readable status line. The shared visual guide’s restraint
+principle keeps the same silhouette in both states and uses color and text
+to signal an issue. All six examples were inspected at 360 CSS pixels.
