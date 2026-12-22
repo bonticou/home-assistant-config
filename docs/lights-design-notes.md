@@ -853,10 +853,16 @@ Carousel navigation and a simulated garage confirmation passed in the
 standalone preview. These are proposals for the existing Security popup.
 
 Trevor asked to see House check with both control groups always visible,
-without disclosure chevrons. The revised preview uses the traced 45 inside
-a filled stepped plaque, pale green when secure and pale red when an entry
-needs attention. Text names the condition and the affected entry. Small
-Soft line icons identify actions while the centered plaque carries the
-strongest visual emphasis. Both states fit at 320 and 390 CSS pixels.
-The preview’s entry confirmation and away-motion controls change sample
-states locally.
+without disclosure chevrons. He clarified that the stepped outlines should
+be pale green when secure and pale red when an entry needs attention. The
+plaque face stays midnight and the traced 45 stays ivory in both states.
+Text names the condition and affected entry. The preview’s entry
+confirmation and away-motion controls change sample states locally.
+
+Casey’s garage uses a simplified trace of the bucking horse from
+[Ford’s trademark specimen](https://tsdr.uspto.gov/img/90356221/large).
+Trevor’s garage uses the standalone
+[Tesla T vector](https://commons.wikimedia.org/wiki/File:Tesla_T_symbol.svg).
+The marks replace the matching generic garage icons and share a 17-pixel
+box. Browser checks at 320 and 390 CSS pixels confirmed the two outlines,
+both garage marks and unclipped controls.
