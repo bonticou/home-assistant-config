@@ -870,3 +870,15 @@ both garage marks and unclipped controls.
 Trevor shortened the garage button labels to **Open Bronco** and
 **Open Tesla**. In the preview, the verb changes to **Close** when the
 corresponding door is open. The confirmation still names the physical garage.
+
+Trevor approved rollout of the expanded Security popup. Deployments
+`bf002a126dda4d85b96186f730df345f` and `7f57c3bc73264befaaa011f76c687e89`
+passed configuration validation. The live resource is
+`/local/security-house-check-card.js?v=1`. Safari at 390 CSS pixels confirmed
+the green outlined plaque, both expanded control groups, the vehicle marks,
+the confirmation and cancellation flow, and dismissal by tapping outside.
+No garage, lock, or motion-alert command was sent during verification.
+The card confirms unlocks as shown in the approved design. It routes closing
+through the existing guarded script and hazard popup, and rechecks the
+requested direction if a door changes during confirmation. Mocked checks
+covered changed state, hazard active or unavailable, and lock routing.
