@@ -9,6 +9,37 @@ class RadonAirQualityCard extends HTMLElement {
     this._config = {};
     this._historyScheduled = false;
     this._historyTimer = null;
+    this._swipe = null;
+    // Delegate to the persistent root: history renders can replace chart nodes.
+    this.shadowRoot.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || !event.target.closest?.(".chart-wrap")) return;
+      this._swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      this.setPointerCapture(event.pointerId);
+    });
+    this.addEventListener("pointerup", (event) => this.finishSwipe(event));
+    this.addEventListener("pointercancel", () => { this._swipe = null; });
+    this.addEventListener("lostpointercapture", () => { this._swipe = null; });
+  }
+
+  selectHorizon(key) {
+    if (!this.horizons()[key] || key === this._horizon) return;
+    this._horizon = key;
+    this.render();
+    this.scheduleHistoryLoad(true);
+  }
+
+  finishSwipe(event) {
+    const start = this._swipe;
+    if (!start || start.id !== event.pointerId) return;
+    this._swipe = null;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const keys = Object.keys(this.horizons());
+    const index = keys.indexOf(this._horizon);
+    const next = Math.max(0, Math.min(keys.length - 1, index + (dx < 0 ? 1 : -1)));
+    event.stopPropagation();
+    this.selectHorizon(keys[next]);
   }
 
   setConfig(config) {
@@ -34,6 +65,7 @@ class RadonAirQualityCard extends HTMLElement {
     if (this._historyTimer) window.clearTimeout(this._historyTimer);
     this._historyTimer = null;
     this._historyScheduled = false;
+    this._swipe = null;
   }
 
   scheduleHistoryLoad(force = false) {
@@ -168,7 +200,7 @@ class RadonAirQualityCard extends HTMLElement {
     const status = this.statusFor(currentValue);
     const h24 = Number(this._hass?.states?.["sensor.basement_radon_24h_stats"]?.state);
     const avg24 = Number.isFinite(h24) ? this.bqToPci(h24) : null;
-    const heroCopy = `${status.copy}${avg24 !== null ? ` Last day averaged ${this.formatNumber(avg24, 1)} pCi/L.` : ""}`;
+    const heroCopy = avg24 !== null ? `24-hour average · ${this.formatNumber(avg24, 1)} pCi/L` : "24-hour average unavailable";
     const horizons = this.horizons();
     const horizon = horizons[this._horizon] || horizons["30d"];
     const stats = this.statsFor(this._horizon);
@@ -179,21 +211,21 @@ class RadonAirQualityCard extends HTMLElement {
         * { box-sizing:border-box; }
         ha-card { border:1px solid #293544; border-radius:24px; overflow:hidden; padding:0; background:#101b29; box-shadow:none; }
         .hero { padding:26px 26px 22px; }
-        .heading { margin:0 52px 5px 0; font:400 29px Georgia,serif; color:#e7e5df; }
+        .heading { margin:0 52px 5px 0; font:400 25px Georgia,serif; color:#e7e5df; }
         .location { color:var(--radon-muted); font-size:12px; }
-        .reading { display:flex; align-items:baseline; gap:18px; margin-top:22px; }
-        .metric { color:#edf0f3; font-size:48px; font-weight:400; line-height:1; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }
-        .metric span { color:var(--radon-muted); font-size:14px; font-weight:400; letter-spacing:0; }
+        .reading { display:flex; align-items:center; gap:16px; margin-top:22px; }
+        .metric { color:#edf0f3; font:400 68px/1 Georgia,serif; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
+        .unit { margin-bottom:9px; color:var(--radon-muted); font-size:14px; font-weight:400; letter-spacing:0; }
         .status { display:flex; gap:6px; align-items:center; color:var(--radon-muted); font-size:12px; }
         .status::before { content:''; width:4px; height:4px; border-radius:50%; background:${status.color}; }
         .subcopy { color:var(--radon-muted); font-size:12px; line-height:1.6; margin-top:12px; max-width:36em; }
         .tabs { display:flex; gap:24px; margin:0 26px 10px; border-bottom:1px solid #293544; }
-        button.tab { position:relative; min-height:44px; padding:0 2px; border:0; background:transparent; color:#8f9baa; font-weight:400; font-family:inherit; font-size:13px; cursor:pointer; }
+        button.tab { position:relative; min-height:44px; min-width:44px; padding:0 2px; border:0; background:transparent; color:#8f9baa; font-weight:400; font-family:inherit; font-size:13px; cursor:pointer; }
         button.tab.active { color:#e4ddcd; }
         button.tab.active::after { content:''; position:absolute; bottom:-1px; height:1px; left:0; right:0; background:#b8a689; }
         button:focus-visible { outline:2px solid #b8a689; outline-offset:3px; }
         .chart-panel { padding:0 0 24px; }
-        .chart-wrap { margin:0 10px; }
+        .chart-wrap { margin:0 10px; touch-action:pan-y; user-select:none; }
         svg { display:block; width:100%; height:auto; overflow:hidden; }
         .grid-line { stroke:#344151; stroke-width:1; opacity:.28; }
         .soft-line { stroke:#344151; stroke-width:1; opacity:.4; }
@@ -212,15 +244,15 @@ class RadonAirQualityCard extends HTMLElement {
         .summary-value { font-size:23px; font-weight:400; font-variant-numeric:tabular-nums; color:#e5e8ed; }
         .summary-value small { color:var(--radon-muted); font-size:10px; }
         .loading,.error { margin:10px 26px; color:var(--radon-muted); font-size:12px; }
-        @media(max-width:360px) { .hero { padding:22px 20px 18px; } .tabs { margin-inline:20px; } .summary { margin-inline:20px; } .metric { font-size:42px; } .summary-value { font-size:21px; } }
+        @media(max-width:360px) { .hero { padding:22px 20px 18px; } .tabs { margin-inline:20px; } .summary { margin-inline:20px; } .metric { font-size:60px; } .summary-value { font-size:21px; } }
       </style>
       <ha-card>
         <section class="hero">
           <h2 class="heading">${this.escape(this._config.title || "Radon")}</h2>
           <div class="location">Basement · Airthings</div>
           <div class="reading">
-            <div class="metric">${this.formatNumber(currentValue, 1)} <span>pCi/L</span></div>
-            <div class="status">${this.escape(status.label)}</div>
+            <div class="metric">${this.formatNumber(currentValue, 1)}</div>
+            <div><div class="unit">pCi/L</div><div class="status">${this.escape(status.label)}</div></div>
           </div>
           <div class="subcopy">${this.escape(heroCopy)}</div>
         </section>
@@ -234,7 +266,7 @@ class RadonAirQualityCard extends HTMLElement {
           ${this._loadingKey ? `<div class="loading">Loading ${this.escape(horizon.title.toLowerCase())}...</div>` : ""}
           ${this.renderChart(this._horizon)}
           <div class="summary">
-            <div class="summary-kicker">${this.escape(horizon.title)} · pCi/L</div>
+            <div class="summary-kicker" aria-live="polite">${this.escape(horizon.title)} · pCi/L</div>
             <div class="summary-values">
               <div><span class="summary-label">Average</span><span class="summary-value">${this.formatNumber(stats.avg, 1)}</span></div>
               <div><span class="summary-label">Lowest</span><span class="summary-value">${this.formatNumber(stats.min, 1)}</span></div>
@@ -248,10 +280,7 @@ class RadonAirQualityCard extends HTMLElement {
     this.shadowRoot.querySelectorAll("[data-horizon]").forEach((button) => {
       button.addEventListener("click", () => {
         const horizonKey = button.getAttribute("data-horizon");
-        if (!this.horizons()[horizonKey] || horizonKey === this._horizon) return;
-        this._horizon = horizonKey;
-        this.render();
-        this.scheduleHistoryLoad(true);
+        this.selectHorizon(horizonKey);
       });
     });
   }

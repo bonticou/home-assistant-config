@@ -44,3 +44,28 @@ Final YAML reference deployment: 05eb334cad4c485594902b21457c2f03.
 Config SHA256: 0b70f16ec9c6092684fb02c3e47c886d7d65689a53f01261231aff9d1746276a.
 The UI resource change is separately verified in the Resources table, not inferred
 from the YAML write. Refresh the client to load v8 before judging phone appearance.
+
+## Editorial selection and swipe navigation
+
+Trevor chose Editorial after reviewing three variations and the recommendation
+for a large serif reading, quieter title, short average line and sans-serif
+summary. Applied 68px Georgia reading (60px on narrow screens), unit/status beside
+it, 25px title and concise 24-hour average. Preserved history and threshold logic.
+
+Chart pointer gestures now share the same selection path as tabs: left advances
+24h → 7d → 30d, right reverses, endpoints do not wrap. Vertical scrolling remains
+native; short/vertical gestures and unrelated pointers do not change range.
+Persistent-root delegation and host pointer capture survive chart-node rerenders;
+cancel/lost capture/disconnect clear gesture state. Tabs have 44px minimum targets.
+
+Three Node regression tests passed (both directions/endpoints, scroll/tap rejection,
+shared tab loading path). Node syntax passed. Live Safari drag verified 24h→7d→30d
+and reverse to 7d; clicking 24h returned the plot, statistics and selected tab.
+Rendered screenshot confirmed serif reading, adjacent unit/status and concise copy.
+Actual phone touch and narrow-screen rendering still need client verification.
+
+Deployment 8c8e7119be8c405e9539c847aece1324 passed HA validation, no restart/reload.
+Active UI-managed resource updated and read back as v9; YAML reference reconciled.
+Independent final readbacks:
+- Card: 6003befe0f36908f2fa99c95c78048fae9777d03489e24ed685e75961c83f756
+- Config: e1129e370f3eaf95c3eefaddc2d1902b5724c17cb7ebaa57673f520e8ff1969e
