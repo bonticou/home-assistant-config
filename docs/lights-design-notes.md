@@ -939,3 +939,21 @@ same 20-pixel shape from the approved preview and applies its existing
 secure, warning, and alert colors. Deployment
 `f570f500ebe44f469b45602bfe9e2e30` passed validation. Safari at 390 CSS
 pixels showed the key on Home and verified the tile opens Security.
+
+## December 22, 2026 — Espresso icon ideas
+
+Trevor requested new espresso icon ideas. The local comparison in
+`.tmp/ha-home-design/espresso-icon-ideas.html` contains **Portafilter**,
+**Demitasse**, **Compact machine** and **Coffee bean**, each in the existing
+Espresso / Clean tile. The proposed line icons use the current green status ink
+and calm card treatment. Demitasse is the assistant's recommendation for its
+readability at phone size; no option has been selected or deployed.
+
+The [shared visual style guide](../../../ames/foundation/VISUAL_STYLE.md) and
+[Butterick's restrained-border guidance](https://practicaltypography.com/rules-and-borders.html)
+inform the preserved spacing, single subtle card boundary and limited emphasis.
+The icon drawings and recommendation are design judgments, not expert endorsements.
+Static validation passed. In-app browser screenshots covered all four variants;
+a 320-pixel viewport check confirmed the Portafilter tile fits without horizontal
+overflow. Carousel navigation passed. Physical iPhone rendering and live Home
+Assistant changes are outside this concept review.
