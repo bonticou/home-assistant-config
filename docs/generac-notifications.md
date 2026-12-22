@@ -129,3 +129,34 @@ the sensor being unplugged. A generator-specific event mapping and
 delivery on these devices remain unverified. Voltage indicates power
 at the monitored outlet when fresh. A house-source claim requires a
 verified transfer signal or a validated Ting backup-power event.
+
+### Combined status preview
+
+The proposed popup gives the Generac verdict the strongest type and color,
+with its reason immediately below. Ting has a separate House power line,
+and the Readings disclosure holds voltage and lifetime runtime. This
+applies the shared guide and Butterick's hierarchy, emphasis, and spacing
+principles. The status and source groupings are design choices for review.
+
+| Evidence | Popup treatment |
+| --- | --- |
+| Connected, Ready, warning and maintenance flags clear | Mint **Ready to run**, scoped to what Generac reports. |
+| Generac Exercising or Running | Blue **Self-test running** or **Generator running**. During Running, state that the power source is unverified until a source signal confirms it. |
+| Generac maintenance flag | Pale gold **Maintenance due**, with Mobile Link as the next action. A missed-exercise row requires an available, validated signal. |
+| Connected, active Generac warning or Stopped status | Pale red attention treatment with the actual vendor status and a Mobile Link action. In a conflict, show the warning first. |
+| Unavailable or disconnected Generac status | Neutral **Status unavailable**. Qualify preserved readings and prior status as last reported. |
+| Ting voltage available and current | Show available outlet power evidence independently of the generator state. Keep voltage values under Readings. |
+| Ting reporting lost | Say that the affected Ting readings are unavailable. Maintain the generator verdict from Generac evidence. |
+
+The preview sets no battery threshold. A battery-specific warning requires
+a vendor warning or a model-appropriate rule validated against repeated
+comparable readings. For the summary, unavailable required evidence gets
+a neutral treatment before interpreting old flags as current. This is a
+display proposal and reuses the existing alert meanings. Existing push
+timing requires separate consideration from the immediate popup state.
+
+The integrated preview uses sample values and covers Ready, Exercising,
+Running, Maintenance due, Warning, Mobile Link lost, and Ting offline.
+Checked its mobile rendering at 390 and 320 pixels, all seven selector
+states at 320 pixels, collapsed and expanded readings, and close/reopen.
+No integration, dashboard, or notification behavior was deployed.
