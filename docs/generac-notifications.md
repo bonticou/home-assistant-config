@@ -133,8 +133,11 @@ verified transfer signal or a validated Ting backup-power event.
 ### Combined status preview
 
 The proposed popup gives the Generac verdict the strongest type and color,
-with its reason immediately below. Ting has a separate House power line,
-and the Readings disclosure holds voltage and lifetime runtime. This
+with its reason immediately below. One Ting feeds the separate House power
+line and appears as House voltage under Readings. Trevor asked for one
+reading with a plain label. The popup uses an example value. The physical
+source for live use remains to be selected. The disclosure also holds
+starter battery voltage and lifetime runtime. This
 applies the shared guide and Butterick's hierarchy, emphasis, and spacing
 principles. The status and source groupings are design choices for review.
 
@@ -145,8 +148,8 @@ principles. The status and source groupings are design choices for review.
 | Generac maintenance flag | Pale gold **Maintenance due**, with Mobile Link as the next action. A missed-exercise row requires an available, validated signal. |
 | Connected, active Generac warning or Stopped status | Pale red attention treatment with the actual vendor status and a Mobile Link action. In a conflict, show the warning first. |
 | Unavailable or disconnected Generac status | Neutral **Status unavailable**. Qualify preserved readings and prior status as last reported. |
-| Ting voltage available and current | Show available outlet power evidence independently of the generator state. Keep voltage values under Readings. |
-| Ting reporting lost | Say that the affected Ting readings are unavailable. Maintain the generator verdict from Generac evidence. |
+| Ting voltage available and current | Show power at the monitored outlet independently of the generator state. Keep the single voltage value under Readings. |
+| Ting reporting lost | Say that Ting voltage is unavailable. Maintain the generator verdict from Generac evidence. |
 
 The preview sets no battery threshold. A battery-specific warning requires
 a vendor warning or a model-appropriate rule validated against repeated
@@ -159,4 +162,5 @@ The integrated preview uses sample values and covers Ready, Exercising,
 Running, Maintenance due, Warning, Mobile Link lost, and Ting offline.
 Checked its mobile rendering at 390 and 320 pixels, all seven selector
 states at 320 pixels, collapsed and expanded readings, and close/reopen.
+Rechecked the single voltage row on mobile in Ready, Running, and Ting offline.
 No integration, dashboard, or notification behavior was deployed.
