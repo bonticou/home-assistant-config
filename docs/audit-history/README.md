@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-22 Camera motion sentence case](2026-12-22-camera-motion-sentence-case.md): location phrases use sentence case with no period; scoped dashboard deployment and live Safari appearance verified.
+
 - [2026-12-20 Somm full-screen menu](2026-12-20-somm-fullscreen-menu.md): approved soft pills and authenticated full-screen Wine/Mezcal menu; PDF retained as a link; live browser checks passed, physical iPhone gestures untested.
 
 - [2026-12-20 Somm menu inventory link](2026-12-20-somm-menu-inventory-link.md): Wine inventory actions open the stable private menu PDF; refresh and inventory authority preserved; live config and click destination verified.

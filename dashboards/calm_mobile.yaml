@@ -1960,16 +1960,16 @@ views:
           {% set label = states('input_text.latest_camera_motion_label') %}
           {% set stamp = as_datetime(states('input_datetime.latest_camera_motion_at'), none) %}
           {% set places = {
-            'Garage': 'in the Garage',
-            'Play Room': 'in the Play Room',
-            "Wynn's Room": "in Wynn's Room",
-            'Mud Room': 'in the Mudroom',
-            'Mechanical Room': 'in the Mechanical Room',
-            'Front Door': 'at the Front Door',
-            'Mud Room Door': 'at the Mud Room Door'
+            'Garage': 'in the garage',
+            'Play Room': 'in the play room',
+            "Wynn's Room": "in Wynn's room",
+            'Mud Room': 'in the mudroom',
+            'Mechanical Room': 'in the mechanical room',
+            'Front Door': 'at the front door',
+            'Mud Room Door': 'at the mud room door'
           } %}
           {% if label not in ['', 'unknown', 'unavailable'] and stamp %}
-            Motion {{ places.get(label, 'at ' ~ label) }}
+            Motion {{ places.get(label, 'at ' ~ (label | lower)) }}
           {% else %}Camera motion{% endif %}
         secondary: >-
           {% set label = states('input_text.latest_camera_motion_label') %}
