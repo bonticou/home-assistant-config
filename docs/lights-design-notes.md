@@ -914,3 +914,9 @@ Knight’s visor, and Gatehouse use the Soft line family’s rounded strokes
 and preserve the readable status line. The shared visual guide’s restraint
 principle keeps the same silhouette in both states and uses color and text
 to signal an issue. All six examples were inspected at 360 CSS pixels.
+
+Trevor asked for a stronger second pass. Visored helm, Watchdog, and Iron
+key use filled shapes with a few open details. The project’s actual-size
+verification rule led to 20-pixel tile samples alongside larger proofs.
+The 390-pixel browser preview showed both status colors, and the
+320-pixel layout check confirmed all six captions fit.
