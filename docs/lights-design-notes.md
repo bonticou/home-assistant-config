@@ -933,3 +933,9 @@ muzzle and tall ears, Long coat uses a fuller neck silhouette, and
 Standing watch uses the whole dog. The shared guide’s size and contrast
 principles informed the solid shapes and 20-pixel proofs. Browser checks
 covered all three at 390 pixels and confirmed the alert state at 320 pixels.
+
+Trevor chose Clover bow for the Home Security tile. The live tile uses the
+same 20-pixel shape from the approved preview and applies its existing
+secure, warning, and alert colors. Deployment
+`f570f500ebe44f469b45602bfe9e2e30` passed validation. Safari at 390 CSS
+pixels showed the key on Home and verified the tile opens Security.

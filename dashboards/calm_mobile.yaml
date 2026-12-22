@@ -1537,7 +1537,6 @@ views:
               - type: custom:button-card
                 entity: sensor.away_security_entry_point_issues
                 triggers_update:
-                  - binary_sensor.away_security_garage_door_open
                   - input_boolean.away_motion_security_guest_stay
                   - binary_sensor.away_motion_security_housekeeper_window
                   - input_datetime.away_motion_security_snooze_until
@@ -1549,23 +1548,19 @@ views:
                     [[[
                       const stateMap = hass?.states || {};
                       const count = Number(entity?.state ?? 0);
-                      const garageOpen = stateMap['binary_sensor.away_security_garage_door_open']?.state === 'on';
                       const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
                       const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
                       const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
                       const motionPaused = motionUntil
                         && !['unknown', 'unavailable', ''].includes(motionUntil)
                         && new Date(motionUntil.replace(' ', 'T')).getTime() > Date.now();
-                      const icon = garageOpen
-                        ? 'mdi:garage-open-variant'
-                        : guestStay || housekeeperWindow || motionPaused
-                          ? 'mdi:motion-sensor-off'
-                          : count > 0
-                            ? 'mdi:shield-alert-outline'
-                            : 'mdi:shield-check-outline';
                       const level = count > 0 ? 'alert' : guestStay || housekeeperWindow || motionPaused ? 'warning' : 'normal';
                       const color = { alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
-                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                      return `<div class="tile-icon home-system" data-level="${level}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" style="color:${color};width:20px;height:20px">
+                          <path transform="rotate(38 12 12)" fill="currentColor" fill-rule="evenodd" d="M12 1.73a3.12 3.12 0 0 1 3.02 2.39 2.95 2.95 0 0 1 .26 5.89 3.19 3.19 0 0 1-2.07 1.39v3.72h3.99v2h-1.73v1.13h1.73v2.07h-3.99v.85a1.21 1.21 0 0 1-2.42 0V11.4a3.19 3.19 0 0 1-2.07-1.39 2.95 2.95 0 0 1 .26-5.89A3.12 3.12 0 0 1 12 1.73Zm0 2.66a1 1 0 0 0-.9.57l-.43.87-.95.31a1 1 0 0 0 0 1.9l.95.31.43.87a1 1 0 0 0 1.8 0l.43-.87.95-.31a1 1 0 0 0 0-1.9l-.95-.31-.43-.87a1 1 0 0 0-.9-.57Z"/>
+                        </svg>
+                      </div>`;
                     ]]]
                   text: >-
                     [[[
