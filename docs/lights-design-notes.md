@@ -851,3 +851,12 @@ emphasis and borders, the designs use the existing serif title, reserve
 color for meaningful states, and group with spacing and quiet rules.
 Carousel navigation and a simulated garage confirmation passed in the
 standalone preview. These are proposals for the existing Security popup.
+
+Trevor asked to see House check with both control groups always visible,
+without disclosure chevrons. The revised preview uses the traced 45 inside
+a filled stepped plaque, pale green when secure and pale red when an entry
+needs attention. Text names the condition and the affected entry. Small
+Soft line icons identify actions while the centered plaque carries the
+strongest visual emphasis. Both states fit at 320 and 390 CSS pixels.
+The preview’s entry confirmation and away-motion controls change sample
+states locally.
