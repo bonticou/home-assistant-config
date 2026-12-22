@@ -102,3 +102,20 @@ visually verified italic title and sans-serif 1.7 reading with loaded chart.
 Phone-client appearance remains unobserved.
 Final card SHA256: 74e8cb5360b0a00513d86d9f755ff8a7a883b92f4dfeaf63b1aae095a7d4ca20.
 Config SHA256: 1885770e9ff82c58c220c2d0e7a1d8c3a2945bf721464129be4ffe6197c365fe.
+
+## Shared popup title correction
+
+Trevor found the title still too small and requested Security match as well.
+The earlier comparison used Security's independent 32px style, not the shared
+home_somm_heading used by Casey, Lights and Generator. Both custom cards now
+match that source: italic Baskerville/Georgia, weight 400, clamp(27px, 8.6vw, 34px),
+1.08 line height, -.015em tracking and no synthesized font cuts. Radon header
+uses the shared popup's 14px inset; its numeric reading remains sans-serif.
+This corrects the previous claim of full popup conformity.
+Deployments 9ca0dc2d1be64fa08fc84b0654f4a8fa and
+63833c2df5164511a4cee0f0a213060c passed HA validation. Node syntax checks passed.
+Resources UI read back Radon v12 and Security v2. Security has no YAML resource
+entry; its existing UI-managed registration remains authoritative. Live config
+drift was preserved through an exact-live copy with only the Radon version edit.
+Safari screenshots verified both rendered titles without clipping; actual phone
+rendering remains unobserved. No device actions or Core reload/restart occurred.

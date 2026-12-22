@@ -37,7 +37,7 @@ const styles = `
   }
   .sheet[data-attention] { --security-status: var(--security-attention); }
   header { display: flex; align-items: center; justify-content: space-between; }
-  h2 { font: italic 400 32px/1.05 Baskerville, Georgia, serif; letter-spacing: -.025em; margin: 0; }
+  h2 { font: italic 400 clamp(27px, 8.6vw, 34px)/1.08 Baskerville, Georgia, serif; letter-spacing: -.015em; font-synthesis: none; margin: 0; }
   h3 { font: inherit; font-weight: 550; margin: 0; }
   button { color: inherit; font: inherit; cursor: pointer; }
   button:disabled { opacity: .65; cursor: default; }
