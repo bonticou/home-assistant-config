@@ -163,4 +163,30 @@ Running, Maintenance due, Warning, Mobile Link lost, and Ting offline.
 Checked its mobile rendering at 390 and 320 pixels, all seven selector
 states at 320 pixels, collapsed and expanded readings, and close/reopen.
 Rechecked the single voltage row on mobile in Ready, Running, and Ting offline.
-No integration, dashboard, or notification behavior was deployed.
+These checks covered the preview before rollout.
+
+### Generator popup rollout
+
+Trevor approved deployment and asked for a one-line status subtitle in
+each state. The live Home tile now opens the Generator popup with the
+existing Generator mark, Somm header and frosted dismissal backdrop. The
+short subtitles name the evidence or activity. The Readings disclosure
+shows starter battery, lifetime runtime and a single row labeled House
+voltage. The popup uses the first registered Electrical Room Ting. Both
+Electrical Room devices had current readings in the live template check.
+This fixed source avoids the voltage jumping between devices. An outlet
+reading beyond five minutes since HA last updated it becomes unavailable
+in the popup. This is a display freshness rule. An active engine report
+and live outlet voltage still leave the power source unverified.
+
+The Lovelace resource registry lists `/local/generator-status-card.js?v=1`.
+Deployments `32c69272cbc743668565a997441e6782` (module) and
+`4ef2b41d85554a42bfb2602188f48174` (dashboard) passed Home Assistant
+configuration validation and exact file read-back. The YAML semantic
+comparison isolated the popup and tile launch action. Node syntax and
+device inventory coverage passed. All subtitles rendered on one line in
+the 320-pixel browser fixture. The fixture also exercised stale and
+unavailable Ting readings and preserved the open disclosure across state
+updates. Live Safari verified Ready to run, the short subtitle, one changing
+House voltage value, Mobile Link link target, close and tap-outside dismissal.
+No device command, test push, restart, or automation reload was performed.

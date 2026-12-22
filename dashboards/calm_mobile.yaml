@@ -1835,48 +1835,7 @@ views:
                   browser_mod:
                     service: browser_mod.popup
                     data:
-                      title: Generator
-                      content:
-                        type: vertical-stack
-                        cards:
-                          - type: custom:mushroom-template-card
-                            primary: >-
-                              {% set s = states('sensor.generac_generator_generac_5053300_status') %}
-                              {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}Monitoring unavailable
-                              {% elif s in ['Warning', 'Stopped'] or is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'on') %}Needs attention
-                              {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}Maintenance due
-                              {% else %}{{ s }}{% endif %}
-                            secondary: >-
-                              {% set s = states('sensor.generac_generator_generac_5053300_status') %}
-                              {% if not is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') or s in ['unknown', 'unavailable', 'Unknown', 'Offline', 'Communication Issue'] %}
-                                Generator updates aren't available. Check Mobile Link for the latest report.
-                              {% elif is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'on') %}
-                                Generac has flagged maintenance. Check Mobile Link for the specific task.
-                              {% else %}
-                                {{ states('sensor.generac_generator_generac_5053300_status_text') }}
-                              {% endif %}
-                            multiline_secondary: true
-                            icon: calm:generator
-                            icon_color: >-
-                              {{ 'green' if is_state('sensor.generac_generator_generac_5053300_status', 'Ready') and is_state('binary_sensor.generac_generator_generac_5053300_is_connected', 'on') and is_state('binary_sensor.generac_generator_generac_5053300_show_warning', 'off') and is_state('binary_sensor.generac_generator_generac_5053300_has_maintenance_alert', 'off') else 'grey' }}
-                            tap_action:
-                              action: none
-                          - type: custom:mushroom-template-card
-                            primary: Battery voltage
-                            secondary: >-
-                              {% set v = states('sensor.generac_generator_generac_5053300_battery_voltage') %}
-                              {{ (v | float | round(1) ~ ' V · reported by Generac') if is_number(v) else 'Reading unavailable' }}
-                            icon: mdi:car-battery
-                            icon_color: grey
-                            tap_action:
-                              action: none
-                          - type: custom:mushroom-template-card
-                            primary: Open Mobile Link
-                            secondary: Generator details and service information
-                            icon: mdi:open-in-new
-                            tap_action:
-                              action: url
-                              url_path: https://app.mobilelinkgen.com/
+                      popup_card_id: generator-status-popup
                 styles:
                   <<: *compact_tile_styles
                 extra_styles: *compact_tile_extra
@@ -2302,6 +2261,78 @@ views:
               entity: device_tracker.unifi_default_42_15_78_4a_d9_f8
               hours: 24
               limit: 24
+      - type: custom:popup-card
+        popup_card_id: generator-status-popup
+        title: " "
+        initial_style: generator-status
+        dismissable: true
+        card_mod: *thermostat_popup_header
+        popup_styles:
+          - style: all
+            styles: |
+              :host {
+                --popup-padding-x: 0px;
+                --popup-padding-y: 0px;
+              }
+              ha-dialog {
+                --ha-dialog-scrim-backdrop-filter: blur(6px);
+                --dialog-backdrop-filter: blur(6px);
+                --mdc-dialog-scrim-color: rgba(2, 6, 18, 0.42);
+                --ha-dialog-surface-background: transparent;
+                --mdc-dialog-container-color: transparent;
+                --mdc-theme-surface: transparent;
+                --dialog-box-shadow: none;
+              }
+              dialog {
+                background: transparent !important;
+                box-shadow: none !important;
+              }
+          - style: generator-status
+            include_styles:
+              - classic
+            styles: |
+              ha-dialog {
+                --generator-popup-width: min(360px, calc(100vw - 32px));
+                --generator-popup-top: clamp(12px, 28dvh, calc(100dvh - 450px));
+                --ha-dialog-width-md: var(--generator-popup-width) !important;
+                --ha-dialog-width-full: var(--generator-popup-width) !important;
+                --ha-dialog-border-radius: 26px !important;
+                --ha-dialog-min-height: 0px !important;
+                --dialog-surface-margin-top: var(--generator-popup-top) !important;
+                --ha-dialog-max-height: calc(100dvh - var(--generator-popup-top) - max(12px, env(safe-area-inset-bottom))) !important;
+              }
+              .content {
+                width: var(--generator-popup-width) !important;
+                box-sizing: border-box;
+              }
+              .content .container {
+                overflow: visible;
+                box-sizing: border-box;
+                position: relative;
+                padding: 14px !important;
+                border-radius: 26px;
+                border: 1px solid #2a394b;
+                background: #111d2c;
+                box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
+              }
+        card:
+          type: vertical-stack
+          cards:
+            - <<: *home_popup_close_button
+              name: Close Generator
+              tooltip: Close Generator
+            - type: custom:mushroom-title-card
+              title: Generator
+              card_mod:
+                style: *home_somm_heading
+            - type: custom:generator-status-card
+              entity: sensor.generac_generator_generac_5053300_status
+              connection: binary_sensor.generac_generator_generac_5053300_is_connected
+              warning: binary_sensor.generac_generator_generac_5053300_show_warning
+              maintenance: binary_sensor.generac_generator_generac_5053300_has_maintenance_alert
+              battery: sensor.generac_generator_generac_5053300_battery_voltage
+              runtime: sensor.generac_generator_generac_5053300_run_time
+              voltage: sensor.ting_1_current_voltage
       - type: custom:popup-card
         popup_card_id: espresso-maintenance-popup
         title: " "
