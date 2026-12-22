@@ -238,3 +238,35 @@ Rollback remains guarded by live hashes. Because the main file has concurrent
 changes, reconcile the current file before any rollback; do not overwrite it
 with the old whole-file backup. The original prototype remains an exploration,
 not the authoritative implementation.
+
+## Phone feedback: shared popup styling and dismissal
+
+Trevor's phone screenshot exposed the duplicate native title above the sheet
+and icons centered within their time columns. He requested the shared recent
+popup style, the regular italic title at the same shared scale, icons aligned
+with their time labels, a frosty background and matching close mechanics.
+
+Reused the existing Home/Lights/Casey/Generator heading specification: real
+Baskerville/Georgia italic, weight 400, `clamp(27px, 8.6vw, 34px)`, 1.08 leading,
+-.015em tracking and no synthesized cuts. Removed the outer native title/header
+and gave Vacation its own classic popup style. The shared 44px inset close
+button now sits at the upper right; Enabled moves into the status inset to
+reserve that space. Explicit 18px icon boxes remove the full-column centering.
+The shared mild 6px backdrop frost and a translucent dark glass sheet retain
+the existing palette. Outside tapping and Escape use normal popup dismissal.
+
+Applied the shared visual guide's consistent font-role/alignment principles and
+the previously consulted Butterick hierarchy/spacing passages. This corrects
+the initial sheet's failure to follow the established popup treatment; the
+earlier opaque surface recommendation is superseded by Trevor's frost request.
+
+Only the Vacation popup was patched into a fresh exact-live dashboard copy.
+YAML parsing, action-card and read-only-behavior comparisons passed; no lighting,
+notification or guest policy changed. Deployment
+`7b8298d81b9d445d99ba32e602b85991` passed HA validation, with no reload or restart.
+Independent readback exactly matched
+`86c87d46fb42e12aa4ab8355dbdcc12893eeea597fee1613cdfcba7a1818644d`.
+Fresh Safari verified one italic title, left-aligned icons, the frosted backdrop
+and glass sheet, and successful closing via the inset X, outside tap and Escape.
+No mode or guest setting was changed. Actual updated iPhone rendering remains
+unverified; the user's screenshot remains the source for the corrected defects.

@@ -1058,3 +1058,19 @@ the current plan. The selected timeline uses subdued sunset/moon/lamp/sunrise
 icons, actual planned times for tonight and ordinary state language. The same
 checked Butterick and Brown passages above inform hierarchy and real-size QA.
 Implementation and live verification status are tracked in the vacation review.
+
+### Phone correction: established typography, frost and closing
+
+Trevor requested removal of the duplicate title above the sheet, the regular
+italic heading at the shared popup scale, a common left edge for icons/time
+labels, frost and the other popups' closing behavior. Vacation now uses the
+existing Baskerville/Georgia italic heading rules and shared inset close button,
+with a translucent dark glass surface and mild backdrop frost. Enabled sits
+inside the status inset, leaving the title and close button room.
+
+The guide's font-role and alignment principles, together with the previously
+checked Butterick passages, inform the correction. The user's current frost
+choice supersedes the initial opaque surface. HA validation and exact live
+readback passed. Safari verified appearance and closing with X, outside tap
+and Escape; updated physical iPhone rendering remains unverified. See the
+[implementation evidence](audit-history/2026-12-22-vacation-lighting-design-review.md#phone-feedback-shared-popup-styling-and-dismissal).

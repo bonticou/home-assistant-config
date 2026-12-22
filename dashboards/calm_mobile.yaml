@@ -4066,9 +4066,15 @@ views:
         popup_card_id: vacation-mode-popup
         target:
           entity_id: input_boolean.vacation_mode
-        title: Vacation lighting
-        dismiss_icon: mdi:close
-        initial_style: wide
+        title: " "
+        initial_style: vacation-plan
+        dismissable: true
+        card_mod:
+          style:
+            ha-dialog$: |
+              ha-dialog-header, slot[name="header"], ha-icon-button {
+                display: none !important;
+              }
         popup_styles:
           - style: all
             styles: |
@@ -4079,31 +4085,48 @@ views:
                 --popup-padding-y: 0px;
               }
               ha-dialog {
-                --mdc-dialog-scrim-color: rgba(2, 6, 23, 0.65);
-                --dialog-backdrop-filter: blur(18px);
+                --mdc-dialog-scrim-color: rgba(2, 6, 18, 0.42);
+                --ha-dialog-scrim-backdrop-filter: blur(6px);
+                --dialog-backdrop-filter: blur(6px);
+                --dialog-box-shadow: none;
                 --ha-dialog-border-radius: 26px;
                 --mdc-dialog-container-color: transparent;
                 --mdc-theme-surface: transparent;
                 --ha-dialog-surface-background: transparent;
               }
               dialog { background: transparent !important; box-shadow: none !important; }
-          - style: wide
+          - style: vacation-plan
+            include_styles:
+              - classic
             styles: |
-              .content { width: min(390px, calc(100vw - 28px)) !important; margin-inline: auto; }
+              ha-dialog {
+                --vacation-popup-width: min(390px, calc(100vw - 28px));
+                --ha-dialog-width-md: var(--vacation-popup-width) !important;
+                --ha-dialog-width-full: var(--vacation-popup-width) !important;
+                --ha-dialog-border-radius: 26px !important;
+                --ha-dialog-min-height: 0px !important;
+                --ha-dialog-max-height: calc(100dvh - 24px) !important;
+              }
+              .content { width: var(--vacation-popup-width) !important; box-sizing: border-box; }
               .content .container {
                 max-height: calc(100dvh - 96px);
                 overflow-y: auto;
                 box-sizing: border-box;
-                margin-top: clamp(26px, 7vh, 76px);
+                position: relative;
                 padding: 20px !important;
                 border-radius: 26px;
-                border: 1px solid #2a3445;
-                background: #111a29;
-                box-shadow: 0 18px 50px rgba(2, 6, 23, 0.3);
+                border: 1px solid #283242;
+                background: rgba(15, 26, 41, 0.90);
+                -webkit-backdrop-filter: blur(20px) saturate(140%);
+                backdrop-filter: blur(20px) saturate(140%);
+                box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
               }
         card:
           type: vertical-stack
           cards:
+            - <<: *home_popup_close_button
+              name: Close vacation lighting
+              tooltip: Close vacation lighting
             - type: custom:button-card
               entity: input_boolean.vacation_mode
               triggers_update:
@@ -4146,8 +4169,8 @@ views:
                       ['mdi:lamp-outline', plan ? clock(plan.quiet_at) : 'Overnight', 'Overnight glow', 'Foyer at 20%. Exterior stairs follow their schedule.'],
                       ['mdi:weather-sunset-up', 'Before sunrise', 'Morning activity', 'Common rooms and exterior; Wynn’s room stays off.']
                     ];
-                    return `<div class="vl-heading"><h2>Vacation lighting</h2><span>${modeKnown ? enabled ? 'Enabled' : 'Off' : 'Unavailable'}</span></div>
-                      <div class="vl-current"><div class="vl-status">${status}</div><div class="vl-copy">${copy}</div></div>
+                    return `<div class="vl-heading"><h2>Vacation lighting</h2></div>
+                      <div class="vl-current"><div class="vl-current-top"><div class="vl-status">${status}</div><span class="vl-mode">${modeKnown ? enabled ? 'Enabled' : 'Off' : 'Unavailable'}</span></div><div class="vl-copy">${copy}</div></div>
                       <ol class="vl-plan" aria-label="Daily lighting plan">${rows.map(([icon,when,title,detail]) =>
                         `<li><div class="vl-time"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${when}</span></div><div class="vl-step"><div class="vl-step-title">${title}</div><div class="vl-copy">${detail}</div></div></li>`).join('')}</ol>
                       <div class="vl-return">Ends when you or Casey are detected home.</div>`;
@@ -4168,9 +4191,10 @@ views:
                     - text-align: left
                     - white-space: normal
               extra_styles: |
-                .vl-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-                .vl-heading h2 { margin:0; font-size:19px; line-height:1.3; font-weight:600; letter-spacing:-.25px; }
-                .vl-heading > span { font-size:12px; font-weight:400; color:#aeb8c8; white-space:nowrap; }
+                .vl-heading { padding-right:44px; }
+                .vl-heading h2 { margin:0; font:italic 400 clamp(27px, 8.6vw, 34px)/1.08 Baskerville, Georgia, serif; letter-spacing:-.015em; font-synthesis:none; }
+                .vl-current-top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+                .vl-mode { flex:none; font-size:12px; font-weight:400; color:#aeb8c8; white-space:nowrap; }
                 .vl-current { margin-top:22px; padding:12px 14px; background:#1b2637; border-radius:12px; }
                 .vl-status { font-size:16px; font-weight:500; line-height:1.3; }
                 .vl-copy { margin-top:4px; font-size:12px; font-weight:400; line-height:1.5; color:#aeb8c8; overflow-wrap:anywhere; }
@@ -4178,7 +4202,7 @@ views:
                 .vl-plan li { display:grid; grid-template-columns:76px minmax(0,1fr); gap:14px; padding-bottom:19px; }
                 .vl-plan li:last-child { padding-bottom:0; }
                 .vl-time { display:flex; flex-direction:column; align-items:flex-start; gap:5px; font-size:11px; line-height:1.4; font-weight:400; color:#aeb8c8; }
-                .vl-time ha-icon { --mdc-icon-size:18px; color:#c4b392; opacity:.85; }
+                .vl-time ha-icon { display:block; flex:none; width:18px !important; height:18px !important; margin:0 !important; --mdc-icon-size:18px; color:#c4b392; opacity:.85; }
                 .vl-step { padding-left:14px; border-left:1px solid #2a3445; }
                 .vl-step-title { font-size:14px; font-weight:500; line-height:1.35; }
                 .vl-return { padding-top:15px; border-top:1px solid #2a3445; color:#aeb8c8; font-size:12px; font-weight:400; line-height:1.5; }
