@@ -209,10 +209,10 @@ class RadonAirQualityCard extends HTMLElement {
         * { box-sizing:border-box; }
         ha-card { border:1px solid #293544; border-radius:24px; overflow:hidden; padding:0; background:#101b29; box-shadow:none; }
         .hero { padding:26px 26px 22px; }
-        .heading { margin:0 52px 5px 0; font:400 25px Georgia,serif; color:#e7e5df; }
+        .heading { margin:0 52px 5px 0; font:italic 400 32px/1.05 Baskerville, Georgia, serif; letter-spacing:-.025em; color:#e7e5df; }
         .location { color:var(--radon-muted); font-size:12px; }
         .reading { display:flex; align-items:center; gap:16px; margin-top:22px; }
-        .metric { color:#edf0f3; font:400 68px/1 Georgia,serif; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
+        .metric { color:#edf0f3; font:400 68px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
         .unit { margin-bottom:9px; color:var(--radon-muted); font-size:14px; font-weight:400; letter-spacing:0; }
         .status { display:flex; gap:6px; align-items:center; color:var(--radon-muted); font-size:12px; }
         .status::before { content:''; width:4px; height:4px; border-radius:50%; background:${status.color}; }

@@ -84,3 +84,21 @@ changing and Now 1.8 retained. Actual phone-client check remains unobserved.
 Deployment cf27ad60614e4fa499bd65aa61f7ad56; no reload/restart.
 Card SHA256 bb8f55b7940143a7557e87d082e73b5bee8ceea70cdb28964b136d27eff973d2.
 Config SHA256 5b24dd7db9844f9e2a11666adce14a458444d0cd92b97ef233d9df96e40f7acc.
+
+## Popup typography alignment
+
+Trevor requested restoring the large sans-serif reading and matching the Radon
+title to the other popups. Reading now uses the system sans-serif at 68px (60px
+on narrow screens). Title matches security-house-check-card's italic 32px
+Baskerville/Georgia, 1.05 line height and -.025em tracking. This applies the shared
+visual guide's consistent font-role principle; previously consulted Butterick
+heading/spacing guidance remains applicable. Selected-period behavior is retained.
+
+Deployments 04275ce1b102432c952581315c06c057 and
+80eae7ea97dc4e2192a6be21604fc838 passed HA validation with no reload or restart.
+Active UI resource read back as v11, matching the canonical YAML reference.
+Node syntax and all four radon regression tests passed. Safari after refresh
+visually verified italic title and sans-serif 1.7 reading with loaded chart.
+Phone-client appearance remains unobserved.
+Final card SHA256: 74e8cb5360b0a00513d86d9f755ff8a7a883b92f4dfeaf63b1aae095a7d4ca20.
+Config SHA256: 1885770e9ff82c58c220c2d0e7a1d8c3a2945bf721464129be4ffe6197c365fe.
