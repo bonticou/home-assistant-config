@@ -988,3 +988,22 @@ Static validation passed. All six shapes and carousel navigation were reviewed
 in the in-app browser at 390 pixels; the 320-pixel check showed the Bean trio
 without horizontal overflow or clipped tile content. No live Home Assistant
 configuration was changed. The final espresso icon choice remains open.
+
+### Low demitasse and Home systems rollout
+
+Trevor confirmed Low demitasse, option one from the nine-design refinement,
+following the bean exploration. He also requested all six system icons about
+10% larger, text shifted slightly right, and the name Home systems.
+
+The live dashboard now uses the approved cup paths with a 1.7-unit rounded
+stroke, scales each system icon wrapper by 1.1, and increases only these tiles'
+icon-to-text gap from 8 to 12 pixels. The Home systems heading is live. The
+shared visual style and checked Butterick passage above inform the preserved
+hierarchy and restrained border; the exact scale and gap implement Trevor's
+current preference. Existing actions, status text and colors were preserved.
+
+Deployment `c038dc4cf68a4fd2a52b2db2559d7667` passed Home Assistant validation
+and exact live readback. Refreshed desktop Safari showed all six icons and the
+new heading. The approved cup paths, six state/color cases and scoped spacing
+were checked locally. Mobile-client verification remains separate. See the
+[implementation evidence](audit-history/2026-12-22-home-systems-icons.md).

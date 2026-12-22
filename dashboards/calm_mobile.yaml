@@ -1536,7 +1536,7 @@ views:
       - type: vertical-stack
         cards:
           - type: custom:mushroom-title-card
-            title: House systems
+            title: Home systems
             card_mod:
               style: &home_section_title_style |
                 :host {
@@ -1624,7 +1624,7 @@ views:
                   grid:
                     - grid-template-areas: '"icon text"'
                     - grid-template-columns: 24px minmax(0, 1fr)
-                    - column-gap: 8px
+                    - column-gap: var(--home-system-gap, 8px)
                     - align-items: center
                   custom_fields:
                     icon:
@@ -1688,11 +1688,13 @@ views:
                   ha-card:has(.home-system) {
                     --home-system-height: 55px;
                     --home-system-radius: 17px;
+                    --home-system-gap: 12px;
                     background: #171c25;
                     border: 1px solid #283242;
                   }
                   .home-system {
                     background: none;
+                    transform: scale(1.1);
                   }
                   .home-system ha-icon {
                     width: 19px;
@@ -1795,7 +1797,12 @@ views:
                             ? 'warning'
                             : 'normal';
                       const color = { idle: '#94a3b8', alert: '#f48288', warning: '#efba75', normal: '#65d391' }[level];
-                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="mdi:coffee-maker-outline" style="color:${color}"></ha-icon></div>`;
+                      return `<div class="tile-icon home-system" data-level="${level}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:${color};width:20px;height:20px">
+                          <path d="M4.5 9h11l-1.2 6.2a2.5 2.5 0 0 1-2.45 2H8.15a2.5 2.5 0 0 1-2.45-2ZM15.3 10h2.1a2.4 2.4 0 0 1 0 4.8h-2.6M3 20h16"/>
+                          <path d="M8 4.25v2M12 3.75v2.5"/>
+                        </svg>
+                      </div>`;
                     ]]]
                   text: >-
                     [[[
