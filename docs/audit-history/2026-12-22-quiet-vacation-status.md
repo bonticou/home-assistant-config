@@ -41,3 +41,20 @@ Live SHA256: e23889a1b3e32d09e3293723352eac4c731173beda85a1c68788f3b24a6780e4.
 Safari reload remained on the HA loading screen during this follow-up, so final
 rendered placement/line verification is pending; file readback and validation are
 confirmed. No mode or device was changed to test presentation.
+
+## Selected Fine rule refinement
+
+Trevor rejected the earlier phone appearance as insufficiently subtle/classic,
+then selected Fine rule (first of three new concepts). Applied the preview's 11px
+regular sans-serif text, 18px leading, 3px muted warm dot, 8px gaps/inset, zero
+vertical padding, and softer neutral trailing rule. Phase descriptions remain
+explicit; dot color is now a consistent decorative accent as shown in the chosen
+preview. Existing placement, visibility and actions remain unchanged.
+
+Original scoped block matched HEAD, worktree and live before editing. YAML parsed;
+reviewed diff contained only status styling; HA validation passed without reload
+or restart. Safari rendered the smaller dot/text and centered trailing rule directly
+beneath the chips bar. Actual updated phone rendering remains unverified.
+Independent readback matched 14889390a6a7baa01d64d6daf544c9f7c417e0d64818a05cde77791c32e10277.
+Deployment: 9826274179e740b5bb5e2fb665e3c55f. Source principles remain those above:
+subordinate emphasis and close grouping, with exact treatment selected by Trevor.
