@@ -973,3 +973,18 @@ passed, all nine shapes were visually reviewed in the in-app browser, and
 carousel navigation worked. Checks at 390 and 320 pixels found no horizontal
 overflow; the solid bean's filled silhouette and contrasting seam were verified
 at 320 pixels. The phone-size previews remain separate from physical iPhone QA.
+
+### Coffee bean shapes
+
+Trevor initially selected Low demitasse, then asked to explore different bean
+forms before the icon change was applied. No deployment plan was prepared or
+applied. The new comparison in `.tmp/ha-home-design/espresso-bean-shapes.html`
+shows Slender bean, Round bean, Plump bean, Split bean, Bean duo and Bean trio.
+These are visual silhouette names, not claims to identify botanical varieties.
+The outline and filled versions preserve the existing Espresso tile and status
+color; the earlier shared-style reasoning continues to apply.
+
+Static validation passed. All six shapes and carousel navigation were reviewed
+in the in-app browser at 390 pixels; the 320-pixel check showed the Bean trio
+without horizontal overflow or clipped tile content. No live Home Assistant
+configuration was changed. The final espresso icon choice remains open.
