@@ -14,10 +14,11 @@ function latestMotion(rows, start) {
 
 function ageLabel(time, now) {
   const minutes = Math.floor(Math.max(0, now - time) / 60_000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return minutes + "m ago";
-  if (minutes < 1440) return Math.floor(minutes / 60) + "h ago";
-  return Math.floor(minutes / 1440) + "d ago";
+  if (minutes < 1) return "<1 min";
+  if (minutes < 60) return minutes + " min";
+  if (minutes < 1440) return Math.floor(minutes / 60) + " hr";
+  const days = Math.floor(minutes / 1440);
+  return days + (days === 1 ? " day" : " days");
 }
 
 const styles = `

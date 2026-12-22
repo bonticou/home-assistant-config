@@ -835,6 +835,11 @@ The corrected request sends both bounds and is served through the resource
 `/local/camera-motion-grid.js?v=2`. Safari at 390 CSS pixels confirmed all
 six captions and image framing. The Front Yard tile opened its camera popup.
 
+Trevor shortened elapsed captions to forms such as `13 min`, `2 hr`, and
+`3 days`. Deployment `91eb0a2b7d8d4d67a43754c0348db02b` passed config
+validation. Safari at 390 CSS pixels confirmed the captions with
+`/local/camera-motion-grid.js?v=3`.
+
 ### Security popup concepts
 
 Quiet list puts each entry’s status next to its name and reveals its action
