@@ -182,8 +182,7 @@ class RadonAirQualityCard extends HTMLElement {
 
   statsFor(horizon) {
     const raw = this._history[horizon]?.raw || [];
-    const current = this.currentPoint();
-    const values = raw.length ? raw.map(([, value]) => value).filter(Number.isFinite) : current ? [current[1]] : [];
+    const values = raw.map(([, value]) => value).filter(Number.isFinite);
     if (!values.length) return { avg: null, min: null, max: null };
     const sum = values.reduce((total, value) => total + value, 0);
     return {
@@ -197,13 +196,12 @@ class RadonAirQualityCard extends HTMLElement {
     if (!this.shadowRoot) return;
     const current = this.currentPoint();
     const currentValue = current?.[1] ?? null;
-    const status = this.statusFor(currentValue);
-    const h24 = Number(this._hass?.states?.["sensor.basement_radon_24h_stats"]?.state);
-    const avg24 = Number.isFinite(h24) ? this.bqToPci(h24) : null;
-    const heroCopy = avg24 !== null ? `24-hour average · ${this.formatNumber(avg24, 1)} pCi/L` : "24-hour average unavailable";
     const horizons = this.horizons();
     const horizon = horizons[this._horizon] || horizons["30d"];
     const stats = this.statsFor(this._horizon);
+    const status = this.statusFor(stats.avg);
+    const periodLabel = { "24h": "24-hour average", "7d": "7-day average", "30d": "30-day average" }[this._horizon];
+    const heroCopy = `${periodLabel} · Now ${this.formatNumber(currentValue, 1)} pCi/L`;
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -236,7 +234,7 @@ class RadonAirQualityCard extends HTMLElement {
         .axis-text,.date-text { fill:#98a5b5; font-size:20px; font-weight:400; dominant-baseline:middle; text-anchor:middle; }
         .radon-line { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
         .marker-ring { fill:#101b29; }
-        .marker-core { fill:${status.color}; }
+
         .summary { margin:8px 26px 0; border-top:1px solid #293544; padding-top:16px; }
         .summary-kicker { color:var(--radon-muted); font-size:11px; margin-bottom:12px; }
         .summary-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -251,7 +249,7 @@ class RadonAirQualityCard extends HTMLElement {
           <h2 class="heading">${this.escape(this._config.title || "Radon")}</h2>
           <div class="location">Basement · Airthings</div>
           <div class="reading">
-            <div class="metric">${this.formatNumber(currentValue, 1)}</div>
+            <div class="metric">${this.formatNumber(stats.avg, 1)}</div>
             <div><div class="unit">pCi/L</div><div class="status">${this.escape(status.label)}</div></div>
           </div>
           <div class="subcopy">${this.escape(heroCopy)}</div>

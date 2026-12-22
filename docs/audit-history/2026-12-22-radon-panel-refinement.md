@@ -69,3 +69,18 @@ Active UI-managed resource updated and read back as v9; YAML reference reconcile
 Independent final readbacks:
 - Card: 6003befe0f36908f2fa99c95c78048fae9777d03489e24ed685e75961c83f756
 - Config: e1129e370f3eaf95c3eefaddc2d1902b5724c17cb7ebaa57673f520e8ff1969e
+
+## Selected-period headline correction
+
+Trevor asked that the circled headline follow the timeframe. Headline and status
+now use the same selected-period average as the lower summary. Supporting copy
+identifies 24-hour/7-day/30-day average and separately shows the current reading.
+Missing history yields a placeholder rather than presenting current as a period
+average. Endpoint marker retains its own reading's color, independent of headline.
+Four Node tests passed, including period averages/statuses and missing history.
+HA validation passed; active UI resource and YAML reference are v10.
+Safari verified 7-day and 30-day headline 2.6, then 24-hour 1.7, with period labels
+changing and Now 1.8 retained. Actual phone-client check remains unobserved.
+Deployment cf27ad60614e4fa499bd65aa61f7ad56; no reload/restart.
+Card SHA256 bb8f55b7940143a7557e87d082e73b5bee8ceea70cdb28964b136d27eff973d2.
+Config SHA256 5b24dd7db9844f9e2a11666adce14a458444d0cd92b97ef233d9df96e40f7acc.
