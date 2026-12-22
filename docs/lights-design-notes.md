@@ -808,3 +808,12 @@ target changes, and dismissal. These are design proposals.
 Trevor chose Thermostat face and asked to build smarter Ecobee controls,
 including whole-house Vacation. [Climate notes](climate-notes.md) owns the
 verified capability baseline and the proposed hold and Vacation behavior.
+
+### Cellar navigation labels
+
+Trevor renamed the Wine tab to Cellar and the Home tile to Wine cellar.
+Both lead to the existing `wine` view. Deployment
+`a7e8f9a67d0f434d935bf316fe3ca213` passed configuration validation and
+file verification. The resource registry uses `/local/calm-mobile-soft-line.js?v=8`.
+Safari at 390 CSS pixels confirmed both labels fit the existing layout.
+The Home tile opened the Cellar view during the live check.

@@ -18,7 +18,7 @@ const labels = {
   lights: "Lights",
   water: "Water",
   irrigation: "Irrigation",
-  wine: "Wine",
+  wine: "Cellar",
 };
 
 // Traced from the supplied speed-lines reference. Filled strokes are used

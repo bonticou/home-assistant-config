@@ -1758,7 +1758,7 @@ views:
                   text: >-
                     [[[
                       const meta = entity?.attributes?.display_label || 'Waiting for readings';
-                      return `<div class="tile-copy"><div class="tile-label">Wine cave</div><div class="tile-meta">${meta}</div></div>`;
+                      return `<div class="tile-copy"><div class="tile-label">Wine cellar</div><div class="tile-meta">${meta}</div></div>`;
                     ]]]
                 tap_action:
                   action: navigate
@@ -9235,7 +9235,7 @@ views:
             style: *water_chart_card_style
 
 
-  - title: Wine
+  - title: Cellar
     path: wine
     icon: mdi:glass-wine
     type: masonry
