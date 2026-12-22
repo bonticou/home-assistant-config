@@ -957,3 +957,19 @@ Static validation passed. In-app browser screenshots covered all four variants;
 a 320-pixel viewport check confirmed the Portafilter tile fits without horizontal
 overflow. Carousel navigation passed. Physical iPhone rendering and live Home
 Assistant changes are outside this concept review.
+
+### More cup, machine and bean variations
+
+Trevor asked for more versions of the original options two through four:
+Demitasse, Compact machine and Coffee bean. The separate comparison in
+`.tmp/ha-home-design/espresso-icon-refinements.html` preserves the first preview
+and adds nine drawings: Low, Round and Glass demitasse; Minimal, Gauge and Lever
+machine; Organic bean, Solid bean and Bean pair. No selection or live change
+follows from the exploration.
+
+The same checked shared-style and Butterick passages above apply: preserve the
+card hierarchy and restrained border, with shape as the variable. Static checks
+passed, all nine shapes were visually reviewed in the in-app browser, and
+carousel navigation worked. Checks at 390 and 320 pixels found no horizontal
+overflow; the solid bean's filled silhouette and contrasting seam were verified
+at 320 pixels. The phone-size previews remain separate from physical iPhone QA.
