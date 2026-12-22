@@ -119,3 +119,23 @@ entry; its existing UI-managed registration remains authoritative. Live config
 drift was preserved through an exact-live copy with only the Radon version edit.
 Safari screenshots verified both rendered titles without clipping; actual phone
 rendering remains unobserved. No device actions or Core reload/restart occurred.
+
+## Preload all three timeframes on opening
+
+Trevor requested background loading of 24h, 7d and 30d so the first switch no
+longer initiates a new request. The connected popup starts three bounded requests
+(visible period first), caches each for the existing four-minute freshness window,
+and deduplicates in-flight requests per entity/period. Loading and errors belong
+to their period; background completion does not replace the selected tab. Pending
+scheduling clears on disconnect. Existing ranges, buckets and statistics remain.
+
+Six Node tests pass, including out-of-order responses, duplicate suppression,
+warm-cache switches, expiry refresh and isolated failure/retry; syntax passes.
+Deployment 2654264ceb794806957e0031dff76bda passed HA validation, without restart.
+Active UI resource read back v13. Safari first visits to 7d and 30d showed complete
+charts/statistics with no loading state in the immediate readbacks. This is not
+a network latency guarantee: an immediate swipe can precede background completion.
+Recorder inventory regenerated with a Python 3.9 UTC compatibility alias: only
+generation time changed, Markdown unchanged; no copied database available.
+Read demand is now up to three history requests per open/freshness cycle, with
+no Recorder retention or entity-coverage changes. Actual phone timing unobserved.

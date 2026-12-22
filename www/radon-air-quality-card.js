@@ -4,8 +4,8 @@ class RadonAirQualityCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._horizon = "24h";
     this._history = {};
-    this._loadingKey = "";
-    this._error = "";
+    this._loadingKeys = new Set();
+    this._errors = {};
     this._config = {};
     this._historyScheduled = false;
     this._historyTimer = null;
@@ -70,20 +70,20 @@ class RadonAirQualityCard extends HTMLElement {
 
   scheduleHistoryLoad(force = false) {
     if (!this.isConnected || !this._hass || !this._config.entity) return;
-    if (!force && this._historyScheduled) return;
+    if (this._historyScheduled && !force) return;
+    if (this._historyTimer !== null) window.clearTimeout(this._historyTimer);
     this._historyScheduled = true;
-    const load = () => {
-      this._historyTimer = window.setTimeout(() => {
-        this._historyScheduled = false;
-        this._historyTimer = null;
-        this.ensureHistory(force);
-      }, force ? 0 : 900);
-    };
-    if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(load);
-    } else {
-      load();
-    }
+    this._historyTimer = window.setTimeout(() => {
+      this._historyScheduled = false;
+      this._historyTimer = null;
+      if (this.isConnected) this.preloadHistory();
+    }, 0);
+  }
+
+  preloadHistory() {
+    // Start the visible period first, then warm the other two without blocking it.
+    const keys = [this._horizon, ...Object.keys(this.horizons()).filter(key => key !== this._horizon)];
+    return Promise.all(keys.map(key => this.ensureHistory(key)));
   }
 
   horizons() {
@@ -94,24 +94,25 @@ class RadonAirQualityCard extends HTMLElement {
     };
   }
 
-  async ensureHistory() {
+  async ensureHistory(horizon = this._horizon) {
     if (!this._hass || !this._config.entity) return;
-    const horizon = this._horizon;
-    const key = `${this._config.entity}:${horizon}`;
+    const entity = this._config.entity;
+    const key = `${entity}:${horizon}`;
     const cached = this._history[horizon];
-    if (cached && Date.now() - cached.fetchedAt < 4 * 60 * 1000) return;
-    if (this._loadingKey === key) return;
+    if (cached && cached.entity === entity && Date.now() - cached.fetchedAt < 4 * 60 * 1000) return;
+    if (this._loadingKeys.has(key)) return;
 
-    this._loadingKey = key;
-    this._error = "";
-    this.render();
+    this._loadingKeys.add(key);
+    delete this._errors[horizon];
+    if (horizon === this._horizon) this.render();
 
     try {
       const horizonConfig = this.horizons()[horizon];
       const end = new Date();
       const start = new Date(end.getTime() - horizonConfig.ms);
-      const path = `history/period/${start.toISOString()}?filter_entity_id=${encodeURIComponent(this._config.entity)}&end_time=${encodeURIComponent(end.toISOString())}`;
+      const path = `history/period/${start.toISOString()}?filter_entity_id=${encodeURIComponent(entity)}&end_time=${encodeURIComponent(end.toISOString())}`;
       const response = await this._hass.callApi("GET", path);
+      if (entity !== this._config.entity) return;
       const rows = Array.isArray(response?.[0]) ? response[0] : [];
       const data = rows
         .map((row) => {
@@ -127,15 +128,16 @@ class RadonAirQualityCard extends HTMLElement {
       if (current && (!data.length || data[data.length - 1][0] < current[0] - 60 * 1000)) data.push(current);
 
       this._history[horizon] = {
+        entity,
         raw: data,
         bucketed: this.bucketData(data, horizonConfig.bucket),
         fetchedAt: Date.now(),
       };
     } catch (error) {
-      this._error = "Could not load radon history.";
+      if (entity === this._config.entity) this._errors[horizon] = "Could not load radon history.";
     } finally {
-      this._loadingKey = "";
-      this.render();
+      this._loadingKeys.delete(key);
+      if (horizon === this._horizon && this.isConnected) this.render();
     }
   }
 
@@ -260,8 +262,8 @@ class RadonAirQualityCard extends HTMLElement {
           `).join("")}
         </div>
         <section class="chart-panel">
-          ${this._error ? `<div class="error">${this.escape(this._error)}</div>` : ""}
-          ${this._loadingKey ? `<div class="loading">Loading ${this.escape(horizon.title.toLowerCase())}...</div>` : ""}
+          ${this._errors[this._horizon] ? `<div class="error">${this.escape(this._errors[this._horizon])}</div>` : ""}
+          ${this._loadingKeys.has(`${this._config.entity}:${this._horizon}`) ? `<div class="loading">Loading ${this.escape(horizon.title.toLowerCase())}...</div>` : ""}
           ${this.renderChart(this._horizon)}
           <div class="summary">
             <div class="summary-kicker" aria-live="polite">${this.escape(horizon.title)} · pCi/L</div>
