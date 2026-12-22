@@ -920,3 +920,10 @@ key use filled shapes with a few open details. The project’s actual-size
 verification rule led to 20-pixel tile samples alongside larger proofs.
 The 390-pixel browser preview showed both status colors, and the
 320-pixel layout check confirmed all six captions fit.
+
+Trevor dropped Visored helm and asked to explore Watchdog and Iron key.
+Shepherd, Hound, and Head-on distinguish the dogs by ear and head shape.
+Round bow, Clover bow, and Diamond bow distinguish the keys by the handle
+silhouette. The same 20-pixel tile proof and larger reference show which
+details survive at dashboard size. The browser showed all six at 390
+pixels, and the status toggle and caption fit passed at 320 pixels.
