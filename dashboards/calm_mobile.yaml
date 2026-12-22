@@ -1749,11 +1749,10 @@ views:
                   icon: >-
                     [[[
                       const status = entity?.state || 'Unknown';
-                      const icon = entity?.attributes?.icon || 'mdi:glass-wine';
                       const colors = { Optimal: '#65d391', Warning: '#65d391', Critical: '#efba75', Unavailable: '#efba75' };
                       const color = colors[status] || '#94a3b8';
                       const level = ['Critical', 'Unavailable'].includes(status) ? 'warning' : 'normal';
-                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="${icon}" style="color:${color}"></ha-icon></div>`;
+                      return `<div class="tile-icon home-system" data-level="${level}"><ha-icon icon="calm:wine" style="color:${color}"></ha-icon></div>`;
                     ]]]
                   text: >-
                     [[[

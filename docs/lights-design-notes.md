@@ -824,6 +824,12 @@ file verification. The resource registry uses `/local/calm-mobile-soft-line.js?v
 Safari at 390 CSS pixels confirmed both labels fit the existing layout.
 The Home tile opened the Cellar view during the live check.
 
+Trevor matched the Wine cellar tile to the Cellar tab’s wine glass. Both
+use the same outline path, with the tile retaining its status colors.
+Deployment `e19eb3aa0bcc4b8190245f7a2b4805e5` passed validation. Safari at
+390 CSS pixels confirmed both icons and the tile’s navigation with
+`/local/calm-mobile-soft-line.js?v=11`.
+
 ### Camera tile motion times
 
 Trevor asked for each camera’s latest motion time in regular weight, aligned

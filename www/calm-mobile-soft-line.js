@@ -45,7 +45,11 @@ const generatorIcon = {
   ].join(" "),
 };
 
-const customIcons = { motion: motionIcon, generator: generatorIcon };
+const customIcons = {
+  motion: motionIcon,
+  generator: generatorIcon,
+  wine: { path: icons.wine, viewBox: "0 0 24 24" },
+};
 
 (window.customIcons ??= {}).calm = {
   async getIcon(name) {
