@@ -25,3 +25,19 @@ were not observed. Existing detail action configuration was preserved.
 Final deployment: ea24621ea30b4a73a81107a82cf60a77. No reload or restart.
 Independent live readback SHA256:
 5b85d0c07996eba3c0095ecf0277f85713985716a15c83ddf4fc53e3392b5a8a.
+
+## Placement and spacing follow-up
+
+Trevor requested less padding, placement directly beneath the Casey/Lights bar,
+and a faint horizontal line from the text to the right edge, centered vertically.
+Grouped the unchanged chips bar and conditional status in one vertical stack so
+masonry cannot separate them. Reduced the row from 44px to 24px minimum height,
+with 2px vertical padding and zero stack gap. Added a 1px muted green rule in the
+remaining grid width, centered on the text. Kept all existing state labels/actions.
+YAML parsing and semantic comparison verified the chips and other cards unchanged.
+HA validation and exact live readback passed; no reload or restart was required.
+Deployment: d6aba505e9a341c59ae39a356573e099.
+Live SHA256: e23889a1b3e32d09e3293723352eac4c731173beda85a1c68788f3b24a6780e4.
+Safari reload remained on the HA loading screen during this follow-up, so final
+rendered placement/line verification is pending; file readback and validation are
+confirmed. No mode or device was changed to test presentation.
