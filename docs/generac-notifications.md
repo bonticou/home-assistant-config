@@ -97,3 +97,35 @@ Community options reviewed:
   and transfer-switch readings and Mobile Link coexistence on this unit
   before relying on a specific signal. State proposals in this review
   remain preview-only.
+
+### Daily check, storm check, and Ting power watch concepts
+
+The next preview pairs the existing Generator mark with three layouts.
+Daily check puts readiness above battery voltage and engine hours, with
+an expandable sample voltage trend. Storm check focuses on one action
+when the newer Generac integration reports a missed exercise. Power
+watch places Ting outlet readings under a separate Generac engine status
+and labels the house's power source unverified. Values in the storm and
+power examples are illustrative.
+
+The shared typography guide informed the serif popup title, the limited
+status accent, and the unboxed alignment of comparable measurements.
+Butterick's rules and borders guidance is reflected in the single outer
+edge and dividers only between groups. Reviewed the preview in the
+in-app browser at 390 and 320 pixels, including the carousel and the
+battery chart disclosure. No HA configuration or device action changed.
+
+The two existing Ting devices are inventoried with current, high, and low
+voltage, hazard status, freeze risk, and learning state. The checked-in
+Ting component has no power-source entity or alert event platform. HA
+adds power-quality and offline watches. During this follow-up, the
+dashboard session disconnected and the admin API returned HTTP 502, so
+current readings and the active entity list could not be rechecked.
+
+[Ting's app can report backup power in use and utility restoration](https://help.tingfire.com/hc/en-us/articles/41048074455827-I-have-a-built-in-backup-generator-Will-Ting-work-with-generator-power).
+The [community Ting integration](https://github.com/simplytoast1/ha-whisker-ting#events)
+documents outage and restore events. Its outage sensor also reacts to
+the sensor being unplugged. A generator-specific event mapping and
+delivery on these devices remain unverified. Voltage indicates power
+at the monitored outlet when fresh. A house-source claim requires a
+verified transfer signal or a validated Ting backup-power event.
