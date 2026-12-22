@@ -140,12 +140,12 @@ class RadonAirQualityCard extends HTMLElement {
       return { label: "Waiting for data", className: "unknown", color: "#94a3b8", copy: "Waiting on the Airthings sensor." };
     }
     if (value >= 4) {
-      return { label: "Action band", className: "high", color: "#ef4444", copy: "Basement radon is high enough to deserve attention if it stays here." };
+      return { label: "Action band", className: "high", color: "#da8f88", copy: "Basement radon is high enough to deserve attention if it stays here." };
     }
     if (value >= 2.7) {
       return { label: "Watch", className: "watch", color: "var(--radon-yellow)", copy: "Basement radon is elevated; the longer trend matters most." };
     }
-    return { label: "Good", className: "good", color: "#4ade80", copy: "Basement air is in the good range." };
+    return { label: "Good", className: "good", color: "#80bd9c", copy: "Basement air is in the good range." };
   }
 
   statsFor(horizon) {
@@ -175,235 +175,54 @@ class RadonAirQualityCard extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>
-        :host {
-          display: block;
-          color: #f8fafc;
-          --radon-green: #4ade80;
-          --radon-yellow: var(--calm-pale-yellow, #efcd96);
-          --radon-red: #ef4444;
-          --radon-ink: rgba(248, 250, 252, 0.92);
-          --radon-muted: rgba(226, 232, 240, 0.64);
-          --radon-line: rgba(226, 232, 240, 0.22);
-        }
-        ha-card {
-          border: 1px solid rgba(148, 163, 184, 0.22);
-          border-radius: 30px;
-          overflow: hidden;
-          padding: 0;
-          background:
-            radial-gradient(circle at 80% 0%, rgba(45, 212, 191, 0.14), transparent 34%),
-            linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(10, 15, 25, 0.98));
-          box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
-        }
-        .hero {
-          display: grid;
-          grid-template-columns: 52px minmax(0, 1fr);
-          gap: 14px;
-          align-items: center;
-          padding: 24px 22px 18px;
-        }
-        .mark {
-          width: 52px;
-          height: 52px;
-          display: grid;
-          place-items: center;
-          border-radius: 18px;
-          background: rgba(248, 250, 252, 0.08);
-          color: ${status.color};
-        }
-        .mark ha-icon {
-          --mdc-icon-size: 29px;
-        }
-        .eyebrow {
-          color: var(--radon-muted);
-          font-size: 12px;
-          font-weight: 700;
-          letter-spacing: 0;
-          text-transform: uppercase;
-        }
-        .metric {
-          margin-top: 3px;
-          color: #f8fafc;
-          font-size: 38px;
-          font-weight: 720;
-          line-height: 1;
-        }
-        .metric span {
-          font-size: 17px;
-          font-weight: 650;
-          color: rgba(226, 232, 240, 0.86);
-        }
-        .subcopy {
-          margin-top: 8px;
-          color: rgba(226, 232, 240, 0.72);
-          font-size: 14px;
-          line-height: 1.42;
-        }
-        .tabs {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 0;
-          margin: 0 18px 18px;
-          padding: 4px;
-          border-radius: 17px;
-          background: rgba(248, 250, 252, 0.10);
-        }
-        button.tab {
-          min-width: 0;
-          min-height: 38px;
-          border: 0;
-          border-radius: 13px;
-          background: transparent;
-          color: rgba(248, 250, 252, 0.68);
-          font: inherit;
-          font-size: 14px;
-          font-weight: 680;
-          cursor: pointer;
-        }
-        button.tab.active {
-          color: #f8fafc;
-          background: rgba(248, 250, 252, 0.22);
-          box-shadow: inset 0 0 0 1px rgba(248, 250, 252, 0.08), 0 8px 18px rgba(0, 0, 0, 0.18);
-        }
-        .chart-panel {
-          padding: 0 0 8px;
-          background: rgba(15, 23, 42, 0.22);
-        }
-        .chart-wrap {
-          position: relative;
-          padding: 0;
-        }
-        svg {
-          display: block;
-          width: 100%;
-          height: auto;
-          overflow: visible;
-        }
-        .grid-line {
-          stroke: rgba(226, 232, 240, 0.40);
-          stroke-width: 1;
-          stroke-dasharray: 7 8;
-        }
-        .soft-line {
-          stroke: rgba(226, 232, 240, 0.12);
-          stroke-width: 1;
-        }
-        .threshold-watch {
-          stroke: rgba(var(--calm-pale-yellow-rgb, 239, 205, 150), 0.78);
-          stroke-width: 1;
-        }
-        .threshold-high {
-          stroke: rgba(239, 68, 68, 0.80);
-          stroke-width: 1;
-        }
-        .threshold-label {
-          font-size: 18px;
-          font-weight: 650;
-          dominant-baseline: middle;
-        }
-        .axis-pill {
-          fill: rgba(30, 41, 59, 0.72);
-        }
-        .axis-text {
-          fill: rgba(248, 250, 252, 0.84);
-          font-size: 18px;
-          font-weight: 560;
-          dominant-baseline: middle;
-          text-anchor: middle;
-        }
-        .date-pill {
-          fill: rgba(30, 41, 59, 0.78);
-        }
-        .date-text {
-          fill: rgba(248, 250, 252, 0.82);
-          font-size: 16px;
-          font-weight: 560;
-          dominant-baseline: middle;
-          text-anchor: middle;
-        }
-        .radon-line {
-          fill: none;
-          stroke-width: 8;
-          stroke-linecap: round;
-          stroke-linejoin: round;
-          filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.26));
-        }
-        .marker-ring {
-          fill: #f8fafc;
-        }
-        .marker-core {
-          fill: ${status.color};
-        }
-        .summary {
-          display: grid;
-          grid-template-columns: 6px minmax(0, 1fr);
-          gap: 16px;
-          align-items: center;
-          margin: 12px 18px 20px;
-          padding: 15px 17px;
-          border-radius: 22px;
-          border: 2px solid ${status.color};
-          background: rgba(15, 23, 42, 0.56);
-        }
-        .summary-bar {
-          width: 6px;
-          height: 74px;
-          border-radius: 999px;
-          background: ${status.color};
-        }
-        .summary-kicker {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          color: rgba(226, 232, 240, 0.78);
-          font-size: 14px;
-          line-height: 1.2;
-        }
-        .summary-kicker ha-icon {
-          --mdc-icon-size: 19px;
-        }
-        .summary-main {
-          margin-top: 4px;
-          color: #f8fafc;
-          font-size: 25px;
-          font-weight: 740;
-          line-height: 1.05;
-        }
-        .summary-range {
-          margin-top: 4px;
-          color: rgba(226, 232, 240, 0.78);
-          font-size: 14px;
-          line-height: 1.3;
-        }
-        .loading,
-        .error {
-          margin: 0 18px 18px;
-          padding: 12px 14px;
-          border-radius: 16px;
-          color: rgba(226, 232, 240, 0.74);
-          background: rgba(248, 250, 252, 0.07);
-          font-size: 13px;
-        }
-        @media (max-width: 420px) {
-          .hero {
-            padding: 22px 18px 16px;
-          }
-          .metric {
-            font-size: 34px;
-          }
-          .summary-main {
-            font-size: 23px;
-          }
-        }
+        :host { display:block; color:#e5e8ed; --radon-green:#80bd9c; --radon-yellow:#cfb786; --radon-red:#da8f88; --radon-muted:#9aa7b7; }
+        * { box-sizing:border-box; }
+        ha-card { border:1px solid #293544; border-radius:24px; overflow:hidden; padding:0; background:#101b29; box-shadow:none; }
+        .hero { padding:26px 26px 22px; }
+        .heading { margin:0 52px 5px 0; font:400 29px Georgia,serif; color:#e7e5df; }
+        .location { color:var(--radon-muted); font-size:12px; }
+        .reading { display:flex; align-items:baseline; gap:18px; margin-top:22px; }
+        .metric { color:#edf0f3; font-size:48px; font-weight:400; line-height:1; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }
+        .metric span { color:var(--radon-muted); font-size:14px; font-weight:400; letter-spacing:0; }
+        .status { display:flex; gap:6px; align-items:center; color:var(--radon-muted); font-size:12px; }
+        .status::before { content:''; width:4px; height:4px; border-radius:50%; background:${status.color}; }
+        .subcopy { color:var(--radon-muted); font-size:12px; line-height:1.6; margin-top:12px; max-width:36em; }
+        .tabs { display:flex; gap:24px; margin:0 26px 10px; border-bottom:1px solid #293544; }
+        button.tab { position:relative; min-height:44px; padding:0 2px; border:0; background:transparent; color:#8f9baa; font-weight:400; font-family:inherit; font-size:13px; cursor:pointer; }
+        button.tab.active { color:#e4ddcd; }
+        button.tab.active::after { content:''; position:absolute; bottom:-1px; height:1px; left:0; right:0; background:#b8a689; }
+        button:focus-visible { outline:2px solid #b8a689; outline-offset:3px; }
+        .chart-panel { padding:0 0 24px; }
+        .chart-wrap { margin:0 10px; }
+        svg { display:block; width:100%; height:auto; overflow:hidden; }
+        .grid-line { stroke:#344151; stroke-width:1; opacity:.28; }
+        .soft-line { stroke:#344151; stroke-width:1; opacity:.4; }
+        .threshold-watch { stroke:#cfb786; stroke-width:1; opacity:.4; }
+        .threshold-high { stroke:#da8f88; stroke-width:1; opacity:.4; }
+        .threshold-label { font-size:20px; font-weight:400; dominant-baseline:middle; }
+        .axis-pill,.date-pill { display:none; }
+        .axis-text,.date-text { fill:#98a5b5; font-size:20px; font-weight:400; dominant-baseline:middle; text-anchor:middle; }
+        .radon-line { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+        .marker-ring { fill:#101b29; }
+        .marker-core { fill:${status.color}; }
+        .summary { margin:8px 26px 0; border-top:1px solid #293544; padding-top:16px; }
+        .summary-kicker { color:var(--radon-muted); font-size:11px; margin-bottom:12px; }
+        .summary-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+        .summary-label { display:block; color:var(--radon-muted); font-size:11px; margin-bottom:5px; }
+        .summary-value { font-size:23px; font-weight:400; font-variant-numeric:tabular-nums; color:#e5e8ed; }
+        .summary-value small { color:var(--radon-muted); font-size:10px; }
+        .loading,.error { margin:10px 26px; color:var(--radon-muted); font-size:12px; }
+        @media(max-width:360px) { .hero { padding:22px 20px 18px; } .tabs { margin-inline:20px; } .summary { margin-inline:20px; } .metric { font-size:42px; } .summary-value { font-size:21px; } }
       </style>
       <ha-card>
         <section class="hero">
-          <div class="mark"><ha-icon icon="mdi:radioactive"></ha-icon></div>
-          <div>
-            <div class="eyebrow">${this.escape(status.label)}</div>
+          <h2 class="heading">${this.escape(this._config.title || "Radon")}</h2>
+          <div class="location">Basement · Airthings</div>
+          <div class="reading">
             <div class="metric">${this.formatNumber(currentValue, 1)} <span>pCi/L</span></div>
-            <div class="subcopy">${this.escape(heroCopy)}</div>
+            <div class="status">${this.escape(status.label)}</div>
           </div>
+          <div class="subcopy">${this.escape(heroCopy)}</div>
         </section>
         <div class="tabs" role="tablist" aria-label="Radon chart horizon">
           ${Object.entries(horizons).map(([key, item]) => `
@@ -415,11 +234,11 @@ class RadonAirQualityCard extends HTMLElement {
           ${this._loadingKey ? `<div class="loading">Loading ${this.escape(horizon.title.toLowerCase())}...</div>` : ""}
           ${this.renderChart(this._horizon)}
           <div class="summary">
-            <div class="summary-bar"></div>
-            <div>
-              <div class="summary-kicker"><ha-icon icon="mdi:calendar-range"></ha-icon><span>${this.escape(horizon.title)}</span></div>
-              <div class="summary-main">Average ${this.formatNumber(stats.avg, 1)} pCi/L</div>
-              <div class="summary-range">Range ${this.formatNumber(stats.min, 1)} pCi/L - ${this.formatNumber(stats.max, 1)} pCi/L</div>
+            <div class="summary-kicker">${this.escape(horizon.title)} · pCi/L</div>
+            <div class="summary-values">
+              <div><span class="summary-label">Average</span><span class="summary-value">${this.formatNumber(stats.avg, 1)}</span></div>
+              <div><span class="summary-label">Lowest</span><span class="summary-value">${this.formatNumber(stats.min, 1)}</span></div>
+              <div><span class="summary-label">Highest</span><span class="summary-value">${this.formatNumber(stats.max, 1)}</span></div>
             </div>
           </div>
         </section>
@@ -456,7 +275,7 @@ class RadonAirQualityCard extends HTMLElement {
 
     const width = 720;
     const height = 430;
-    const pad = { top: 36, right: 72, bottom: 62, left: 22 };
+    const pad = { top: 36, right: 72, bottom: 62, left: 44 };
     const innerWidth = width - pad.left - pad.right;
     const innerHeight = height - pad.top - pad.bottom;
     const xFor = (time) => pad.left + ((time - xMin) / (xMax - xMin || 1)) * innerWidth;
@@ -485,7 +304,7 @@ class RadonAirQualityCard extends HTMLElement {
           ${yLabels.map((value) => `<line class="soft-line" x1="${pad.left}" x2="${pad.left + innerWidth}" y1="${yFor(value)}" y2="${yFor(value)}"></line>`).join("")}
           <line class="threshold-high" x1="${pad.left}" x2="${pad.left + innerWidth}" y1="${yFor(4)}" y2="${yFor(4)}"></line>
           <line class="threshold-watch" x1="${pad.left}" x2="${pad.left + innerWidth}" y1="${yFor(2.7)}" y2="${yFor(2.7)}"></line>
-          <text class="threshold-label" fill="#ef4444" x="${pad.left}" y="${yFor(4) - 16}">4.0</text>
+          <text class="threshold-label" fill="var(--radon-red)" x="${pad.left}" y="${yFor(4) - 16}">4.0</text>
           <text class="threshold-label" fill="var(--radon-yellow)" x="${pad.left}" y="${yFor(2.7) - 16}">2.7</text>
           ${yLabels.map((value) => `
             <g>
@@ -495,8 +314,8 @@ class RadonAirQualityCard extends HTMLElement {
           `).join("")}
           ${path ? this.renderThresholdLine(path, clipIds) : ""}
           ${latest ? `
-            <circle class="marker-ring" cx="${latest[0]}" cy="${latest[1]}" r="18"></circle>
-            <circle class="marker-core" cx="${latest[0]}" cy="${latest[1]}" r="12" fill="${latestStatus.color}"></circle>
+            <circle class="marker-ring" cx="${latest[0]}" cy="${latest[1]}" r="9"></circle>
+            <circle class="marker-core" cx="${latest[0]}" cy="${latest[1]}" r="5" fill="${latestStatus.color}"></circle>
           ` : ""}
           ${gridTicks.map((tick) => `
             <g>
@@ -537,9 +356,9 @@ class RadonAirQualityCard extends HTMLElement {
 
   renderThresholdLine(path, ids) {
     return `
-      <g clip-path="url(#${ids.good})"><path class="radon-line" d="${path}" stroke="#4ade80"></path></g>
+      <g clip-path="url(#${ids.good})"><path class="radon-line" d="${path}" stroke="var(--radon-green)"></path></g>
       <g clip-path="url(#${ids.watch})"><path class="radon-line" d="${path}" stroke="var(--radon-yellow)"></path></g>
-      <g clip-path="url(#${ids.high})"><path class="radon-line" d="${path}" stroke="#ef4444"></path></g>
+      <g clip-path="url(#${ids.high})"><path class="radon-line" d="${path}" stroke="var(--radon-red)"></path></g>
     `;
   }
 
@@ -625,10 +444,10 @@ const openRadonAirQualityPopup = (options = {}) => {
   const panel = document.createElement("div");
   panel.style.cssText = `
     position: relative;
-    width: min(560px, calc(100vw - 24px));
+    width: min(460px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
     overflow: auto;
-    border-radius: 32px;
+    border-radius: 24px;
     box-shadow: 0 30px 90px rgba(0, 0, 0, 0.46);
     scrollbar-width: none;
   `;
@@ -645,10 +464,10 @@ const openRadonAirQualityPopup = (options = {}) => {
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
+    border: 0;
     border-radius: 999px;
     color: rgba(248, 250, 252, 0.86);
-    background: rgba(15, 23, 42, 0.76);
+    background: transparent;
     cursor: pointer;
   `;
 
