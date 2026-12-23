@@ -205,3 +205,19 @@ line weight and selected treatment, following the shared guide's consistency
 and scarce-emphasis rules. Verified all three carousel variants in Safari.
 These icon options have not been deployed; the live tab retains its bell until
 a new icon is chosen. No physical iPhone verification was performed.
+
+## Pen icon exploration
+
+Trevor rejected the first quill drawing and requested more options, including
+the classic pen tip. Prepared conversation-only Classic nib, Angled nib, Solid
+nib, Fountain pen and Fine quill variants in `notes-pen-options.html`. These are
+proposals, with no new selection or live icon deployment.
+
+Applied the shared visual guide's economical vocabulary and restrained emphasis
+(Vignelli), consistent alignment and actual-medium verification: preserved the
+existing six-tab navigation, palette and heading, using a 24 px icon and 1.68 px
+outline weight. The solid nib is a deliberate silhouette comparison. The simpler
+classic nib is the assistant's design recommendation, not an expert endorsement.
+Checked all five rendered variants and carousel navigation in Safari at the
+390 px product width. No physical phone check. Closed both temporary review
+windows and preserved the original user window and tabs.
