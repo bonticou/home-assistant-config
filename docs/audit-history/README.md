@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-22 Thermostat glass cleanup](2026-12-22-thermostat-glass-cleanup.md): harmonized both faces and native glass; settings replaces the face to remove the overlapping dial; deployed and Safari verified, physical phone pending.
+
 - [2026-12-22 Popup focus and Environment spacing](2026-12-22-popup-focus-and-environment-spacing.md): removed gold/blue focus outlines, compacted Environment and applied the Master display name; deployed and verified in Safari.
 
 - [2026-12-22 Unified camera viewer](2026-12-22-camera-viewer.md): six matching camera sheets with real Protect event clips, muted live playback, fullscreen and swipe navigation; live Safari verified.

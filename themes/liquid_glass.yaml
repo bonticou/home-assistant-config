@@ -10,7 +10,15 @@ liquid_glass:
   app-header-background-color: "rgba(8, 17, 31, 0.96)"
   app-header-text-color: "#f8fafc"
   sidebar-background-color: "rgba(15, 23, 42, 0.82)"
-  paper-dialog-background-color: "rgba(15, 23, 42, 0.82)"
+  # Native settings sheets need their own frost after the custom popup closes.
+  paper-dialog-background-color: "rgba(18, 30, 45, 0.94)"
+  ha-dialog-surface-background: "rgba(18, 30, 45, 0.94)"
+  # Frost the scrim once; custom sheets provide their own rounded glass surface.
+  ha-dialog-surface-backdrop-filter: "none"
+  ha-dialog-scrim-backdrop-filter: "blur(6px)"
+  dialog-backdrop-filter: "blur(6px)"
+  ha-dialog-border-radius: "24px"
+  dialog-box-shadow: "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 50px rgba(2, 6, 18, 0.36)"
   popup-background-color: "rgba(15, 23, 42, 0.82)"
   paper-item-icon-color: "#94a3b8"
   paper-item-icon-active-color: "#f8fafc"

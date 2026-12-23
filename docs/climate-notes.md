@@ -111,3 +111,17 @@ loads `/local/thermostat-face-card.js?v=2`. Closing native Thermostat settings
 with its X in Safari returned to both faces without the blue outline. The
 Main Floor disclosure stayed expanded, and the Master Bedroom disclosure
 stayed collapsed during the respective checks.
+
+### Frosted glass and single-sheet settings — December 22, 2026
+
+Trevor asked to refine the mostly-good design and harmonize its glass finish.
+Both faces now share translucent controls, softer dividers and consistent row
+spacing. Thermostat settings closes the face before opening that zone's native
+controls, removing the overlapping dial pictured on his phone. Closing native
+settings returns to Home; the shortcut opens the face again. The active glass
+theme now supplies a readable native-dialog surface and a frosted backdrop.
+
+Deployed and checked in live Safari with resource version 3. Configuration
+validation and exact live readback passed. No thermostat setting changed during
+verification. Updated physical-phone rendering remains unverified. See the
+[cleanup and deployment record](audit-history/2026-12-22-thermostat-glass-cleanup.md).

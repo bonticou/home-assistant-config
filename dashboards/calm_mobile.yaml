@@ -1432,9 +1432,11 @@ views:
                 position: relative;
                 padding: 14px !important;
                 border-radius: 24px;
-                border: 1px solid #283242;
-                background: radial-gradient(ellipse at 54% 4%, #192a3b, #0f1a29 72%);
-                box-shadow: 0 24px 50px rgba(2, 6, 18, 0.45);
+                border: 1px solid rgba(198, 215, 236, 0.16);
+                background: linear-gradient(145deg, rgba(30, 47, 65, 0.88), rgba(13, 24, 38, 0.94));
+                -webkit-backdrop-filter: blur(22px) saturate(115%);
+                backdrop-filter: blur(22px) saturate(115%);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 50px rgba(2, 6, 18, 0.36);
               }
         card:
           type: vertical-stack
@@ -1466,16 +1468,22 @@ views:
               tap_action:
                 action: fire-dom-event
                 browser_mod:
-                  service: browser_mod.more_info
+                  service: browser_mod.sequence
                   data:
-                    entity: climate.dining_room
-                    ignore_popup_card: true
+                    sequence:
+                      # Replace the face before opening the native dial so the two sheets cannot overlap.
+                      - service: browser_mod.close_popup
+                        data: {}
+                      - service: browser_mod.more_info
+                        data:
+                          entity: climate.dining_room
+                          ignore_popup_card: true
               styles: &thermostat_settings_styles
                 card:
                   - min-height: 44px
                   - padding: 0 3px
                   - border: 0
-                  - border-top: '1px solid #283647'
+                  - border-top: '1px solid rgba(198, 215, 236, 0.12)'
                   - border-radius: 0
                   - box-shadow: none
                   - background: transparent
@@ -1530,10 +1538,16 @@ views:
               tap_action:
                 action: fire-dom-event
                 browser_mod:
-                  service: browser_mod.more_info
+                  service: browser_mod.sequence
                   data:
-                    entity: climate.master_2
-                    ignore_popup_card: true
+                    sequence:
+                      # Replace the face before opening the native dial so the two sheets cannot overlap.
+                      - service: browser_mod.close_popup
+                        data: {}
+                      - service: browser_mod.more_info
+                        data:
+                          entity: climate.master_2
+                          ignore_popup_card: true
               styles: *thermostat_settings_styles
       - type: vertical-stack
         cards:

@@ -50,33 +50,38 @@ class ThermostatFaceCard extends HTMLElement {
   build() {
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; color: #f4f7fc; --quiet: #aebacc; --line: #283647; }
+        :host { display: block; color: #f4f7fc; --quiet: #b2bdcc; --line: rgba(198, 215, 236, .12); font-size: 13px; }
+        *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
         p, dl, dd { margin: 0; }
-        .reading { padding: 10px 0 16px; text-align: center; }
-        .current { display: inline-flex; align-items: flex-start; font-size: 80px; font-weight: 350; letter-spacing: -.077em; line-height: .95; }
+        .reading { padding: 12px 0 20px; text-align: center; }
+        .current { display: inline-flex; align-items: flex-start; font-size: 80px; font-weight: 350; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; }
         .degree { font-size: .46em; line-height: 1; margin: 5px 0 0 5px; }
         .source { margin-top: 4px; font-size: 13px; color: #e0e6ef; }
         .system { margin-top: 5px; color: var(--quiet); font-size: 12px; }
         .adjust {
           display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center;
-          gap: 5px; padding: 4px; max-width: 232px; margin: auto;
-          border: 1px solid var(--line); border-radius: 16px; background: #101923;
+          gap: 8px; padding: 5px; max-width: 244px; margin: auto;
+          border: 1px solid var(--line); border-radius: 18px; background: rgba(6, 15, 26, .28);
+          box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
         }
         .adjust.read-only { grid-template-columns: minmax(0,1fr); min-height: 44px; }
         button {
-          min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 11px;
-          background: #213042; color: inherit; font-size: 21px; cursor: pointer;
+          min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 13px;
+          background: linear-gradient(150deg, rgba(222, 234, 250, .11), rgba(172, 196, 226, .04));
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+          color: inherit; font: inherit; font-size: 23px; cursor: pointer; touch-action: manipulation;
         }
-        button:active { background: #304256; }
+        button:active { background: rgba(222, 234, 250, .17); }
+        button:focus-visible { outline: 2px solid #cbd5e1; outline-offset: 3px; }
         button:disabled { opacity: .45; cursor: default; }
         output { text-align: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
         output strong { display: block; font-size: 23px; font-weight: 500; color: var(--calm-pale-yellow, #efcd96); }
         output small { color: var(--quiet); font-size: 11px; }
         .status { text-align: center; color: var(--quiet); font-size: 12px; margin-top: 5px; }
         .status:empty { display: none; }
-        details { margin-top: 13px; border-top: 1px solid var(--line); }
-        summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 525; list-style: none; cursor: pointer; }
+        details { margin-top: 18px; border-top: 1px solid var(--line); }
+        summary { min-height: 44px; padding: 0 3px; display: flex; align-items: center; justify-content: space-between; font-weight: 520; list-style: none; cursor: pointer; }
         summary::-webkit-details-marker { display: none; }
         summary:focus { outline: none; }
         summary:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
