@@ -255,3 +255,28 @@ navigation size, 1.68 px outlines, palette and heading. This applies the shared
 guide's economical vocabulary and actual-medium rule to Trevor's legibility
 feedback. All three variants and carousel navigation were checked in Safari;
 markup references and JavaScript syntax passed. No physical phone check.
+
+## Loose note selected and deployed
+
+Trevor selected option 3, Loose note. Converted the exact preview paths and
+seven-degree tilt to the existing filled-path format, preserving its 24 px size
+and 1.68 px stroke appearance. Deployment `2ebcee8a923d4cdea6705330235c922d`
+changed only the Notes icon path and comment. JavaScript syntax and whitespace
+checks passed; live configuration validation and independent hash readback
+passed. No reload or restart. Updated the active navigation resource to v14 and
+verified the selected and unselected icon in narrow live Safari. A temporary
+frontend-loading timeout cleared; admin health remained reachable with no
+pending recovery. Normal zoom and the original browser window were preserved.
+
+## Calendar-date examples
+
+Trevor requested square calendar-date treatments for the Coming up entries.
+Prepared conversation-only Fine outline, Soft paper and Month band examples,
+using the three screenshot entries and dates unchanged. The designs keep a
+consistent 42-by-46 px date area, nearly square corners, aligned numerals and
+the existing navy palette. Month band confines the warm accent to the month;
+the other two remain neutral. This applies the shared guide's alignment and
+scarce-emphasis rules while retaining Trevor's requested date containers.
+All three renderings and carousel navigation were checked in Safari, including
+the longer metadata lines; JavaScript syntax and markup checks passed. No live
+date styling was changed and no physical phone verification was performed.
