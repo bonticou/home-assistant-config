@@ -281,3 +281,94 @@ payment/issuance equivalence, clear pending versus recorded outcome, and recover
 when either side is unavailable. In parallel, revise the interface around direct
 chores, meaningful exceptions and quiet follow-through; do not add more visual
 variants to compensate for unresolved behavior. No live changes during review.
+
+## Real service reconciliation and second design study
+
+Trevor asked to work the full flow through a real example, improve the page,
+and include Eames's established appearance and some personality. Used the
+already completed Steinway intake as the source-backed example, not a new
+service or a fictitious incoming Eames message.
+
+House Manager's piano asset, service ledger and original intake receipt agree:
+September 11 service; original invoice received October 21; owner confirmed paid
+and said “Yes. At least annually.” Payment date/method remain unspecified.
+The service date is supported by the booked appointment and owner confirmation;
+the invoice handwriting alone is uncertain. Original photo and email checksums
+still match the intake record. Exactly one matching service ledger entry exists.
+No original or canonical House Manager fact was changed during this review.
+
+Fresh live administrative MCP reads of configuration and scripts confirm the
+last-tuned helper has no stale `initial` override. The ordinary Done script still
+stamps the current day: it is the wrong path for replaying this older invoice.
+Fresh authenticated HA States UI readback showed:
+
+| Entity | Observed state |
+| --- | --- |
+| `input_datetime.piano_last_tuned` | `2026-09-11` |
+| `sensor.piano_next_tuning_due` | `2027-09-11` |
+| `binary_sensor.piano_tuning_due` | `off` |
+| `sensor.piano_care_status` | `Current` |
+| `input_boolean.piano_care_enabled` | `on` |
+
+The current Home view has no piano pill. Expanded live Notification Center
+Upcoming explicitly shows “Due Sep 11, 2027 · based on Sep 11, 2026 tuning.”
+The correct reconciliation result is no change. Did not call Done, set a helper,
+create a second ledger entry, refile originals, reload, send a push or contact
+Eames/vendor. Earlier implementation evidence remains in the
+[October 21 piano audit](2026-10-21-piano-service-reminder.md).
+
+This proves source/canonical/live/UI agreement for a real historically completed
+manual flow. It does not prove a newly received native Eames attachment,
+automatic matching, delivery acknowledgment, retry, crash recovery or automated
+idempotent replay. The no-change conclusion is a comparison, not a re-ingestion
+test. Those transport and recovery tests remain implementation gates.
+
+The second in-conversation study is `house-notes-v2.html`, in this thread's
+visualization directory. It is a preview, not a deployed HA resource. Main view:
+existing house chrome, compact immediate actions, three near dates, quiet access
+to waiting confirmations and the remaining calendar. The annual report can be
+visible when ready before its due date; this is proposed presentation and does
+not claim the live early-action-window defect is fixed. The school-tax source
+conflict stays visibly unresolved instead of inventing a deadline.
+
+“With Eames” opens the actual piano record, owner clarification, source context
+and verified outcome. Eames's displayed words are proposed microcopy, explicitly
+identified as such. The actual transparent shishito librarian artwork from Som's
+maintained Melate assets is reused, with a small display-size derivative; no new
+character, patched-on props or source-art overwrite. His landing-page presence
+is small and useful, not a recurring completion banner or new Home piano pill.
+The full invoice and financial details remain in their canonical private owner.
+
+The study also demonstrates a direct water-backflush confirmation and undo,
+without any live action or message. Optional receipt-outcome controls distinguish
+recorded, one clarification, reminder pending and duplicate receipt. Historical
+clarification state does not simultaneously show payment as confirmed. No generic
+copy/paste composer or simulated successful send is presented.
+
+Design reasoning follows the shared visual guide and the previously checked
+Butterick passages: one editorial heading role; system sans for tasks, dates and
+controls; scarce muted accent; aligned metadata; grouping by space with fewer
+containers. These dimensions and the character placement are design judgments,
+not prescriptions attributed to an expert. Calendar grouping preserves dates
+without keeping a full year expanded on the landing page.
+
+Validation: fragment size below 1 MiB, unique element IDs, all local navigation
+targets and referenced element IDs resolved, inline JavaScript syntax passed,
+no network/HA-write/clipboard calls. Rendered in native Safari at 390px and
+320px widths, checking the main page, Eames record and wrapping; also exercised
+record history, direct chore confirmation, local completion/undo, navigation,
+calendar expansion and restored preview state. Source image renders with its
+transparent background. Closed only the review's own browser tabs. This is
+phone-width desktop rendering, not physical iPhone/touch or actual deployed HA
+visual validation. Optional host-only outcome controls were not available in
+the standalone Safari wrapper; their rendered interactive behavior remains
+unverified. No production change or automatic bridge activation occurred.
+
+Next implementation proof remains a genuinely received item with stable
+source/service/cycle identity and source revision, followed by canonical filing,
+scoped HA update and readback. Test duplicate arrival without advancing dates;
+late-arriving historical service without stamping today; source correction
+versus duplicate; canonical saved / HA offline; delivery acknowledged / record
+not saved; restart retry; and payment versus permit/warranty issuance. A record
+may be saved before its reminder is verified, so retain that distinction in both
+machine state and the user-facing acknowledgment.
