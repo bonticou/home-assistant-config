@@ -220,3 +220,64 @@ phone-width layout and touch interaction remain unverified. No claim of rendered
 QA or working Eames integration. Preview server stopped after the failed check.
 The prototype lives in this conversation's visualization directory and is not a
 new live dashboard, canonical record store or deployed asset.
+
+## Prototype evaluation requested by Trevor
+
+Judgment: worthwhile direction and source discovery, but the current prototype
+is not ready to implement as the final experience. It reduces decoration while
+still carrying too much user work and too little demonstrated closure.
+
+Rendered the existing standalone wrapper in native Safari and inspected the main
+view, alarm detail, Tell Eames composer and prepared message. Entered synthetic
+local-only review text ('The permit arrived.') to exercise message preview;
+this is test input, NOT a statement from Trevor or new house evidence. Nothing
+was sent/copied/filed or marked done. Closed only the newly opened preview tab.
+This supersedes the earlier absence of all rendered checks; physical iPhone,
+320/390px layout, touch and actual HA shell remain unverified.
+
+Keep: quiet navy/type hierarchy, compact rows, dates at the right, actual-deadline
+versus readiness separation, and distinct completed/payment/waiting facts.
+
+Revise before implementation:
+
+- Tell Eames adds item -> composer -> preview -> copy -> switch/paste steps.
+  It must earn its place by carrying context with less friction than ordinary
+  texting. Receiving an unsolicited receipt in the existing Eames conversation
+  and reflecting the recorded outcome may provide more value than outbound HA
+  composition. Don't make the unresolved deep-link route a prerequisite for all
+  useful integration; qualify inbound-to-record-to-HA separately.
+- The concept hides every item's useful action behind the same Tell Eames
+  button. A water backflush needs simple completion, an operational alert needs
+  readings/context/appropriate control, and a document issue needs conversation.
+  The case-specific prompt fields are currently unused; produced context is
+  generic text and lacks stable record/cycle IDs and source revision.
+- 'In hand' implies ownership/follow-through that has not been established for
+  every example. An unknown confirmation is not proof a third party is working
+  on it. Show who/what is awaited and an evidenced next check when available;
+  absent that, say status not yet checked. Keep passive waiting secondary.
+- Six example rows already fill a long narrow surface. Large section gaps and
+  explanatory introduction spend space without improving decisions. Prototype
+  omits the real HA header/navigation, so phone scrolling cost is understated.
+- Product copy contains design notes and implementation concerns ('existing
+  reminder', 'source-backed date to reconcile', 'activation unverified'). The
+  interface should state the user-relevant fact and next step; source conflicts
+  need a specific, understandable status rather than design commentary.
+- 'Cooler than usual' is unsupported by a historical baseline. Fixed threshold
+  alerts need current readings, heating mode/target and observed duration before
+  presenting urgency. Do not infer safety or suppress alerts from a mockup.
+- The Eames draft repeats a large context paragraph. Details should summarize
+  evidence cleanly; context can travel without requiring the user to reread it.
+- No visible receipt attachment, acknowledgment, clarification, record-updated,
+  cycle-advanced or retry/offline states are demonstrated. No direct canonical
+  record link is functional. Draft is lost on reopening compose; history and
+  browser-back behavior/focus restoration need design work before implementation.
+- 'For your attention' makes the entire page feel like work; test a simpler page
+  label and distinguish what needs Trevor from what the system tracks quietly.
+
+Next proof: a single representative closed-loop scenario, starting either with
+an existing reminder or an ordinary Eames receipt, with one canonical record and
+its derived HA view. Explicitly demonstrate no duplicate completion, no false
+payment/issuance equivalence, clear pending versus recorded outcome, and recovery
+when either side is unavailable. In parallel, revise the interface around direct
+chores, meaningful exceptions and quiet follow-through; do not add more visual
+variants to compensate for unresolved behavior. No live changes during review.
