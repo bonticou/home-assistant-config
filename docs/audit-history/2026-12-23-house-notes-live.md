@@ -148,3 +148,17 @@ shared guide's consistent font-role rule using the existing approved Home style.
 Deployed as plan `6bd1187dc1da47ddb158b34ad55661d4`; config check passed, no reload
 or restart. Updated the active Resources entry to version 51 and verified the
 italic heading in live Safari. Source files and unrelated dirty work preserved.
+
+## Hello artwork follow-up
+
+Trevor selected the original Hello wave from the Eames graphic options. Replaced
+the embedded fireball pose in both the House notes entry and With Eames view with
+that existing sprite (zero-based row 3, column 1); the original artwork remains
+unchanged. Both alt texts now read “Eames waving hello.” The small existing image
+sizes preserve the shared guide's restrained emphasis and the page's hierarchy.
+
+JavaScript syntax validation passed. Deployment
+`919e170ad40449e582aeaf962d68c2d8` applied with a successful configuration check,
+no reload and no restart. Updated the active Resources entry to version 52 and
+visually verified the wave in both live Safari views. Closed only the review tab
+and restored the user's original tab. Record and reminder behavior is unchanged.
