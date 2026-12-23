@@ -4,6 +4,18 @@ House Manager owns source documents, attributed owner answers and service facts.
 Home Assistant owns the implemented reminder dates and home behavior. Notes from the desk
 is a compact projection of those records, with a verified or pending outcome.
 
+## Coverage gap: Estate compliance
+
+The current hook covers House Manager filings, not every record Eames maintains.
+Estate/Insurance owns LLC filing and payment status. Its completed Wyoming 2027
+cycle has no adapter into HA's separate paid-cycle helper; live Notes from the
+desk still showed that cycle open on December 23. See the
+[diagnosis](audit-history/2026-12-23-wyoming-record-reminder-divergence.md).
+The verified successor deadline is January 1, 2028. This is an unresolved
+integration gap, not a new payment requirement. A future reconciliation must
+preserve the explicit completed cycle, source date and attribution; the ordinary
+Paid action records the current time and is not a source-date import.
+
 ## Filing to reminder
 
 The existing local `runtime/project_records/intake.py` completion path in Ames
