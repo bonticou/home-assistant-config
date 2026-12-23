@@ -1133,8 +1133,8 @@ views:
                   - min-width: 0
                   - white-space: normal
                   - text-align: left
-                  - font-size: 11px
-                  - line-height: 18px
+                  - font-size: 12px
+                  - line-height: 20px
                   - font-weight: 400
                   - color: "#9ca7b2"
 
@@ -1895,6 +1895,141 @@ views:
                 styles:
                   <<: *compact_tile_styles
                 extra_styles: *compact_tile_extra
+          - type: custom:environment-overview-card
+            outside: sensor.st_00231587_temperature
+            rooms:
+              - id: primary
+                name: Primary Bedroom
+                group: living
+                source: SensorPush
+                temperature: sensor.master_temperature
+                humidity: sensor.master_humidity
+                sources:
+                  - name: Ecobee thermostat
+                    temperature: sensor.master_current_temperature_2
+                    humidity: sensor.master_current_humidity_2
+              - id: office
+                name: Office
+                group: living
+                source: Ecobee thermostat
+                temperature: sensor.office_office_current_temperature
+                humidity: sensor.office_office_current_humidity
+                sources:
+                  - name: Ecobee remote sensor
+                    temperature: sensor.office_temperature
+              - id: kitchen
+                name: Kitchen
+                group: living
+                source: Ecobee remote sensor
+                temperature: sensor.rqn8_temperature
+                note: Temperature is from the Kitchen control sensor. Humidity is measured at the Dining Room thermostat.
+                sources:
+                  - name: Thermostat humidity
+                    humidity: sensor.dining_room_current_humidity
+              - id: main-floor
+                name: Main Floor
+                group: living
+                source: SensorPush
+                temperature: sensor.main_floor_temperature
+                humidity: sensor.main_floor_humidity
+              - id: dining
+                name: Dining Room
+                group: living
+                source: SensorPush
+                temperature: sensor.main_floor_2_temperature
+                humidity: sensor.main_floor_2_humidity
+                sources:
+                  - name: Ecobee thermostat
+                    temperature: sensor.dining_room_current_temperature
+                    humidity: sensor.dining_room_current_humidity
+              - id: garage
+                name: Garage
+                group: utility
+                source: SensorPush
+                temperature: sensor.garage_temperature
+                humidity: sensor.garage_humidity
+              - id: attic
+                name: Attic
+                group: utility
+                source: SensorPush
+                temperature: sensor.attic_temperature
+                humidity: sensor.attic_humidity
+              - id: mechanical
+                name: Mechanical Room
+                group: utility
+                source: SensorPush
+                temperature: sensor.mechanical_room_temperature
+                humidity: sensor.mechanical_room_humidity
+              - id: basement
+                name: Basement
+                group: utility
+                source: Airthings
+                temperature: sensor.basement_air_quality_temperature
+                humidity: sensor.basement_air_quality_humidity
+            local_readings:
+              - id: island
+                name: Island sink
+                room: kitchen
+                source: Flo leak detector
+                temperature: sensor.island_sink_leak_detection_temperature
+                humidity: sensor.island_sink_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: sink
+                name: Kitchen sink
+                room: kitchen
+                source: Flo leak detector
+                temperature: sensor.kitchen_sink_leak_detection_temperature
+                humidity: sensor.kitchen_sink_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: dishwasher
+                name: Dishwasher
+                room: kitchen
+                source: Flo leak detector
+                temperature: sensor.dishwasher_leak_detection_temperature
+                humidity: sensor.dishwasher_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: fridge
+                name: Fridge area
+                room: kitchen
+                source: Flo leak detector
+                temperature: sensor.kitchen_fridge_leak_detection_temperature
+                humidity: sensor.kitchen_fridge_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: laundry-sink
+                name: Laundry sink
+                room: laundry
+                source: Flo leak detector
+                temperature: sensor.laundry_sink_leak_detection_temperature
+                humidity: sensor.laundry_sink_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: washer
+                name: Washing machine
+                room: laundry
+                source: Flo leak detector
+                temperature: sensor.washing_machine_leak_detection_temperature
+                humidity: sensor.washing_machine_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: electrical
+                name: Electrical room
+                room: electrical
+                source: Flo leak detector
+                temperature: sensor.electrical_room_leak_detection_temperature
+                humidity: sensor.electrical_room_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: mechanical-local
+                name: Mechanical room floor
+                room: mechanical
+                source: Flo leak detector
+                temperature: sensor.mechanical_room_leak_detection_temperature
+                humidity: sensor.mechanical_room_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
+              - id: ejector
+                name: Basement ejector
+                room: basement
+                source: Flo leak detector
+                temperature: sensor.basement_ejector_leak_detection_temperature
+                humidity: sensor.basement_ejector_leak_detection_humidity
+                note: Local conditions at the sensor; placement may differ from the rest of the room.
       - type: conditional
         conditions:
           - entity: input_boolean.piano_care_enabled
@@ -2009,129 +2144,6 @@ views:
           - name: Mechanical Room
             entity: camera.mechanical_room_high_resolution_channel
             motion: [binary_sensor.mechanical_room_motion, binary_sensor.mechanical_room_person_detected]
-
-      - type: custom:mushroom-title-card
-        title: Environment
-        card_mod:
-          style: *home_section_title_style
-
-      - type: grid
-        columns: 2
-        square: false
-        cards:
-          - type: custom:button-card
-            entity: sensor.master_temperature
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const temp = Math.round(Number(states['sensor.master_temperature']?.state ?? 0));
-                  const humidity = Math.round(Number(states['sensor.master_humidity']?.state ?? 0));
-                  const color = (temp < 60 || temp > 80 || humidity < 28 || humidity > 65)
-                    ? '#ef4444'
-                    : (temp < 64 || temp > 76 || humidity < 32 || humidity > 60)
-                      ? 'var(--calm-pale-yellow, #efcd96)'
-                      : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:bed-king-outline" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const temp = Number(states['sensor.master_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.master_humidity']?.state ?? 0);
-                  return `<div class="tile-copy"><div class="tile-label">Primary Bedroom</div><div class="tile-meta">${Math.round(temp)}° · ${Math.round(humidity)}%</div></div>`;
-                ]]]
-            tap_action:
-              action: more-info
-            styles:
-              &compact_environment_styles
-              <<: *compact_tile_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.garage_temperature
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const temp = Number(states['sensor.garage_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.garage_humidity']?.state ?? 0);
-                  const color = (temp < 25 || temp > 115 || humidity > 75)
-                    ? '#ef4444'
-                    : (temp < 32 || temp > 105 || humidity > 65)
-                      ? 'var(--calm-pale-yellow, #efcd96)'
-                      : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:garage" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const temp = Number(states['sensor.garage_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.garage_humidity']?.state ?? 0);
-                  return `<div class="tile-copy"><div class="tile-label">Garage</div><div class="tile-meta">${Math.round(temp)}° · ${Math.round(humidity)}%</div></div>`;
-                ]]]
-            tap_action:
-              action: more-info
-            styles:
-              <<: *compact_environment_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.mechanical_room_temperature
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const temp = Math.round(Number(states['sensor.mechanical_room_temperature']?.state ?? 0));
-                  const humidity = Math.round(Number(states['sensor.mechanical_room_humidity']?.state ?? 0));
-                  const color = (temp < 55 || temp > 78 || humidity < 28 || humidity > 68)
-                    ? '#ef4444'
-                    : (temp < 60 || temp > 74 || humidity < 32 || humidity > 60)
-                      ? 'var(--calm-pale-yellow, #efcd96)'
-                      : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:stairs-down" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const temp = Number(states['sensor.mechanical_room_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.mechanical_room_humidity']?.state ?? 0);
-                  return `<div class="tile-copy"><div class="tile-label">Basement</div><div class="tile-meta">${Math.round(temp)}° · ${Math.round(humidity)}%</div></div>`;
-                ]]]
-            tap_action:
-              action: more-info
-            styles:
-              <<: *compact_environment_styles
-            extra_styles: *compact_tile_extra
-          - type: custom:button-card
-            entity: sensor.attic_temperature
-            show_icon: false
-            show_name: false
-            show_state: false
-            custom_fields:
-              icon: >-
-                [[[
-                  const temp = Number(states['sensor.attic_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.attic_humidity']?.state ?? 0);
-                  const color = (temp > 145 || humidity > 80)
-                    ? '#ef4444'
-                    : (temp > 130 || humidity > 70)
-                      ? 'var(--calm-pale-yellow, #efcd96)'
-                      : '#22c55e';
-                  return `<div class="tile-icon"><ha-icon icon="mdi:home-roof" style="color:${color}"></ha-icon></div>`;
-                ]]]
-              text: >-
-                [[[
-                  const temp = Number(states['sensor.attic_temperature']?.state ?? 0);
-                  const humidity = Number(states['sensor.attic_humidity']?.state ?? 0);
-                  return `<div class="tile-copy"><div class="tile-label">Attic</div><div class="tile-meta">${Math.round(temp)}° · ${Math.round(humidity)}%</div></div>`;
-                ]]]
-            tap_action:
-              action: more-info
-            styles:
-              <<: *compact_environment_styles
-            extra_styles: *compact_tile_extra
 
       - type: custom:popup-card
         target:

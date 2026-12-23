@@ -21,6 +21,18 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 - Frequency should be treated as pending until the tool is run against a `home-assistant_v2.db` copy.
 - Live attr sizes and live recency are useful triage signals, not a substitute for SQLite row counts.
 
+### Environment overview history use
+
+The Environment overview uses one filtered, attribute-free 24-hour Recorder
+request for its nine temperature sparklines, only when the Environment popup is open. Results
+are cached for five minutes; pending requests are deduplicated. Room details
+request only that room's temperature/humidity entities, with explicit
+24-hour, 7-day and 30-day windows. Local Flo histories load only on opening a
+local detail. Invalid states break lines; pixel-bucket reduction preserves
+extrema. No retention, exclusion or recording policy changed. Kitchen's three
+windows and overview sparklines rendered against live history. This is frontend
+history-response evidence, not a Recorder database row-count audit.
+
 ## Current Recorder Config
 
 | Setting | Value |

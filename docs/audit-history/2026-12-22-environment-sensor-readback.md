@@ -71,3 +71,50 @@ camera event configuration or detection accuracy. Before implementation, map
 canonical room sources, verify recent history and stale-state handling, resolve
 historical inventory drift and check real phone wrapping/tap targets. Keep
 unavailable readings explicit rather than converting them to zero.
+
+## Approved implementation and final refinements
+
+Trevor chose the conditions-first layout with room details and subtle trend
+lines. Subsequent instructions remove cameras, wine cellar and basement radon
+from this Environment surface. Basement temperature/humidity remain. Existing
+standalone cellar/radon surfaces and automations are outside this UI change.
+
+Final entry is `Indoor conditions · [living-space temperature range]`, directly
+beneath the unchanged six-tile Home systems grid, tucked under its buttons. It matches
+Vacation's 3px muted dot, faint horizontal rule and compact spacing. Both lines
+now use 12px text/20px line height, increased from Vacation's previous 11px/18px.
+The former bottom Environment tiles/section are removed.
+
+`www/environment-overview-card.js` owns the read-only overview and native dialog
+room details. Active UI-managed resource is `/local/environment-overview-card.js?v=3`.
+Nine room temperatures get 24-hour sparkline history only when opened. Nine Flo
+locations are collapsed by default and load history on demand. Room detail
+supports temperature/humidity selection and 24h/7d/30d history. Five-minute cache,
+request deduplication and failure throttling limit Recorder work. Missing values
+remain explicit; unavailable history breaks paths. Pixel-bucket simplification
+retains real minima/maxima. Temperature sparkline scale has a 4°F minimum span
+to avoid exaggerating tiny fluctuations. Humidity detail uses a 10-point minimum.
+
+Verification: JS syntax, five focused Node tests (missing data/units, history
+gaps, extrema preservation, bounded/deduplicated requests and failure handling),
+YAML parse, control inventory coverage (181 references), and HA config checks
+passed. Recorder inventory regenerated without a database copy; policy unchanged.
+Live Safari verified launcher placement/style, overview opening, all trend rows,
+Primary Bedroom humidity chart, Kitchen 24h/7d/30d windows, Flo fridge history,
+local disclosure, nested room close back to overview, and final close to Home.
+Kitchen observed ranges: 24h 55.6–65.7°F; 7d 55.6–70.9°F; 30d 54.3–72.7°F.
+Primary humidity: 31.7–33.9%; Flo fridge 24h: 69.1–81.6°F. Rendered axes exceeded
+those extrema. Browser window resizing did not produce a verified phone viewport;
+actual iPhone touch and narrow-client layout remain unverified.
+
+Final placement deployment `b8c522286d82433dbd1083f658973a6b` passed configuration validation
+with no reloads/restart. Live hashes independently read back:
+
+- dashboard: `cc6e84dfcc4fdd5ea1c14adc6e3c52df7851b7b3db19bf6c390ce88c0bdf8e79`
+- frontend: `444b32ca5d67a482610503f2acbd4ca9bc1308346c6824fba03d3e2aeab25617`
+
+Earlier staged deployments in this same task: `cff26da3d1bd4da0865c5a4615c8def7`,
+`e809b8970cbc4ee79d2de67c9ffa3244`, `e4607e2f60c94cbbafb58ea0aed77ccb`,
+`3ef9d3631dee46b7b53e967d46919a63`.
+Unrelated pre-existing worktree edits are preserved; only this feature's hunks
+belong in its commit.
