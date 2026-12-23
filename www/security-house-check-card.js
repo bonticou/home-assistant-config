@@ -41,7 +41,9 @@ const styles = `
   h3 { font: inherit; font-weight: 550; margin: 0; }
   button { color: inherit; font: inherit; cursor: pointer; }
   button:disabled { opacity: .65; cursor: default; }
-  button:focus-visible { outline: 2px solid var(--calm-pale-yellow, #efcd96); outline-offset: 2px; }
+  button:focus { outline: none; }
+  button:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .close:focus-visible { background: #526173; }
   .close {
     display: grid; width: 44px; height: 44px; place-items: center;
     margin-inline-end: -9px; padding: 0; border: 0; border-radius: 10px;

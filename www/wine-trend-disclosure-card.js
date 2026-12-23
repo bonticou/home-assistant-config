@@ -75,9 +75,9 @@ class WineTrendDisclosureCard extends HTMLElement {
           text-align: left;
           width: 100%;
         }
-        button:focus-visible {
-          outline: 2px solid rgba(96, 165, 250, 0.68);
-          outline-offset: -3px;
+        button:focus { outline: none; }
+        button:focus-visible .title {
+          text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
         }
         .title {
           color: #f8fafc;

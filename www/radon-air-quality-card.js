@@ -223,7 +223,8 @@ class RadonAirQualityCard extends HTMLElement {
         button.tab { position:relative; min-height:44px; min-width:44px; padding:0 2px; border:0; background:transparent; color:#8f9baa; font-weight:400; font-family:inherit; font-size:13px; cursor:pointer; }
         button.tab.active { color:#e4ddcd; }
         button.tab.active::after { content:''; position:absolute; bottom:-1px; height:1px; left:0; right:0; background:#b8a689; }
-        button:focus-visible { outline:2px solid #b8a689; outline-offset:3px; }
+        button:focus { outline:none; }
+        button:focus-visible { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
         .chart-panel { padding:0 0 24px; }
         .chart-wrap { margin:0 10px; touch-action:pan-y; user-select:none; }
         svg { display:block; width:100%; height:auto; overflow:hidden; }

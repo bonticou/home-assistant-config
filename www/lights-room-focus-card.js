@@ -16,10 +16,11 @@ const styles = `
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
   button, summary { color: inherit; font: inherit; cursor: pointer; }
-  button:focus-visible, summary:focus-visible, input:focus-visible {
-    outline: 2px solid var(--calm-pale-yellow, #efcd96);
-    outline-offset: -2px;
+  button:focus, summary:focus, input:focus { outline: none; }
+  button:focus-visible, summary:focus-visible {
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
   }
+  input:focus-visible { filter: brightness(1.5); }
   h1, h2, p { margin: 0; }
   h1 { font-size: 30px; line-height: 1.14; font-weight: 650; letter-spacing: -.7px; }
   h2 { font-size: 18px; line-height: 1.25; font-weight: 600; margin: 22px 0 9px; }

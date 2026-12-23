@@ -1,4 +1,4 @@
-import "./camera-viewer-card.js?v=4";
+import "./camera-viewer-card.js?v=5";
 
 const day = 86_400_000;
 
@@ -31,7 +31,8 @@ const styles = `
     border: 1px solid #283242; border-radius: 14px; background: #121d2c;
     color: var(--primary-text-color); font: inherit; cursor: pointer;
   }
-  button:focus-visible { outline: 2px solid var(--calm-pale-yellow, #efcd96); outline-offset: 2px; }
+  button:focus { outline: none; }
+  button:focus-visible .caption { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .preview {
     display: block; aspect-ratio: 16 / 9;
     --ha-card-border-width: 0px; --ha-card-border-radius: 0px;

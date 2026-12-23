@@ -731,9 +731,10 @@ views:
               const roomTemp = Number(hass.states[roomTempEntities[bestRoom]]?.state);
               const outdoor = Number(attrs.outdoor_temp);
               const humidity = Number(attrs.outdoor_humidity);
+              const displayRoom = bestRoom === 'Primary Bedroom' ? 'Master' : bestRoom;
               const roomText = Number.isFinite(roomTemp)
-                ? `${bestRoom} ${Math.round(roomTemp)}°`
-                : bestRoom;
+                ? `${displayRoom} ${Math.round(roomTemp)}°`
+                : displayRoom;
               const outsideText = Number.isFinite(outdoor) ? `${Math.round(outdoor)}°` : '--°';
               const humidityText = Number.isFinite(humidity) ? `${Math.round(humidity)}%` : '--%';
               return `${roomText} · outside ${outsideText} / ${humidityText}`;
@@ -1504,7 +1505,7 @@ views:
               name: Close thermostat
               tooltip: Close thermostat
             - type: custom:mushroom-title-card
-              title: Master Bedroom
+              title: Master
               card_mod:
                 style: *home_somm_heading
             - type: custom:thermostat-face-card
@@ -1899,7 +1900,7 @@ views:
             outside: sensor.st_00231587_temperature
             rooms:
               - id: primary
-                name: Primary Bedroom
+                name: Master
                 group: living
                 source: SensorPush
                 temperature: sensor.master_temperature
@@ -2782,7 +2783,7 @@ views:
       - type: custom:popup-card
         target:
           entity_id: sensor.master_temperature
-        title: Primary Bedroom
+        title: Master
         dismiss_icon: mdi:close
         initial_style: wide
         popup_styles: *calm_popup_styles
@@ -3111,7 +3112,7 @@ views:
                 entity: light.wynn_s_room_ceiling_lights
               - name: Closet
                 entity: light.wynn_s_room_wynn_s_room_closet_light
-          - name: Master Bedroom
+          - name: Master
             lights:
               - name: Sconces
                 entity: light.master_bedroom_sconces

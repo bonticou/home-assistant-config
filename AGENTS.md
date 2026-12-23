@@ -107,6 +107,12 @@ configuration changes.
 
 # Design Philosophy
 
+Trevor's December 22, 2026 corrections: use **Master** as the room's display
+name, without “Primary” or “Bedroom.” Do not draw focus outlines, colored
+perimeter rings, or rectangular focus boxes around popup close controls.
+Keep keyboard focus legible through a restrained underline or neutral fill,
+and verify that opening a sheet does not leave a focused border behind.
+
 The user interface should feel **calm, modern, and minimal**, inspired by the design language used in Apple products.
 
 Preferred characteristics include:

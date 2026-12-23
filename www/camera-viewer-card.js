@@ -42,7 +42,7 @@ const cameraViewerStyles = `
  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
  h2{font:italic 400 clamp(27px,8.6vw,34px)/1.08 Baskerville,Georgia,serif;letter-spacing:-.015em;font-synthesis:none;margin:0}
  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:8px}
- button:disabled{opacity:.45;cursor:default} button:focus-visible{outline:2px solid #c6b58f;outline-offset:2px}
+ button:disabled{opacity:.45;cursor:default} button:focus{outline:none} button:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px} button.icon:focus-visible{background:#526173}
  .icon{width:44px;flex:none;display:grid;place-items:center} ha-icon{--mdc-icon-size:20px}
  .stage{position:relative;aspect-ratio:16/9;background:#080f18;border-radius:5px;overflow:hidden;touch-action:pan-y}
  .stage>*{display:block;width:100%;height:100%} .stage video{object-fit:contain}
