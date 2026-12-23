@@ -243,3 +243,15 @@ Live Safari showed the new icon in selected and unselected states, including
 a phone-width layout, with the existing Notes label and heading. This is browser
 verification, not a physical phone check. Restored normal zoom and closed only
 the temporary review window. Preserved unrelated worktree and live changes.
+
+## Folded-note alternatives
+
+Trevor found the quill too complex at small size and requested a folded sticky
+note with scribbles, then explicitly asked to see examples. Prepared three
+conversation-only variants: Quiet note (two light handwritten strokes),
+Handwritten (looped writing and a curled corner), and Loose note (slight tilt).
+No replacement was deployed; selection is pending. Reused the existing 24 px
+navigation size, 1.68 px outlines, palette and heading. This applies the shared
+guide's economical vocabulary and actual-medium rule to Trevor's legibility
+feedback. All three variants and carousel navigation were checked in Safari;
+markup references and JavaScript syntax passed. No physical phone check.
