@@ -138,3 +138,13 @@ Use the same filing/revision when retrying; inspect the local delivery journal
 and `records_status` before acting. Deployment rollback must account for the new
 sensor/template includes as a coherent set. Preserve the private record and
 original action journals when rolling back UI or receiver code.
+
+## Heading follow-up
+
+Trevor requested that House notes look like the Home greeting. Matched its exact
+Baskerville/Georgia italic role, weight 400, responsive 27–34 px size, 1.08 line
+height, -0.015 em tracking and disabled synthetic font styles. This applies the
+shared guide's consistent font-role rule using the existing approved Home style.
+Deployed as plan `6bd1187dc1da47ddb158b34ad55661d4`; config check passed, no reload
+or restart. Updated the active Resources entry to version 51 and verified the
+italic heading in live Safari. Source files and unrelated dirty work preserved.

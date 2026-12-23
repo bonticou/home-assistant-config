@@ -890,7 +890,14 @@ class HouseNoticesCard extends HTMLElement {
         }
         .wrap { gap: 0; padding: 6px 8px 24px; }
         .page-head { margin: 10px 0 14px; }
-        .page-title { font: 400 34px/1.12 Baskerville, Georgia, serif; letter-spacing: -.4px; margin:0; }
+        /* Match the Home greeting's home_somm_heading typography. */
+        .page-title {
+          font: italic 400 clamp(27px, 8.6vw, 34px)/1.08 Baskerville, Georgia, serif;
+          font-synthesis: none;
+          letter-spacing: -.015em;
+          color: var(--primary-text-color, #f8fafc);
+          margin: 0;
+        }
         .eames-entry { width:100%; display:grid; grid-template-columns:48px minmax(0,1fr) 14px; gap:14px; align-items:center; padding:0; margin:8px 0 23px; background:none; border:0; text-align:left; color:var(--primary-text-color); }
         .eames-entry,.calendar-link,.plain-link { border-radius:0; }
         .eames-entry img { width:48px; height:64px; object-fit:contain; }
