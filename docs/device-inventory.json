@@ -48550,6 +48550,38 @@
       "platform": "input_text",
       "role": "other",
       "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "switch",
+      "entity_category": "",
+      "entity_id": "switch.vacation_houseguests_control",
+      "hidden_by": "",
+      "name": "Vacation Houseguests Control",
+      "platform": "template",
+      "role": "control",
+      "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "switch",
+      "entity_category": "",
+      "entity_id": "switch.vacation_lighting_control",
+      "hidden_by": "",
+      "name": "Vacation Lighting Control",
+      "platform": "template",
+      "role": "control",
+      "unit": ""
     }
   ],
   "generated_at": "2026-07-29T14:29:24.057042+00:00",
@@ -64509,6 +64541,38 @@
       "platform": "input_text",
       "role": "other",
       "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "switch",
+      "entity_category": "",
+      "entity_id": "switch.vacation_houseguests_control",
+      "hidden_by": "",
+      "name": "Vacation Houseguests Control",
+      "platform": "template",
+      "role": "control",
+      "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "switch",
+      "entity_category": "",
+      "entity_id": "switch.vacation_lighting_control",
+      "hidden_by": "",
+      "name": "Vacation Lighting Control",
+      "platform": "template",
+      "role": "control",
+      "unit": ""
     }
   ],
   "schema_version": 3,
@@ -65144,5 +65208,13 @@
     "entity_id": "sensor.vacation_lighting_plan",
     "source": "helpers/vacation_lighting.yaml",
     "purpose": "Stable date-seeded room sequence and bounded daily timing; shared by UI, simulation and alert exclusions."
+  },
+  "vacation_control_reconciliation": {
+    "date": "2026-12-22",
+    "entities": [
+      "switch.vacation_lighting_control",
+      "switch.vacation_houseguests_control"
+    ],
+    "scope": "Two UI proxy switches call existing mode/guest scripts; no physical device or lighting inventory changes. Historical global totals unchanged."
   }
 }

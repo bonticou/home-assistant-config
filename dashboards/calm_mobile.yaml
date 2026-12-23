@@ -3320,8 +3320,8 @@ views:
                     return `<div class="vl-heading"><h2>Vacation lighting</h2></div>
                       <div class="vl-current"><div class="vl-current-top"><div class="vl-status">${status}</div><span class="vl-mode">${modeKnown ? enabled ? 'Enabled' : 'Off' : 'Unavailable'}</span></div><div class="vl-copy">${copy}</div></div>
                       <ol class="vl-plan" aria-label="Daily lighting plan">${rows.map(([icon,when,title,detail]) =>
-                        `<li><div class="vl-time"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${when}</span></div><div class="vl-step"><div class="vl-step-title">${title}</div><div class="vl-copy">${detail}</div></div></li>`).join('')}</ol>
-                      <div class="vl-return">Ends when you or Casey are detected home.</div>`;
+                        `<li><div class="vl-time"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${when}</span></div><div class="vl-step"><div class="vl-step-title">${title}</div><div class="vl-copy">${detail}</div></div></li>`).join('')}</ol>`;
+
                   ]]]
               styles:
                 card:
@@ -3341,8 +3341,8 @@ views:
               extra_styles: |
                 .vl-heading { padding-right:44px; }
                 .vl-heading h2 { margin:0; font:italic 400 clamp(27px, 8.6vw, 34px)/1.08 Baskerville, Georgia, serif; letter-spacing:-.015em; font-synthesis:none; }
-                .vl-current-top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-                .vl-mode { flex:none; font-size:12px; font-weight:400; color:#aeb8c8; white-space:nowrap; }
+                .vl-current-top { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; }
+                .vl-mode { display:inline-flex; align-items:center; flex:none; padding:1px 8px; border:1px solid rgba(174,184,200,.22); border-radius:999px; background:rgba(174,184,200,.055); font-size:10px; line-height:18px; font-weight:400; color:#b9c3d1; white-space:nowrap; }
                 .vl-current { margin-top:22px; padding:12px 14px; background:#1b2637; border-radius:12px; }
                 .vl-status { font-size:16px; font-weight:500; line-height:1.3; }
                 .vl-copy { margin-top:4px; font-size:12px; font-weight:400; line-height:1.5; color:#aeb8c8; overflow-wrap:anywhere; }
@@ -3353,77 +3353,39 @@ views:
                 .vl-time ha-icon { display:block; flex:none; width:18px !important; height:18px !important; margin:0 !important; --mdc-icon-size:18px; color:#c4b392; opacity:.85; }
                 .vl-step { padding-left:14px; border-left:1px solid #2a3445; }
                 .vl-step-title { font-size:14px; font-weight:500; line-height:1.35; }
-                .vl-return { padding-top:15px; border-top:1px solid #2a3445; color:#aeb8c8; font-size:12px; font-weight:400; line-height:1.5; }
                 @media(max-width:350px) { .vl-plan li { grid-template-columns:64px minmax(0,1fr); gap:10px; } .vl-step { padding-left:12px; } }
-            - type: custom:button-card
-              entity: input_boolean.away_motion_security_guest_stay
-              name: Houseguests
-              icon: mdi:account-group-outline
-              show_state: true
-              state_display: "[[[ return entity?.state === 'on' ? 'On · lighting paused' : entity?.state === 'off' ? 'Off' : 'Unavailable'; ]]]"
-              tap_action:
-                action: call-service
-                service: script.away_motion_security_guest_toggle
-                confirmation:
-                  text: "[[[ return entity?.state === 'on' ? 'End Houseguests? Away motion alerts re-arm and vacation lighting resumes if enabled.' : 'Enable Houseguests? Pause away motion alerts and vacation lighting, leaving current lights alone.'; ]]]"
-              styles: &vacation_plan_action_styles
-                card:
-                  - min-height: 44px
-                  - padding: 8px 0
-                  - border: none
-                  - border-radius: 10px
-                  - background: transparent
-                  - box-shadow: none
-                grid:
-                  - grid-template-areas: '"i n s"'
-                  - grid-template-columns: 20px minmax(0, 1fr) max-content
-                  - column-gap: 8px
-                name:
-                  - justify-self: start
-                  - font-size: 13px
-                  - font-weight: 400
-                  - color: '#b7cbe8'
-                state:
-                  - font-size: 11px
-                  - font-weight: 400
-                  - color: '#aeb8c8'
-                icon:
-                  - width: 17px
-                  - color: '#aeb8c8'
-            - type: conditional
-              conditions:
-                - entity: input_boolean.vacation_mode
-                  state: "off"
-              card:
-                type: custom:button-card
-                name: Start vacation lighting
-                tap_action:
-                  action: call-service
-                  service: script.vacation_mode_start
-                  confirmation:
-                    text: Start vacation lighting? Clears temporary lighting holds and selected normal lights, then begins the current plan. With Houseguests on, it waits without changing lights.
-                styles:
-                  <<: *vacation_plan_action_styles
-                  grid:
-                    - grid-template-areas: '"n"'
-                    - grid-template-columns: minmax(0, 1fr)
-            - type: conditional
-              conditions:
-                - entity: input_boolean.vacation_mode
-                  state: "on"
-              card:
-                type: custom:button-card
-                name: End vacation lighting
-                tap_action:
-                  action: call-service
-                  service: script.vacation_mode_end
-                  confirmation:
-                    text: End vacation lighting? Clears simulated lights and returns control to normal lighting rules. During a houseguest pause, current lights are left alone.
-                styles:
-                  <<: *vacation_plan_action_styles
-                  grid:
-                    - grid-template-areas: '"n"'
-                    - grid-template-columns: minmax(0, 1fr)
+            - type: entities
+              show_header_toggle: false
+              state_color: false
+              entities:
+                - entity: switch.vacation_lighting_control
+                  name: Vacation lighting
+                  tap_action:
+                    action: none
+                  hold_action:
+                    action: none
+                - entity: switch.vacation_houseguests_control
+                  name: Houseguests
+                  tap_action:
+                    action: none
+                  hold_action:
+                    action: none
+              card_mod:
+                style: |
+                  :host {
+                    --paper-item-icon-width: 28px;
+                    --mdc-icon-size: 18px;
+                    --state-icon-color: #aeb8c8;
+                    --primary-text-color: #d8e0eb;
+                    font-size: 13px;
+                  }
+                  ha-card {
+                    background: rgba(27, 38, 55, .35);
+                    border: 1px solid rgba(148, 163, 184, .14);
+                    border-radius: 14px;
+                    box-shadow: none;
+                  }
+                  #states { padding: 4px 12px !important; }
 
       - type: custom:popup-card
         popup_card_id: lights-overrides-popup

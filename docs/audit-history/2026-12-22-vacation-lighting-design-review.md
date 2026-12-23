@@ -270,3 +270,41 @@ Fresh Safari verified one italic title, left-aligned icons, the frosted backdrop
 and glass sheet, and successful closing via the inset X, outside tap and Escape.
 No mode or guest setting was changed. Actual updated iPhone rendering remains
 unverified; the user's screenshot remains the source for the corrected defects.
+
+## Purposeful status and On/Off controls
+
+Trevor's next phone screenshot identified Enabled as hanging text, then marked
+the entire lower return-note/Houseguests/End area as an afterthought. He requested
+a subtle, deliberately aligned tag and clean, purposeful On/Off controls.
+
+Enabled is now a restrained outline tag immediately beside the current phase,
+with shared vertical alignment and wrapping when needed. The footer is one
+compact native control group: Vacation lighting and Houseguests. Removed the
+loose return sentence and separate Start/End action links. Their former
+confirmation-button presentation is superseded by Trevor's direct-toggle choice;
+only the labelled switches change state. The automatic household-return policy
+remains implemented even though its redundant caption is removed.
+
+Two derived template switch controls mirror the existing boolean states and
+call the existing start/end and guest-start/resume scripts. This preserves
+lighting cleanup, guest-safe behavior and motion-alert handoff; toggling raw
+booleans would have bypassed those action owners. Unknown underlying state
+disables the relevant control. Added these UI proxies to the device inventory;
+the physical light inventory and historical global totals remain unchanged.
+
+Applied the shared guide's grouping, alignment and scarce-emphasis principles,
+reusing the previously checked Butterick hierarchy/spacing passages. YAML and
+toggle-to-script routing checks passed, all 11 plan regressions passed, and
+inventory coverage passed for 183 active control references. Existing daily
+plan/sensor templates were checked unchanged.
+
+Deployment `219088eda3ef421d968a562da0ed5dc6` passed HA validation and template
+reload without restart. Exact independent readback matched helper
+`f8f92340b83839665f5b3b3f936efc7a34e8202976af31eb4e1aabfc3951814d`
+and dashboard
+`b72bfe4e1b150240701ce3a9fbc1958d9c50fc8c2bdaa5c3e7350452ed45b667`.
+Fresh live Safari showed Winding down with its adjacent Enabled tag and native
+Vacation lighting On / Houseguests Off switches, with no unavailable entities or
+clipped copy. Escape still closed the sheet. No mode or guest switch was flipped
+for testing. Actual updated phone rendering and natural switch use remain
+unverified; script routing and reflected live states are confirmed separately.

@@ -64,6 +64,13 @@ the separate Flo detector. No appliance controls were exercised. See the
 
 ## Vacation lighting plan — December 22
 
+The popup's native On/Off rows use `switch.vacation_lighting_control` and
+`switch.vacation_houseguests_control`. These derived UI controls mirror the
+existing mode/guest flags and call their existing scripts, preserving cleanup
+and alert handoff. They are not physical lamps or new devices and are excluded
+from the physical-light inventory. Live UI reflected On/Off states after
+template reload; no physical switch test was performed.
+
 `sensor.vacation_lighting_plan` is a derived daily plan in
 `helpers/vacation_lighting.yaml`, beside the preserved Vacation Activity Window
 entity. It varies room order, bounded times and brightness while keeping the

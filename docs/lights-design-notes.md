@@ -1074,3 +1074,19 @@ choice supersedes the initial opaque surface. HA validation and exact live
 readback passed. Safari verified appearance and closing with X, outside tap
 and Escape; updated physical iPhone rendering remains unverified. See the
 [implementation evidence](audit-history/2026-12-22-vacation-lighting-design-review.md#phone-feedback-shared-popup-styling-and-dismissal).
+
+### Purposeful tag and grouped switches
+
+Trevor found Enabled detached and the lower controls unfinished. He requested a
+subtle aligned tag, clean On/Off toggles and purposeful grouping. Enabled now
+sits next to the phase as a quiet outline tag. Vacation lighting and Houseguests
+share one compact native control group, replacing the loose return caption and
+Start/End links. Their switches call the existing scripts through two derived
+template controls, preserving cleanup and guest behavior.
+
+The shared guide's grouping/alignment rules and previously checked Butterick
+passages inform the placement and restrained emphasis. HA validation, template
+reload, exact readback and live Safari checks passed; no physical mode toggle
+was used for QA. Updated phone rendering remains unverified. The
+[implementation record](audit-history/2026-12-22-vacation-lighting-design-review.md#purposeful-status-and-onoff-controls)
+retains the decision, source boundaries and checks.

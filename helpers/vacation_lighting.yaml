@@ -107,3 +107,25 @@ sensor:
           {% endif %}
         {% endif %}
         {{ r.rooms }}
+
+# Native UI toggles keep the existing start/end and guest scripts as the only
+# action owners; toggling the raw booleans would skip cleanup and alert handoff.
+switch:
+  - name: Vacation Lighting Control
+    unique_id: vacation_lighting_control
+    icon: mdi:lightbulb-group-outline
+    availability: "{{ states('input_boolean.vacation_mode') in ['on', 'off'] }}"
+    state: "{{ is_state('input_boolean.vacation_mode', 'on') }}"
+    turn_on:
+      - action: script.vacation_mode_start
+    turn_off:
+      - action: script.vacation_mode_end
+  - name: Vacation Houseguests Control
+    unique_id: vacation_houseguests_control
+    icon: mdi:account-group-outline
+    availability: "{{ states('input_boolean.away_motion_security_guest_stay') in ['on', 'off'] }}"
+    state: "{{ is_state('input_boolean.away_motion_security_guest_stay', 'on') }}"
+    turn_on:
+      - action: script.away_motion_security_guest_stay_start
+    turn_off:
+      - action: script.away_motion_security_resume
