@@ -221,3 +221,25 @@ classic nib is the assistant's design recommendation, not an expert endorsement.
 Checked all five rendered variants and carousel navigation in Safari at the
 390 px product width. No physical phone check. Closed both temporary review
 windows and preserved the original user window and tabs.
+
+## Quill and inkwell selection
+
+Trevor supplied a quill-and-inkwell reference after rejecting the first feather
+and reviewing the pen-tip options. Adapted that silhouette for the Notes tab:
+curved feather, two quiet barbs and a small ink bottle. The assistant used a
+1.4 px centerline before converting to the existing filled-path icon format;
+the more open contours preserve legibility at 24 px. This follows the shared
+guide's actual-medium verification and restrained-emphasis principles; the
+shape comes from Trevor's reference rather than an expert-prescribed design.
+
+Replaced the navigation bell and registered the same path as `calm:notes` for
+the dashboard view. Deployment `668e9c144da54765a041f455b66322ce` changed only
+the navigation module and the Notes view's icon in a live-based dashboard.
+JavaScript syntax, local YAML parsing, whitespace and live configuration checks
+passed. Independent live hashes matched both prepared files. No reload or
+restart. Updated and read back the active navigation resource as v13.
+
+Live Safari showed the new icon in selected and unselected states, including
+a phone-width layout, with the existing Notes label and heading. This is browser
+verification, not a physical phone check. Restored normal zoom and closed only
+the temporary review window. Preserved unrelated worktree and live changes.

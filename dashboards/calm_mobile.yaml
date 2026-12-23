@@ -3030,7 +3030,7 @@ views:
 
   - title: Notes
     path: notices
-    icon: mdi:bell-outline
+    icon: calm:notes
     type: masonry
     cards:
       - type: custom:house-notices-card-v2
