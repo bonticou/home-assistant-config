@@ -62,7 +62,7 @@ card._hass.states['input_text.de_cycle']={state:'2026'};
 card._hass.states['sensor.de_due']={state:'2027-06-01'};
 assert.equal(card.recordNeedsAttention(reported),false);
 assert.equal(card.recordNotice(reported).badge,'Completion reported');
-assert.doesNotMatch(card.recordNotice(reported).details.after_action,/Send the confirmation|Ask Eames/);
+assert.doesNotMatch(card.recordNotice(reported).details.after_action || "",/Send the confirmation|Ask Eames/);
 card._hass.states['sensor.house_records'].attributes.records=[reported];
 assert.doesNotMatch(card.renderRecords([reported]),/Still open|Waiting on confirmation/);
 assert.match(card.renderRecords([reported]),/On file/);
@@ -72,4 +72,77 @@ card._hass.states['input_text.de_cycle']={state:'2025'};
 assert.equal(card.recordNeedsAttention(reported),true);
 assert.match(card.recordNotice(reported).badge,/Reminder changed/);
 
-assert.match(card.renderDetailSheet(card.recordNotice(reported)),/Estate · entity-compliance register/);
+assert.match(card.renderDetailSheet(card.recordNotice(reported)),/Estate · Checked/);
+
+// A record opens as a short note; attribution and history remain available
+// without turning a missing receipt into another instruction to the owner.
+card._hass.states['input_text.de_cycle']={state:'2026'};
+const delaware=card.recordNotice({...reported,
+  summary:'Tax year 2025: Trevor said, “I am pretty sure I paid it.” The next tax year is 2026, due 2027-06-01.',
+  facts:['Next tax year: 2026','Next deadline: 2027-06-01','Owner statement recorded: 2026-12-23'],
+  timeline:['Next cycle due: 2027-06-01']});
+const delawareSheet=card.renderDetailSheet(delaware);
+const delawareFirst=delawareSheet.split('<details')[0];
+assert.match(delawareFirst,/Next due Jun 1, 2027/);
+assert.match(delawareFirst,/recall paying.*receipt is still unconfirmed/);
+assert.match(delawareFirst,/Next tax year: 2026/);
+assert.doesNotMatch(delawareFirst,/Owner statement recorded|Trevor said|What happens next|Timeline|Last reminder check/);
+assert.match(card.recordNotice({...reported,sync_state:'pending'}).details.brief_summary,/receipt is still unconfirmed/);
+assert.match(delawareSheet,/I am pretty sure I paid it/);
+assert.match(delawareSheet,/<details[^>]*data-extra-detail="record:bonticou-de-franchise-tax"\s*>/);
+assert.doesNotMatch(delawareSheet,/>Close<\/button>/);
+card._detailMoreOpen.add(delaware.id);
+assert.match(card.renderDetailSheet(delaware),/<details[^>]*data-extra-detail[^>]* open>/);
+
+// A future filing retains its copyable portal identifier and state fee in the
+// first view, but cannot expose a completion action before its action window.
+const filing={id:'bonticou-real-assets-ny-biennial-2027',title:'New York statement',
+  group:'Business admin',state:'upcoming',date:'2027-06-30',url:'https://example.test/filing',
+  actions:[{label:'Filed',service:'script.mark_filed',confirm:true}],
+  details:{summary:'File the 2027 New York biennial statement in the state portal.',
+    facts:[{label:'File number',value:'1234567',copy_value:'1234567'},'State fee: $9','Filing opens: June 1, 2027'],
+    after_action:'Mark filed only after state acceptance.'}};
+const filingFirst=card.renderDetailSheet(filing).split('<details')[0];
+assert.match(filingFirst,/data-copy-value="1234567"/);
+assert.match(filingFirst,/State fee: \$9/);
+assert.match(filingFirst,/data-open=/);
+assert.doesNotMatch(filingFirst,/data-action-for=/);
+const actionable=card.renderDetailSheet({...filing,state:'due'}).split('<details')[0];
+assert.match(actionable,/data-action-for=.*data-action-index="0"/);
+
+// Safety guidance stays in the first view. Supporting telemetry is retained,
+// and untrusted source strings remain escaped in both parts of the sheet.
+const hazard={id:'ting-watch',title:'Ting watch',state:'active',severity:'critical',
+  narrative:'Electrical hazard reported',url:'/calm-mobile/home',
+  details:{facts:['Hazard status: Confirmed','Voltage: 118 V','Warning: <script>unsafe</script>']}};
+const hazardSheet=card.renderDetailSheet(hazard);
+const hazardFirst=hazardSheet.split('<details')[0];
+assert.match(hazardFirst,/Electrical hazard reported/);
+assert.match(hazardFirst,/cannot shut off power/);
+assert.match(hazardFirst,/Hazard status: Confirmed/);
+assert.match(hazardFirst,/&lt;script&gt;unsafe/);
+assert.doesNotMatch(hazardSheet,/<script>/);
+assert.match(hazardSheet,/Voltage: 118 V/);
+assert.doesNotMatch(hazardFirst,/Voltage: 118 V/);
+const declaredSafety=card.renderDetailSheet({...hazard,details:{
+  essential_facts:['Leave the affected circuit off.'],note:'Follow the electrician’s instructions.',
+  facts:['Leave the affected circuit off.','Source reviewed yesterday.']}}).split('<details')[0];
+assert.match(declaredSafety,/Leave the affected circuit off/);
+assert.match(declaredSafety,/Follow the electrician/);
+assert.equal((declaredSafety.match(/Leave the affected circuit off/g) || []).length,1);
+assert.doesNotMatch(delawareSheet,/Next deadline: Jun 1, 2027|Next cycle due: Jun 1, 2027/);
+console.log('Compact sheet, disclosure, safety, copyable identifiers and action-window checks passed.');
+
+// Escape must work even after a live rerender has moved focus outside the
+// sheet; the global listener must also be removed when the card disconnects.
+let listener;
+context.window.addEventListener=(name,fn,capture)=>{assert.equal(name,'keydown');assert.equal(capture,true);listener=fn;};
+context.window.removeEventListener=(name,fn,capture)=>{assert.equal(name,'keydown');assert.equal(fn,listener);assert.equal(capture,true);listener=null;};
+card.connectedCallback();card._detailItemId=delaware.id;
+let prevented=false,stopped=false;
+listener({key:'Escape',defaultPrevented:false,preventDefault(){prevented=true;},stopPropagation(){stopped=true;}});
+assert.equal(card._detailItemId,null);assert.equal(prevented,true);assert.equal(stopped,true);
+prevented=false;
+listener({key:'Escape',defaultPrevented:false,preventDefault(){prevented=true;},stopPropagation(){}});
+assert.equal(prevented,false);
+card.disconnectedCallback();assert.equal(listener,null);

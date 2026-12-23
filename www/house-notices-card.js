@@ -8,8 +8,26 @@ class HouseNoticesCard extends HTMLElement {
     this._detailItemId = null;
     this._page = "home";
     this._calendarOpen = new Set();
+    this._detailMoreOpen = new Set();
     this._collapsedSections = new Set(["upcoming"]);
     this._dismissedHistoryIds = new Set();
+    this._closeOnEscape = event => {
+      if (event.key !== "Escape" || event.defaultPrevented || !this._detailItemId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this._detailItemId = null;
+      this.render();
+    };
+  }
+
+  connectedCallback() {
+    // A live rerender can move focus out of the sheet. Close the active sheet
+    // before HA's global keyboard handler consumes Escape, regardless of focus.
+    window.addEventListener("keydown", this._closeOnEscape, true);
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("keydown", this._closeOnEscape, true);
   }
 
   setConfig(config) {
@@ -941,19 +959,34 @@ class HouseNoticesCard extends HTMLElement {
         .calendar-season summary span { float:right; font-size:12px; color:var(--notice-muted); }
         .detail-sheet:focus { outline:none; }
 
-        .sheet-mark { display:none; }
-        .sheet-header { grid-template-columns:minmax(0,1fr) auto; }
-        .sheet-title-line { display:block; }
-        .sheet-title-line .pill { display:block; border:0; background:none; padding:0; font-size:12px; margin-top:8px; color:var(--notice-muted); }
-        .sheet-title { font:400 30px/1.2 Baskerville,Georgia,serif; }
-        .detail-sheet { background:#0b1c25; }
-        .sheet-section-title { text-transform:none; font-size:12px; font-weight:400; color:var(--notice-muted); letter-spacing:0; }
-        .fact-grid { display:block; }
-        .fact { background:none; border:0; border-bottom:1px solid var(--notice-line); border-radius:0; padding:11px 0; font-size:14px; }
-        .timeline-dot { width:4px; height:4px; background:#8eae9b; box-shadow:none; }
-        .sheet-close { width:44px; height:44px; border:0; background:none; }
-
+        .sheet-header { grid-template-columns:minmax(0,1fr) 44px; gap:12px; padding:22px 22px 0; border:0; }
+        .sheet-title { font:400 27px/1.18 Baskerville,Georgia,serif; overflow-wrap:normal; }
+        .sheet-context { margin:0 0 7px; color:var(--notice-muted); font-size:12px; line-height:1.4; }
+        .sheet-date { margin-top:10px; color:#c4d8ca; font-size:15px; line-height:1.4; }
+        .detail-sheet { background:#0b1c25; overflow:hidden; }
+        .sheet-body { padding:16px 22px max(22px,env(safe-area-inset-bottom)); overflow:auto; }
+        .sheet-summary { margin:0; color:rgba(248,250,252,.82); font-size:15px; line-height:1.55; }
+        .sheet-note { margin:14px 0 0; color:var(--notice-muted); font-size:13px; line-height:1.5; }
+        .sheet-essentials { margin-top:16px; display:grid; gap:8px; }
+        .fact-grid { display:grid; gap:8px; grid-template-columns:minmax(0,1fr); }
+        .fact { background:none; border:0; border-radius:0; padding:0; font-size:13px; line-height:1.5; }
+        button.sheet-close { width:44px; height:44px; min-height:44px; border:0; background:none; font:300 26px/1 -apple-system,BlinkMacSystemFont,sans-serif; }
         .sheet-close:focus,.sheet-close:focus-visible { outline:none; box-shadow:none; border-color:transparent; background:rgba(148,163,184,.12); }
+        .sheet-actions { border:0; margin-top:20px; padding:0; gap:8px; }
+        .sheet-actions button { min-height:44px; font-size:14px; font-weight:500; }
+        .sheet-more { margin-top:20px; border-top:1px solid var(--notice-line); }
+        .sheet-more>summary { display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:8px 0 0; color:var(--notice-muted); font-size:13px; cursor:pointer; list-style:none; }
+        .sheet-more>summary::-webkit-details-marker { display:none; }
+        .sheet-more>summary:after { content:'+'; font-size:18px; font-weight:300; }
+        .sheet-more[open]>summary:after { content:'−'; }
+        .sheet-more>summary:focus-visible { outline:none; text-decoration:underline; text-underline-offset:4px; }
+        .sheet-supporting { padding-top:12px; color:var(--notice-muted); font-size:13px; line-height:1.55; }
+        .sheet-supporting p { margin:0 0 14px; }
+        .sheet-supporting .fact-grid { margin-bottom:14px; }
+        .sheet-history { margin:0 0 14px; padding-left:18px; }
+        .sheet-history li+li { margin-top:6px; }
+        .sheet-source { font-size:12px; color:var(--notice-muted); }
+        @media(max-width:420px) { .sheet-title{font-size:26px}.sheet-header{padding:20px 18px 0}.sheet-body{padding-inline:18px} }
         button:focus-visible { outline:none; background:rgba(148,163,184,.12); text-decoration:underline; text-underline-offset:4px; }
         @media(max-width:360px) { .wrap{padding-inline:3px}.page-head{margin-inline:1px}.row.compact .title{font-size:15px}.row.compact .meta{font-size:12px} }
       </style>
@@ -1104,10 +1137,38 @@ class HouseNoticesCard extends HTMLElement {
   recordNotice(record) {
     const helper = record.helper_entity && this._hass?.states?.[record.helper_entity]?.state;
     const due = record.due_entity && this._hass?.states?.[record.due_entity]?.state;
-    const drifted = (record.sync_state === "verified" || (record.sync_state === "waiting" && record.completion_basis === "owner_reported" && Boolean(record.verified_at))) && ((record.helper_entity && helper !== record.helper_value) || (record.due_entity && due !== record.next_due) || Boolean(record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
     const reported = record.sync_state === "waiting" && record.completion_basis === "owner_reported" && Boolean(record.verified_at);
+    const drifted = (record.sync_state === "verified" || reported) && (
+      (record.helper_entity && helper !== record.helper_value) ||
+      (record.due_entity && due !== record.next_due) ||
+      Boolean(record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
     const status = drifted ? "Reminder changed · needs checking" : reported ? "Completion reported" : ({verified:"Record saved · reminder checked",pending:"Record saved · reminder pending",needs_review:"Needs review",waiting:"Waiting on confirmation",recorded:"Record saved"}[record.sync_state] || "Status needs checking");
-    return {id:`record:${record.id}`,title:record.title || "House record",state:"quiet",badge:status,record_summary:status,group:"With Eames",source_label:record.source_label || "Owning record",narrative:record.summary || "",details:{summary:record.summary || "",summary_title:"On record",facts:(record.facts || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date))),facts_title:"Details",after_action:drifted || ["pending","needs_review"].includes(record.sync_state) ? "This record needs a reminder check. Ask Eames to reconcile it in your usual conversation." : reported ? "Your completion report is on file. Supporting evidence stays with the owning record; no further completion tap is needed." : record.sync_state === "waiting" ? "Send the confirmation to Eames when it arrives so he can file it with this record." : record.kind === "record" ? "This information is on file with its owning record." : `Next annual check: ${this.formatDate(record.next_due)}.`,tracking:record.verified_at ? `Last reminder check: ${this.formatDate(record.verified_at)}. ${drifted ? "The live reminder differs from this saved record." : reported ? "Supporting evidence remains an internal record follow-up." : "Send Eames a new receipt or correction in your usual conversation."}` : "",timeline:(record.timeline || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date)))}};
+    const formatLine = line => line.replace(/\b\d{4}-\d{2}-\d{2}\b/g, date => this.formatDate(date));
+    const sourceDate = (record.facts || []).map(line => /^(?:Cycle deadline|Next deadline|Actual deadline): (\d{4}-\d{2}-\d{2})$/.exec(line)).find(Boolean)?.[1];
+    const paid = ["paid", "reported_paid"].includes(record.cycle_state);
+    const date = record.next_due || (!paid && (record.due_on || sourceDate)) || "";
+    let brief = record.summary || "";
+    if (record.kind === "annual_cycle") {
+      brief = record.completion_basis === "owner_reported"
+        ? record.id === "bonticou-de-franchise-tax" ? "You recall paying the prior cycle. The receipt is still unconfirmed." : "The prior cycle was reported complete. Its receipt is still unconfirmed."
+        : "The previous cycle is complete.";
+    } else if (["piano_tuning", "dryer_vent_cleaning"].includes(record.kind) && record.service_date) {
+      brief = `${record.kind === "piano_tuning" ? "Last tuned" : "Last cleaned"} ${this.formatDate(record.service_date)}.`;
+    } else if (record.id === "bonticou-real-assets-ny-biennial-2027" && record.kind === "record" && record.record_state === "recorded") {
+      const opens = (record.facts || []).map(line => /^Filing window opens: (\d{4}-\d{2}-\d{2})$/.exec(line)).find(Boolean)?.[1];
+      brief = opens ? `Filing opens ${this.formatDate(opens)}.` : "The next biennial statement is on file.";
+    }
+    return {
+      id:`record:${record.id}`, title:record.title || "House record", state:"quiet",
+      badge:status, record_summary:status, group:"With Eames", record,
+      source_label:record.source_label || "Owning record", narrative:record.summary || "",
+      date, due_prefix:record.next_due ? "Next due" : "Due",
+      details:{brief_summary:brief, summary:record.summary || "",
+        facts:(record.facts || []).map(formatLine),
+        note:drifted ? "The live reminder differs from this record and needs checking." : ["pending", "needs_review"].includes(record.sync_state) ? "The record is saved; its reminder still needs checking." : "",
+        source:(record.source_label || "").split(" · ")[0], checked_at:record.verified_at || "",
+        timeline:(record.timeline || []).map(formatLine)}
+    };
   }
 
   recordNeedsAttention(record) {
@@ -1165,65 +1226,41 @@ class HouseNoticesCard extends HTMLElement {
 
   renderDetailSheet(item) {
     const detail = this.noticeDetail(item);
-    const stateLabel = item.badge || (
-      item.state === "upcoming"
-        ? this.relativeDate(item.date) || "scheduled"
-        : item.state === "quiet" ? "current" : item.state
-    );
-    const stateClass = item.badge_class || item.state;
-    const facts = detail.facts.length
-      ? `<div class="sheet-section">
-          <div class="sheet-section-title">${this.escape(detail.factsTitle)}</div>
-          <div class="fact-grid">
-            ${detail.facts.map((fact) => this.renderFact(fact)).join("")}
-          </div>
-        </div>`
-      : "";
-    const after = detail.afterAction
-      ? `<div class="sheet-section">
-          <div class="sheet-section-title">${this.escape(detail.afterActionTitle)}</div>
-          <div class="sheet-copy-block">${this.escape(detail.afterAction)}</div>
-          ${detail.tracking ? `<div class="tracking-line">${this.escape(detail.tracking)}</div>` : ""}
-        </div>`
-      : "";
-    const timeline = detail.timeline.length
-      ? `<div class="sheet-section">
-          <div class="sheet-section-title">${this.escape(detail.timelineTitle)}</div>
-          <div class="sheet-timeline">
-            ${detail.timeline.map((step) => `
-              <div class="timeline-step">
-                <div class="timeline-dot" aria-hidden="true"></div>
-                <div>${this.escape(this.detailLine(step))}</div>
-              </div>
-            `).join("")}
-          </div>
-        </div>`
-      : "";
+    const annualRecord = item.record?.kind === "annual_cycle";
+    const titleParts = annualRecord ? item.title.split(" · ") : [];
+    const title = titleParts.length > 1 ? titleParts.slice(1).join(" · ") : item.title;
+    const context = titleParts.length > 1 ? titleParts[0] : item.id.startsWith("record:") ? (item.source_label || "").split(" · ")[0] : item.group || "";
+    const dateLine = this.parseDate(item.date) && !["active", "watch"].includes(item.state)
+      ? `${item.due_prefix || "Due"} ${this.formatDate(item.date)}` : "";
+    const facts = detail.essentialFacts.map(fact => this.renderFact(fact)).join("");
+    const actions = this.renderSheetActions(item);
+    const supporting = [
+      detail.supportingSummary ? `<p>${this.escape(detail.supportingSummary)}</p>` : "",
+      detail.supportingFacts.length ? `<div class="fact-grid">${detail.supportingFacts.map(fact => this.renderFact(fact)).join("")}</div>` : "",
+      detail.afterAction ? `<p>${this.escape(detail.afterAction)}</p>` : "",
+      detail.tracking ? `<p>${this.escape(detail.tracking)}</p>` : "",
+      detail.timeline.length ? `<ol class="sheet-history">${detail.timeline.map(step => `<li>${this.escape(this.detailLine(step))}</li>`).join("")}</ol>` : "",
+      detail.source ? `<p class="sheet-source">${this.escape(detail.source)}${detail.checkedAt ? ` · Checked ${this.escape(this.formatDate(detail.checkedAt))}` : ""}</p>` : ""
+    ].join("");
     return `
       <div class="sheet-backdrop" data-detail-backdrop>
         <article class="detail-sheet" data-detail-sheet tabindex="-1" role="dialog" aria-modal="true" aria-label="${this.escapeAttr(item.title)} details">
-          <div class="sheet-header">
-            <div class="sheet-mark">${this.renderMark(item)}</div>
+          <header class="sheet-header">
             <div class="sheet-copy">
-              <div class="sheet-title-line">
-                <div class="sheet-title">${this.escape(item.title)}</div>
-                <div class="pill ${this.escapeAttr(stateClass)}">${this.escape(stateLabel)}</div>
-              </div>
-              <div class="sheet-subtitle">${this.escape(item.id.startsWith("record:") ? (item.source_label || "Owning record") : `${item.group || "House"} · ${this.metaLine(item) || "Current notice"}`)}</div>
+              ${context ? `<div class="sheet-context">${this.escape(context)}</div>` : ""}
+              <div class="sheet-title">${this.escape(title)}</div>
+              ${dateLine ? `<div class="sheet-date">${this.escape(dateLine)}</div>` : ""}
             </div>
-            <button class="sheet-close" data-close-detail aria-label="Close details"><ha-icon icon="mdi:close"></ha-icon></button>
-          </div>
+            <button class="sheet-close" data-close-detail aria-label="Close details"><span aria-hidden="true">×</span></button>
+          </header>
           <div class="sheet-body" data-sheet-body>
-            <div class="sheet-section">
-              <div class="sheet-section-title">${this.escape(detail.summaryTitle)}</div>
-              <div class="sheet-summary">${this.escape(detail.summary)}</div>
-            </div>
-            ${facts}
-            ${after}
-            ${timeline}
-            <div class="sheet-actions">
-              ${this.renderSheetActions(item)}
-            </div>
+            ${detail.summary ? `<p class="sheet-summary">${this.escape(detail.summary)}</p>` : ""}
+            ${facts ? `<div class="sheet-essentials">${facts}</div>` : ""}
+            ${detail.note ? `<p class="sheet-note">${this.escape(detail.note)}</p>` : ""}
+            ${actions ? `<div class="sheet-actions">${actions}</div>` : ""}
+            ${supporting ? `<details class="sheet-more" data-extra-detail="${this.escapeAttr(item.id)}" ${this._detailMoreOpen.has(item.id) ? "open" : ""}>
+              <summary>More details</summary><div class="sheet-supporting">${supporting}</div>
+            </details>` : ""}
           </div>
         </article>
       </div>
@@ -1232,23 +1269,66 @@ class HouseNoticesCard extends HTMLElement {
 
   noticeDetail(item) {
     const raw = item.details && typeof item.details === "object" ? item.details : {};
-    const summary = raw.summary || item.narrative || this.metaLine(item) || "This notice needs a quick look.";
-    const fallbackFacts = [
-      this.metaLine(item),
-      item.group ? `Group: ${item.group}` : "",
-    ].filter(Boolean);
-    const facts = Array.isArray(raw.facts) ? raw.facts.filter((fact) => this.detailLine(fact)) : fallbackFacts;
-    return {
-      summary,
-      summaryTitle: raw.summary_title || raw.summaryTitle || "What this means",
-      facts,
-      factsTitle: raw.facts_title || raw.factsTitle || raw.why_title || raw.whyTitle || "Why now",
-      afterAction: raw.after_action || raw.afterAction || "",
-      afterActionTitle: raw.after_action_title || raw.afterActionTitle || "What happens next",
-      tracking: raw.tracking || "",
-      timeline: Array.isArray(raw.timeline) ? raw.timeline.filter((step) => this.detailLine(step)) : [],
-      timelineTitle: raw.timeline_title || raw.timelineTitle || "Timeline",
+    const id = item.id.replace(/^record:/, "");
+    // These are task instructions, not copied record facts. Dates, amounts,
+    // completion and current conditions continue to come from the live item.
+    const briefs = {
+      "garden-planning-2027":"Choose what to grow and check seeds and supplies.",
+      "wine-rating-plate":"Photograph the model and serial number on the rating plate.",
+      "wine-warranty":"Review the wine cave’s parts and labor coverage.",
+      "robison-oil-tune":"Schedule the annual boiler tune-up with Robison.",
+      "robison-oil-price":"Compare the next heating oil plan with Robison.",
+      "northwest-roth-registered-agent-renewal-2027":"Review the renewal terms before the current service ends.",
+      "bonticou-real-assets-ny-biennial-2027":"File the biennial statement in New York’s portal.",
+      "piano-tuning":"Book the next piano tuning.",
+      "dryer-vent-cleaning":"Arrange a dryer vent cleaning.",
+      "dehumidifier-air-filter":"Clean the dehumidifier’s air filter."
     };
+    let summary = raw.brief_summary || raw.summary || item.narrative || "";
+    if (!item.record) {
+      if (id.startsWith("nwp-parking-pass-")) summary = "Apply for the next parking pass before this one expires.";
+      else if (id.startsWith("bonticou-de-franchise-tax-")) summary = "Pay the annual Delaware LLC tax through the state portal.";
+      else if (id.startsWith("casey-winston-wy-annual-report-")) summary = "File the annual report through Wyoming’s portal.";
+      else if (id.startsWith("garbage-recycling-")) summary = item.narrative || summary;
+      else if (id.startsWith("dehumidifier-air-filter-")) summary = briefs["dehumidifier-air-filter"];
+      else if (briefs[id]) summary = briefs[id];
+      else if (["ting-watch", "away-security", "environment-guard"].includes(id)) summary = item.narrative || summary;
+    }
+    const facts = Array.isArray(raw.facts) ? raw.facts.filter(fact => this.detailLine(fact)) : [];
+    // Keep identifiers needed by the destination and consequential fees or
+    // safety conditions visible. Provenance and routine history are optional.
+    const declared = Array.isArray(raw.essential_facts) ? raw.essential_facts.filter(fact => this.detailLine(fact)) : [];
+    const required = facts.filter(fact => this.factCopyValue(fact) || /^(?:Next tax year|Tax year|State fee|License tax|Fee|Amount|Warning|Hazard status|Your garage door path|Garage camera):/i.test(this.detailLine(fact)));
+    const essentialLines = new Set();
+    const essentialFacts = [...declared, ...required].filter(fact => {
+      const line = this.detailLine(fact);
+      if (essentialLines.has(line)) return false;
+      essentialLines.add(line);
+      return true;
+    });
+    const repeatedDate = value => {
+      if (!this.parseDate(item.date)) return false;
+      const line = this.friendlyDates(this.detailLine(value));
+      return /^(?:Next deadline|Cycle deadline|Actual deadline|Next cycle due|Deadline|Due|Expiration|Current expiration|Expires): /i.test(line)
+        && line.slice(line.indexOf(": ") + 2) === this.formatDate(item.date);
+    };
+    let note = raw.note || "";
+    if (!note && !item.record && id === "ting-watch") note = "Open Ting for guidance. This alert cannot shut off power.";
+    if (!note && !item.record && id === "away-security") note = "Garage closing checks the camera, nearby motion and the door path first.";
+    if (!note && !item.record && id.startsWith("nwp-parking-pass-")) note = "Mark replaced only after the new pass is confirmed.";
+    return {
+      summary:this.friendlyDates(summary), essentialFacts, note,
+      supportingSummary:raw.summary && raw.summary !== summary ? this.friendlyDates(raw.summary) : "",
+      supportingFacts:facts.filter(fact => !essentialLines.has(this.detailLine(fact)) && !repeatedDate(fact)),
+      afterAction:raw.after_action || raw.afterAction || "",
+      tracking:raw.tracking || "",
+      timeline:Array.isArray(raw.timeline) ? raw.timeline.filter(step => this.detailLine(step) && !repeatedDate(step)) : [],
+      source:raw.source || "", checkedAt:raw.checked_at || ""
+    };
+  }
+
+  friendlyDates(text) {
+    return String(text || "").replace(/\b\d{4}-\d{2}-\d{2}\b/g, date => this.formatDate(date));
   }
 
   renderSheetActions(item) {
@@ -1257,7 +1337,7 @@ class HouseNoticesCard extends HTMLElement {
       .map((action, index) => `<button class="${index === 0 ? "primary" : ""}" data-action-for="${this.escapeAttr(item.id)}" data-action-index="${index}">${this.escape(action.label || "Done")}</button>`)
       .join("");
     const open = item.url ? `<button data-open="${this.escapeAttr(item.url)}">Open page</button>` : "";
-    return actionButtons || open ? `${actionButtons}${open}` : `<button data-close-detail>Close</button>`;
+    return `${actionButtons}${open}`;
   }
 
   detailLine(value) {
@@ -1396,6 +1476,7 @@ class HouseNoticesCard extends HTMLElement {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         this._detailItemId = button.getAttribute("data-detail-for");
+        this._detailMoreOpen.delete(this._detailItemId);
         this.render();
         window.requestAnimationFrame(() => this.shadowRoot.querySelector("[data-detail-sheet]")?.focus());
       });
@@ -1405,6 +1486,13 @@ class HouseNoticesCard extends HTMLElement {
         event.stopPropagation();
         this._detailItemId = null;
         this.render();
+      });
+    });
+    this.shadowRoot.querySelectorAll("[data-extra-detail]").forEach((details) => {
+      details.addEventListener("toggle", () => {
+        const id = details.getAttribute("data-extra-detail");
+        if (details.open) this._detailMoreOpen.add(id);
+        else this._detailMoreOpen.delete(id);
       });
     });
     this.shadowRoot.querySelectorAll("[data-copy-value]").forEach((button) => {
@@ -1422,11 +1510,6 @@ class HouseNoticesCard extends HTMLElement {
     });
     this.shadowRoot.querySelectorAll("[data-detail-sheet]").forEach((sheet) => {
       sheet.addEventListener("click", (event) => event.stopPropagation());
-      sheet.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") return;
-        this._detailItemId = null;
-        this.render();
-      });
     });
     this.shadowRoot.querySelectorAll("[data-action-for]").forEach((button) => {
       button.addEventListener("click", (event) => {

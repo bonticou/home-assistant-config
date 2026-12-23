@@ -4,6 +4,27 @@ Notification and task details should be designed surfaces, not raw Home
 Assistant entity popups. A person opening "Details" is asking what the home
 knows, why it matters now, and what should happen next.
 
+## Brief first — December 23, 2026
+
+Trevor rejected the dense, report-like popup in his phone screenshot and asked
+that the correction apply across these popups. The shared Notes sheet now opens
+with a short title, one useful date, a brief explanation and the relevant action.
+Avoid stock headings such as “On record,” “What happens next” and “Timeline” on
+every note. Do not repeat the deadline in a paragraph, fact row and timeline.
+
+Keep safety instructions, consequential fees and identifiers needed at the
+destination in the first view. Put attribution, original owner quotes, source
+check dates, extra facts and reminder mechanics under **More details**, closed
+initially. This disclosure is optional; short notices do not need one. Preserve
+the user's place when live data rerenders an open sheet. Use the top close
+control; do not add a second full-width Close button below a non-actionable note.
+
+Write a note for a person to read in a few seconds. Retain material uncertainty
+in that brief; a short presentation must not imply a payment, filing or receipt
+has been verified when it has not. Full provenance remains in the owning record.
+This is the default for all Notes detail popups, including saved records,
+maintenance, deadlines, routine care and live safety notices.
+
 ## Core rule
 
 Do not send reminder, task, or workflow "Details" actions to HA `more-info`
@@ -23,7 +44,7 @@ menu, not a mandatory template. The surface should answer the things a person
 would naturally wonder about that specific notice, and omit sections that would
 feel forced.
 
-For actionable reminders and guardrails, usually include:
+For actionable reminders and guardrails, consider:
 
 - What this means: one plain-language explanation of the situation.
 - Why now: the facts, dates, thresholds, or rule that triggered the notice.
@@ -76,22 +97,26 @@ Notice items in `sensor.house_notice_timeline` may include:
 - `show_in_upcoming`: true when an action-window item should still appear in
   Upcoming by its real `date`.
 - `details.summary`: calm explanation of the notice.
-- `details.summary_title`: optional section label for the summary; defaults to
-  `What this means`.
+- `details.brief_summary`: optional authored first-view explanation; a longer
+  `summary` remains available under More details. Current named tasks also have
+  concise display instructions in the shared component; facts still come from
+  the live item.
+- `details.note`: a short qualification or safety instruction in the first view.
+- `details.essential_facts`: facts that must appear before the disclosure. The
+  component also retains copyable identifiers, named fees and safety warnings
+  there. Do not put safety-critical information only in supporting copy.
 - `details.facts`: short facts or thresholds that justify the notice. Set this
   to an empty list when a notice should not show a facts section.
   Fact entries may be strings or objects such as
   `{'label': 'DE file no.', 'value': '6672495', 'copy_value': '6672495'}`
   when the detail sheet should show a small copy control.
-- `details.facts_title`: optional section label for facts; defaults to
-  `Why now`.
 - `details.after_action`: what changes after the primary action.
-- `details.after_action_title`: optional section label for after-action copy;
-  defaults to `What happens next`.
 - `details.tracking`: what the home will continue watching.
 - `details.timeline`: optional concise timeline entries when history matters.
-- `details.timeline_title`: optional section label for the timeline; defaults
-  to `Timeline`.
+
+Legacy section-title fields may remain in source items but no longer create a
+stack of headings. After-action copy, tracking and history are supporting detail,
+unless a material warning also needs to be repeated briefly in `note`.
 
 When details are missing, the UI may fall back to the notice narrative, due
 metadata, group, and existing actions. Fallbacks are acceptable for generic

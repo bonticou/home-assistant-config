@@ -222,6 +222,8 @@ before changing chart values again.
 
 # Notification Style
 
+Trevor’s December 23 popup correction: keep every Notes detail sheet brief and human. Lead with the useful date, a short explanation and the relevant action. Keep safety guidance and necessary fees/identifiers visible; put provenance, history and reminder mechanics behind More details. Avoid repeated dates, stock report headings and duplicate Close buttons. Preserve material uncertainty. Apply this across the shared popup renderer, not only the Delaware example; see `docs/notification-detail-surfaces.md`.
+
 Trevor's December 23, 2026 direction: Notes from the desk is a **living record**
 connected to House Manager and his conversations with Eames. A confirmed update
 belongs in its owning record once; linked HA reminders must reflect that update

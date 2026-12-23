@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 23: Brief, human Notes popups](2026-12-23-notes-popup-density.md): shared brief-first sheets, optional supporting detail, readable phone layout and visible actions/safety guidance.
+
 - [December 23: Delaware tax cycle and owner-action reconciliation](2026-12-23-delaware-cycle-reconciliation.md)
 
 - [2026-12-23 Living record reminders](2026-12-23-living-record-reminders.md): House/Estate source-bound follow-through, exact annual cycles and property-tax installments; deployed and data-verified, native Eames handoff and fresh-browser QA remain open.
