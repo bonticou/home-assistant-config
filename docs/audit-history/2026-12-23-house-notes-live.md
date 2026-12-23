@@ -181,3 +181,27 @@ Safari window at two zoom levels; their baseline and left inset now match.
 This was browser verification, not a physical iPhone check. Restored normal
 zoom and closed the temporary review window, preserving the user's original
 window and tabs. Reminder behavior and the selected Hello artwork are unchanged.
+
+## Notes from the desk naming decision
+
+Trevor clarified that this page covers house, estate and entity matters, then
+selected **Notes from the desk** as the heading and **Notes** as the navigation
+tab. This supersedes the earlier House notes choice. Updated the configured and
+default page title, mobile tab label, dashboard view title and three return links
+(“‹ Notes”). Existing typography, placement, Hello artwork, routes and behavior
+remain. Updated the current handoff document's display name.
+
+Deployment `48a2b44ac19043eb983e69f11df8a35f` applied four scoped files from
+verified live baselines. JavaScript syntax, dashboard YAML and whitespace checks
+passed; live configuration was valid, with no reload or restart. Independent
+readbacks matched all four prepared hashes. Active Resources now use notice card
+v54 and navigation v12. Live Safari confirmed the heading, Notes tab and return
+link. The temporary window was closed and normal zoom restored.
+
+Trevor also requested icon options. Prepared conversation-only Folded note,
+Notebook and Inbox previews with the selected labels. The existing navigation
+paths and original Hello asset were reused; new icons use the same restrained
+line weight and selected treatment, following the shared guide's consistency
+and scarce-emphasis rules. Verified all three carousel variants in Safari.
+These icon options have not been deployed; the live tab retains its bell until
+a new icon is chosen. No physical iPhone verification was performed.

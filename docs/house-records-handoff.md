@@ -1,7 +1,7 @@
-# House notes and the Eames handoff
+# Notes from the desk and the Eames handoff
 
 House Manager owns source documents, attributed owner answers and service facts.
-Home Assistant owns the implemented reminder dates and home behavior. House notes
+Home Assistant owns the implemented reminder dates and home behavior. Notes from the desk
 is a compact projection of those records, with a verified or pending outcome.
 
 ## Filing to reminder

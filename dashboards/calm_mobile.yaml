@@ -3028,14 +3028,14 @@ views:
           entity: camera.mechanical_room_high_resolution_channel
           cameras: *home_camera_list
 
-  - title: Notification center
+  - title: Notes
     path: notices
     icon: mdi:bell-outline
     type: masonry
     cards:
       - type: custom:house-notices-card-v2
         show_title: true
-        title: House notes
+        title: Notes from the desk
         timeline_entity: sensor.house_notice_timeline
         history_entity: sensor.house_notice_history
 

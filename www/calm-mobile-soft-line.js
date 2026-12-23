@@ -14,7 +14,7 @@ const plaqueNumerals = "M129 4H98C93 4 91 8 88 12L12 114C8 120 3 126 2 132L1 141
 
 const labels = {
   home: "Home",
-  notices: "Alerts",
+  notices: "Notes",
   lights: "Lights",
   water: "Water",
   irrigation: "Irrigation",
