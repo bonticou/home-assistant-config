@@ -7,8 +7,8 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 | Thing | Count |
 | --- | --- |
 | Configured retention | 30 days |
-| Entities reviewed | 2632 |
-| Recorder candidates | 1611 |
+| Entities reviewed | 2634 |
+| Recorder candidates | 1613 |
 | Excluded by Recorder config | 664 |
 | Disabled in registry | 357 |
 | Low stateful-need candidates | 175 |
@@ -23,15 +23,18 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 
 ### Environment overview history use
 
-The Environment overview uses one filtered, attribute-free 24-hour Recorder
-request for its nine temperature sparklines, only when the Environment popup is open. Results
-are cached for five minutes; pending requests are deduplicated. Room details
-request only that room's temperature/humidity entities, with explicit
-24-hour, 7-day and 30-day windows. Local Flo histories load only on opening a
-local detail. Invalid states break lines; pixel-bucket reduction preserves
-extrema. No retention, exclusion or recording policy changed. Kitchen's three
-windows and overview sparklines rendered against live history. This is frontend
-history-response evidence, not a Recorder database row-count audit.
+The Environment overview requests one filtered, attribute-free 24-hour history
+for nine temperature sparklines when opened. Opening a room loads its visible
+range first, then warms one 30-day response for that room's temperature/humidity.
+The same response supplies the 7-day window and later 24-hour views; clipping
+preserves only the last state before each boundary. No other room is preloaded.
+Local Flo history remains scoped to the local detail opened. Five-minute caches,
+covering-request deduplication and failure throttling bound repeat work. Closing
+or changing rooms cancels warming that has not started. Swipe changes 24h/7d/30d;
+vertical scrolling and pinch zoom remain available. Invalid states break lines,
+and pixel-bucket reduction preserves extrema. Recording policy is unchanged.
+Inventory regeneration used the current live configuration, without a database
+copy; row counts and frequency remain unmeasured.
 
 ## Current Recorder Config
 
@@ -53,7 +56,7 @@ history-response evidence, not a Recorder database row-count audit.
 | signal_quality_diagnostic | 2 | 2 | 0 | 0 |  |  |
 | event_or_safety_history | 433 | 0 | 0 | 433 |  |  |
 | operational_state_history | 422 | 0 | 422 | 0 |  |  |
-| uncategorized | 412 | 0 | 0 | 0 |  |  |
+| uncategorized | 414 | 0 | 0 | 0 |  |  |
 | physical_timeseries | 97 | 0 | 0 | 97 |  |  |
 | infrastructure_or_camera_misc | 72 | 0 | 72 | 0 |  |  |
 
@@ -66,7 +69,7 @@ history-response evidence, not a Recorder database row-count audit.
 | automation | 191 | 14 | 177 | 0 | 0 |  |
 | script | 154 | 10 | 144 | 0 | 0 |  |
 | input_datetime | 92 | 5 | 0 | 13 | 74 |  |
-| switch | 86 | 8 | 0 | 67 | 11 |  |
+| switch | 88 | 8 | 0 | 67 | 13 |  |
 | device_tracker | 74 | 0 | 74 | 0 | 0 |  |
 | input_boolean | 46 | 2 | 0 | 8 | 36 |  |
 | light | 42 | 0 | 3 | 2 | 37 |  |

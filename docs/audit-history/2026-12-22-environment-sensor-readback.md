@@ -4,6 +4,9 @@ Current display correction: **Master** replaces Primary Bedroom. Focus outlines,
 the redundant Temperature & humidity heading and its divider/gap were removed.
 See the [popup correction and live verification](2026-12-22-popup-focus-and-environment-spacing.md).
 
+Room charts now support swipe navigation and scoped preloading through resource
+v5; see [chart navigation and verification](2026-12-22-environment-chart-navigation.md).
+
 ## Scope and evidence
 
 Trevor requested live verification of environmental entities, including cameras,
