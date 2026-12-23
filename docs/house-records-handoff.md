@@ -1,0 +1,117 @@
+# House notes and the Eames handoff
+
+House Manager owns source documents, attributed owner answers and service facts.
+Home Assistant owns the implemented reminder dates and home behavior. House notes
+is a compact projection of those records, with a verified or pending outcome.
+
+## Filing to reminder
+
+The existing local `runtime/project_records/intake.py` completion path in Ames
+commits the canonical filing, releases its worker lock, then invokes
+`house_sync.py`. Repeating completion also resumes an interrupted reminder sync.
+HA failure does not undo a completed filing. Stop and the existing exact-scope
+intake qualification checks still apply.
+
+The piano adapter reads `last_tuned` and `next_tuning_due` from the canonical piano
+record, checks the record and original-source hashes, preserves an immutable
+revision intent and reconciles the existing date helper. It does not use the
+email arrival date or call a “done today” script. A duplicate verifies the same
+dates. An older service date cannot replace a newer record or helper date.
+Unavailable helpers, contradictory cadence, unexpected derived dates and failed
+delivery remain pending or need review. A corrected earlier date needs deliberate
+reconciliation rather than silently overriding the stale-date guard.
+
+The receiver supports only `piano_tuning`, `dryer_vent_cleaning`, and a display-only
+`record` type. The first two map to fixed maintenance date helpers and existing
+365-day due calculations. Records cannot supply arbitrary entities, actions,
+URLs, paths or financial operations. A paid receipt does not authorize payment,
+and payment does not establish permit issuance or warranty activation.
+
+For other records, the filing task may supply up to three reviewed `house_notes`
+projections in its normal completion request. Each names a `record_path` included
+in that same verified canonical manifest. The helper binds the projection to its
+source hash and computes the revision. Example shape:
+
+```json
+{
+  "house_notes": [{
+    "record_path": "<absolute canonical House record path>",
+    "id": "water-heater-warranty",
+    "kind": "record",
+    "record_state": "waiting",
+    "title": "Water-heater warranty letter",
+    "source_label": "House Manager · oil heat system",
+    "summary": "Registration is confirmed; the paper letter is still to file.",
+    "facts": ["Manufacturer confirmation is on record."],
+    "timeline": []
+  }]
+}
+```
+
+These are presentation facts supplied after source interpretation, not commands
+extracted from a vendor document. If a later filing changes a linked canonical
+record without providing a revised projection, its old summary is replaced with
+a visible request for reconciliation. An unmapped filing reports `not_mapped`;
+it must not be described as a reminder update.
+
+## Home Assistant actions back to House
+
+Existing completion actions append to the durable HA action-stamp journal.
+Piano completion now journals first and stops with an error if that write fails.
+The existing SSH-only bridge exposes pending events and accepts acknowledgment
+only for existing event IDs accompanied by canonical receipt hashes.
+
+An authorized **foreground** House filing reconciles up to three existing action
+receipts after completion. A foreground House review can also run
+`runtime/project_records/house_sync.py --reconcile-actions` in Ames. It is an
+on-demand, bounded operation, with no mailbox scan, new Mac schedule or polling.
+Background filing does not add another batch of action records.
+
+Canonical receipts live in House Manager's `migration/home-assistant-actions/`.
+They preserve the action, cycle, actual timestamp and source. Routine action
+receipts stay out of Recent. They are attributed HA reports, not independent
+proof of payment, a vendor service or issuance. Piano completion also maintains
+a separately labeled owner-reported maintenance section in its asset record,
+preserving the documentary service section and prior bytes. Other action types
+are archived as attributed receipts; they do not rewrite financial or service
+records automatically. Replay is idempotent and acknowledgments are separate
+from the original HA journal.
+
+## Display and transport
+
+`helpers/templates/80-house-records.yaml` defines `sensor.house_records`. It is a
+restored event-driven display projection; receiver intent/revision history is
+durable in the admin app's private data, and local delivery outcomes have their
+own Ames journal. The card compares verified maintenance records with the live
+helper and due sensor so a later manual change cannot keep showing “checked.”
+This is a check of specific records, not a continuous connection heartbeat.
+
+The admin app adds four bounded operations over its existing authenticated SSH
+and local Unix socket: `records_sync`, `records_status`, `records_actions`, and
+`records_ack`. There is no new listener, credential, permission, generic API
+proxy or device caller. The documented CLI exposes these operations immediately;
+a previously loaded MCP tool catalog may require its normal reload to list them.
+
+Eames's supported inbound continuation of local tasks retains its December 13
+qualification. This implementation connects the filing helper on that path.
+A native Eames-initiated run of this new hook has not yet been witnessed. A
+contextual HA link that opens Eames with the item attached is not verified, and
+native mailbox arrival events/background processing remain independently
+unqualified. The page therefore directs receipts to the usual Eames conversation
+and never presents a copy/share operation as a successful send. HA action
+receipts wait for the next authorized foreground filing/review; they do not
+currently wake Eames on their own.
+
+## Verification and recovery
+
+Read the implementation audit in `audit-history/2026-12-23-house-notes-live.md`.
+Inspect the local delivery journal before retrying. Retry the same canonical
+filing/revision, not a newly invented intake ID or current-date completion.
+Use `records_status` to compare stored dates with live helpers and republish the
+projection. A successful file write or event submission alone is not sufficient:
+the receiver checks the derived reminder and then the displayed sensor value.
+
+Keep source originals, invoice details, private record paths and raw action
+journals outside this repository. UI resources are currently **storage-managed**:
+update the active Resources entry as well as the repo's reference URL. YAML
+resource text alone did not refresh the active card in this deployment.

@@ -1,0 +1,1213 @@
+# Household templates: environment
+- sensor:
+      - name: "Radon Level Status"
+        unique_id: radon_level_status
+        state: >
+          {% set r = states('sensor.basement_air_quality_radon') | float(0) %}
+          {% if r < 75 %}Good
+          {% elif r < 150 %}Fair
+          {% else %}Poor
+          {% endif %}
+        icon: mdi:radioactive
+
+- sensor:
+      - name: "wine_cave_dew_point"
+        unique_id: wine_cave_dew_point
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        state: >
+          {% set t = states('sensor.wine_temperature') | float(0) %}
+          {% set rh = states('sensor.wine_humidity') | float(0) %}
+          {% if t == 0 or rh == 0 %}
+            unknown
+          {% else %}
+            {% set tc = (t - 32) * 5 / 9 %}
+            {% set a = 17.27 %}
+            {% set b = 237.7 %}
+            {% set alpha = ((a * tc) / (b + tc)) + ((rh / 100) | log) %}
+            {% set dp_c = (b * alpha) / (a - alpha) %}
+            {{ ((dp_c * 9 / 5) + 32) | round(1) }}
+          {% endif %}
+
+      # ── Absolute Humidity g/m³ ────────────────────────────
+      # Why it matters: RH is relative to temperature. When your
+      # compressor cools the air, RH rises even if no moisture
+      # was added. Absolute humidity tracks real moisture content.
+      # Stable AH = stable environment. Drifting AH = real change.
+
+- sensor:
+      - name: "wine_cave_absolute_humidity"
+        unique_id: wine_cave_absolute_humidity
+        unit_of_measurement: "g/m³"
+        state_class: measurement
+        state: >
+          {% set t = states('sensor.wine_temperature') | float(0) %}
+          {% set rh = states('sensor.wine_humidity') | float(0) %}
+          {% if t == 0 or rh == 0 %}
+            unknown
+          {% else %}
+            {% set tc = (t - 32) * 5 / 9 %}
+            {% set tk = tc + 273.15 %}
+            {% set es = 6.112 * (2.71828 ** ((17.67 * tc) / (tc + 243.5))) %}
+            {{ ((es * rh * 2.1674) / tk) | round(2) }}
+          {% endif %}
+
+      # ── Storage Status ────────────────────────────────────
+      # Red-wine storage: aim near 55°F; preferred storage band is
+      # 53–57°F / 55–70% RH. These are house monitoring choices,
+      # not hard wine-damage limits. A target excursion is only
+      # visible in Details; Needs attention requires a sustained alert.
+      # Keep legacy states for consumers; display_label owns UI wording.
+
+- sensor:
+      - name: "wine_cave_status"
+        unique_id: wine_cave_status
+        state: >
+          {% set t = states('sensor.wine_temperature') | float(0) %}
+          {% set rh = states('sensor.wine_humidity') | float(0) %}
+          {% if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') %}
+            Unavailable
+          {% elif not is_number(states('sensor.wine_temperature')) or not is_number(states('sensor.wine_humidity')) %}
+            Unknown
+          {% elif is_state('binary_sensor.wine_cave_actionable_alert', 'on') %}
+            Critical
+          {% elif t < 53 or t > 57 or rh < 55 or rh > 70
+            or is_state('binary_sensor.wine_cave_drift_alert', 'on')
+            or is_state('binary_sensor.wine_cave_cooling_cycle', 'on') %}
+            Warning
+          {% else %}
+            Optimal
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') %}mdi:wifi-alert
+          {% elif not is_number(states('sensor.wine_temperature')) or not is_number(states('sensor.wine_humidity')) %}mdi:clock-outline
+          {% elif is_state('binary_sensor.wine_cave_actionable_alert', 'on') %}mdi:alert-circle-outline
+          {% else %}mdi:glass-wine{% endif %}
+        attributes:
+          temperature_min: 53
+          temperature_max: 57
+          humidity_min: 55
+          humidity_max: 70
+          display_label: >-
+            {% if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') %}Sensor unavailable
+            {% elif not is_number(states('sensor.wine_temperature')) or not is_number(states('sensor.wine_humidity')) %}Waiting for readings
+            {% elif is_state('binary_sensor.wine_cave_actionable_alert', 'on') %}Needs attention
+            {% else %}Stable{% endif %}
+          detail: >-
+            {% if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') %}
+              Wine cave readings have been unavailable. Check the sensor connection; storage conditions cannot be confirmed.
+            {% elif not is_number(states('sensor.wine_temperature')) or not is_number(states('sensor.wine_humidity')) %}
+              Waiting for fresh temperature and humidity readings. A sustained outage will need attention.
+            {% elif is_state('binary_sensor.wine_cave_temp_high_alert', 'on') %}
+              Temperature stayed above 60°F for at least 15 minutes. Check the door, power and cabinet setting; this clears after 10 minutes back in range.
+            {% elif is_state('binary_sensor.wine_cave_temp_low_alert', 'on') %}
+              Temperature stayed below 50°F for at least 15 minutes. Check the cabinet setting and sensor; this clears after 10 minutes back in range.
+            {% elif is_state('binary_sensor.wine_cave_condensation_risk', 'on') %}
+              Humidity has kept the calculated dew point close to air temperature. Check for actual moisture on bottles or labels; this is a risk estimate, not a surface measurement.
+            {% elif is_state('binary_sensor.wine_cave_moisture_anomaly', 'on') %}
+              Humidity stayed above 75% or an unusually dry condition persisted for at least 15 minutes. Check the door seal, humidity cartridge and bottles for moisture; this clears after 30 minutes of recovery.
+            {% elif is_state('binary_sensor.wine_cave_drift_alert', 'on') %}
+              The recent average has shifted from the cellar baseline. Monitoring the trend; the sustained temperature and moisture protections remain active.
+            {% elif is_state('binary_sensor.wine_cave_cooling_cycle', 'on') %}
+              Humidity is low or recovering while temperature is in range. Monitoring recovery; a prolonged dip still triggers the existing reminder.
+            {% elif (states('sensor.wine_temperature') | float(0)) < 53
+              or (states('sensor.wine_temperature') | float(0)) > 57
+              or (states('sensor.wine_humidity') | float(0)) < 55
+              or (states('sensor.wine_humidity') | float(0)) > 70 %}
+              Outside the usual storage band. Monitoring duration and moisture behavior before calling for action; a brief fluctuation alone is not an alert.
+            {% else %}
+              Good conditions for storing the red-wine collection. Aim near 55°F; the preferred band is 53–57°F and 55–70% humidity. Sustained temperature, moisture and sensor problems still need attention.
+            {% endif %}
+
+      # ── Temp Excursion Flag ───────────────────────────────
+      # Informational departure from the monitoring band; not an alert.
+
+- sensor:
+      - name: "wine_cave_temp_excursion"
+        unique_id: wine_cave_temp_excursion
+        unit_of_measurement: ""
+        availability: >
+          {{ is_number(states('sensor.wine_temperature')) }}
+        state: >
+          {% set t = states('sensor.wine_temperature') | float(0) %}
+          {{ 1 if (t < 53 or t > 57) else 0 }}
+
+      # ── RH Excursion Flag ─────────────────────────────────
+
+- sensor:
+      - name: "wine_cave_rh_excursion"
+        unique_id: wine_cave_rh_excursion
+        unit_of_measurement: ""
+        availability: >
+          {{ is_number(states('sensor.wine_humidity')) }}
+        state: >
+          {% set rh = states('sensor.wine_humidity') | float(0) %}
+          {{ 1 if (rh < 55 or rh > 70) else 0 }}
+
+- sensor:
+      - name: "wine_temp_24h_mean"
+        unique_id: wine_temp_24h_mean
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_temperature_24h_stats')) }}
+        state: >
+          {{ states('sensor.wine_temperature_24h_stats') | float(0) | round(1) }}
+
+- sensor:
+      - name: "wine_humidity_24h_mean"
+        unique_id: wine_humidity_24h_mean
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_humidity_24h_stats')) }}
+        state: >
+          {{ states('sensor.wine_humidity_24h_stats') | float(0) | round(1) }}
+
+- sensor:
+      - name: "wine_cave_dew_point_margin"
+        unique_id: wine_cave_dew_point_margin
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_temperature'))
+             and is_number(states('sensor.wine_cave_dew_point')) }}
+        state: >
+          {{ ((states('sensor.wine_temperature') | float(0))
+            - (states('sensor.wine_cave_dew_point') | float(0))) | round(1) }}
+
+- sensor:
+      - name: "wine_cave_absolute_humidity_24h_delta"
+        unique_id: wine_cave_absolute_humidity_24h_delta
+        unit_of_measurement: "g/m³"
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_cave_absolute_humidity'))
+             and is_number(states('sensor.wine_cave_absolute_humidity_24h_stats')) }}
+        state: >
+          {{ ((states('sensor.wine_cave_absolute_humidity') | float(0))
+            - (states('sensor.wine_cave_absolute_humidity_24h_stats') | float(0))) | round(2) }}
+
+- sensor:
+      - name: "wine_cave_temp_24h_delta_7d"
+        unique_id: wine_cave_temp_24h_delta_7d
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_temperature_24h_stats'))
+             and is_number(states('sensor.wine_temperature_7d_stats')) }}
+        state: >
+          {{ ((states('sensor.wine_temperature_24h_stats') | float(0))
+            - (states('sensor.wine_temperature_7d_stats') | float(0))) | round(1) }}
+
+- sensor:
+      - name: "wine_cave_humidity_24h_delta_7d"
+        unique_id: wine_cave_humidity_24h_delta_7d
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.wine_humidity_24h_stats'))
+             and is_number(states('sensor.wine_humidity_7d_stats')) }}
+        state: >
+          {{ ((states('sensor.wine_humidity_24h_stats') | float(0))
+            - (states('sensor.wine_humidity_7d_stats') | float(0))) | round(1) }}
+
+- sensor:
+      - name: "Wine Cave Appliance Context"
+        unique_id: wine_cave_appliance_context
+        state: "eurocave-la-premiere-l-wine-cellar"
+        icon: mdi:file-cabinet
+        attributes:
+          appliance_slug: "eurocave-la-premiere-l-wine-cellar"
+          durable_record_path: "../house-manager/appliances/eurocave-la-premiere-l-wine-cellar.md"
+          source_manual_path: "../house-manager/appliances/sources/eurocave-la-premiere-l-wine-cellar/2026-04-26_eurocave_manual_la-premiere-user-manual.pdf"
+          source_rating_plate_path: "../house-manager/appliances/sources/eurocave-la-premiere-l-wine-cellar/2026-05-09_eurocave_rating-plate_photo.jpg"
+          source_quality_control_card_path: "../house-manager/appliances/sources/eurocave-la-premiere-l-wine-cellar/2026-07-19_eurocave_quality-control-card_photo.png"
+          manufacturer: "EuroCave"
+          model: "V-LAPREMIERE-L"
+          serial_number: "1001571294"
+          manufacture_date: "2025-11"
+          identity_confidence: "confirmed"
+          purchase_date: "{{ states('input_datetime.wine_cave_purchase_date') }}"
+          delivery_date: "{{ states('input_datetime.wine_cave_delivery_date') }}"
+          placed_in_service_date: "{{ states('input_datetime.wine_cave_placed_in_service_date') }}"
+          placed_in_service_note: "Approximate; house-manager preserves 2026-01-24 to 2026-01-25."
+          parts_labor_warranty_review_date: "{{ states('input_datetime.wine_cave_parts_labor_warranty_review') }}"
+          warranty_note: "Conservative purchase-date review; warranty start basis is still tracked in house-manager."
+
+- sensor:
+      - name: "Wine Cave Next Charcoal Filter Due"
+        unique_id: wine_cave_next_charcoal_filter_due
+        device_class: date
+        icon: mdi:air-filter
+        state: >
+          {% set last = states('input_datetime.wine_cave_last_charcoal_filter_check') %}
+          {% set last_ts = as_timestamp(last, 0) %}
+          {{ (last_ts + 31536000) | timestamp_custom('%Y-%m-%d', true) if last_ts > 0 else 'unknown' }}
+
+- sensor:
+      - name: "Wine Cave Next Cleaning Due"
+        unique_id: wine_cave_next_cleaning_due
+        device_class: date
+        icon: mdi:spray-bottle
+        state: >
+          {% set last = states('input_datetime.wine_cave_last_cabinet_cleaning') %}
+          {% set last_ts = as_timestamp(last, 0) %}
+          {{ (last_ts + 31536000) | timestamp_custom('%Y-%m-%d', true) if last_ts > 0 else 'unknown' }}
+
+- sensor:
+      - name: "Wine Cave Maintenance Status"
+        unique_id: wine_cave_maintenance_status
+        state: >
+          {% if not is_state('input_boolean.wine_cave_maintenance_enabled', 'on') %}
+            Off
+          {% elif is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') %}
+            Charcoal filter due
+          {% elif is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') %}
+            Cleaning due
+          {% elif not is_state('input_boolean.wine_cave_rating_plate_captured', 'on') %}
+            Serial pending
+          {% else %}
+            Current
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.wine_cave_maintenance_due', 'on') %}
+            mdi:calendar-alert
+          {% elif is_state('input_boolean.wine_cave_rating_plate_captured', 'off') %}
+            mdi:tag-outline
+          {% else %}
+            mdi:calendar-check-outline
+          {% endif %}
+
+- sensor:
+      - name: "Dehumidifier Air Filter Status"
+        unique_id: dehumidifier_air_filter_status
+        state: >
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set today_dt = strptime(today, '%Y-%m-%d') %}
+          {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+          {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+          {% set in_season = today_dt >= season_start and today_dt <= season_end %}
+          {% set snooze = states('input_datetime.dehumidifier_air_filter_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.dehumidifier_air_filter_notifications_enabled', 'on') %}
+            Off
+          {% elif snoozed %}
+            Snoozed
+          {% elif is_state('binary_sensor.dehumidifier_air_filter_due', 'on') %}
+            Due
+          {% elif not in_season %}
+            Off season
+          {% else %}
+            Scheduled
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.dehumidifier_air_filter_due', 'on') %}
+            mdi:air-filter
+          {% else %}
+            mdi:air-filter-check
+          {% endif %}
+        attributes:
+          cadence: Every other Friday at 7:00 AM during growing season, alternating with fertilizer Fridays.
+          first_due_date: "2026-06-12"
+          season_start: "{{ now().year ~ '-05-01' }}"
+          season_end: "{{ now().year ~ '-10-31' }}"
+          current_cycle: >
+            {% set anchor = strptime('2026-06-12', '%Y-%m-%d') %}
+            {% set today_dt = strptime(now().strftime('%Y-%m-%d'), '%Y-%m-%d') %}
+            {% set days = ((as_timestamp(today_dt) - as_timestamp(anchor)) / 86400) | int %}
+            {% if days >= 0 %}
+              {% set offset = days - (days % 14) %}
+              {{ (anchor + timedelta(days=offset)).strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          next_due_date: >
+            {% set anchor = strptime('2026-06-12', '%Y-%m-%d') %}
+            {% set today_dt = strptime(now().strftime('%Y-%m-%d'), '%Y-%m-%d') %}
+            {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+            {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+            {% set target = season_start if today_dt < season_start else today_dt %}
+            {% set days = ((as_timestamp(target) - as_timestamp(anchor)) / 86400) | int %}
+            {% if days < 0 %}
+              {% set candidate = anchor %}
+            {% else %}
+              {% set offset = days - (days % 14) %}
+              {% set candidate = anchor + timedelta(days=offset) %}
+              {% if candidate < target %}
+                {% set candidate = candidate + timedelta(days=14) %}
+              {% endif %}
+            {% endif %}
+            {% set last_done = states('input_datetime.dehumidifier_air_filter_last_done_at') %}
+            {% if last_done not in ['unknown', 'unavailable', 'none', ''] and last_done[:10] >= candidate.strftime('%Y-%m-%d') and today_dt >= candidate %}
+              {% set candidate = candidate + timedelta(days=14) %}
+            {% endif %}
+            {% if candidate <= season_end %}
+              {{ candidate.strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          last_done_at: >
+            {% set value = states('input_datetime.dehumidifier_air_filter_last_done_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] and value[:4] != '1970' else '' }}
+          snooze_until: >
+            {% set value = states('input_datetime.dehumidifier_air_filter_snooze_until') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] and value[:4] != '1970' else '' }}
+          last_notified_at: >
+            {% set value = states('input_datetime.dehumidifier_air_filter_last_notified_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] and value[:4] != '1970' else '' }}
+          last_notified_cycle: "{{ states('input_text.dehumidifier_air_filter_last_notified_cycle') }}"
+          notification_time: "07:00"
+
+- binary_sensor:
+      - name: "Dehumidifier Air Filter Due"
+        unique_id: dehumidifier_air_filter_due
+        state: >
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set today_dt = strptime(today, '%Y-%m-%d') %}
+          {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+          {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+          {% set anchor = strptime('2026-06-12', '%Y-%m-%d') %}
+          {% set days = ((as_timestamp(today_dt) - as_timestamp(anchor)) / 86400) | int %}
+          {% if days < 0 %}
+            false
+          {% else %}
+            {% set offset = days - (days % 14) %}
+            {% set cycle = anchor + timedelta(days=offset) %}
+            {% set cycle_date = cycle.strftime('%Y-%m-%d') %}
+            {% set last_done = states('input_datetime.dehumidifier_air_filter_last_done_at') %}
+            {% set snooze = states('input_datetime.dehumidifier_air_filter_snooze_until') %}
+            {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+               and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+            {{ is_state('input_boolean.dehumidifier_air_filter_notifications_enabled', 'on')
+               and today_dt >= season_start
+               and today_dt <= season_end
+               and cycle >= season_start
+               and cycle <= season_end
+               and last_done not in ['unknown', 'unavailable', 'none', '']
+               and last_done[:10] < cycle_date
+               and not snoozed }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:air-filter' if is_state('binary_sensor.dehumidifier_air_filter_due', 'on') else 'mdi:air-filter-check' }}
+
+- binary_sensor:
+      - name: "Wine Cave Charcoal Filter Due"
+        unique_id: wine_cave_charcoal_filter_due
+        state: >
+          {% set last = states('input_datetime.wine_cave_last_charcoal_filter_check') %}
+          {% set last_ts = as_timestamp(last, 0) %}
+          {% set snooze = states('input_datetime.wine_cave_charcoal_filter_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {{ last_ts > 0
+             and not snoozed
+             and (as_timestamp(now()) - last_ts) >= 31536000 }}
+        icon: >
+          {{ 'mdi:air-filter' if is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') else 'mdi:air-filter-check' }}
+
+- binary_sensor:
+      - name: "Wine Cave Cabinet Cleaning Due"
+        unique_id: wine_cave_cabinet_cleaning_due
+        state: >
+          {% set last = states('input_datetime.wine_cave_last_cabinet_cleaning') %}
+          {% set last_ts = as_timestamp(last, 0) %}
+          {% set snooze = states('input_datetime.wine_cave_cabinet_cleaning_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {{ last_ts > 0
+             and not snoozed
+             and (as_timestamp(now()) - last_ts) >= 31536000 }}
+        icon: >
+          {{ 'mdi:spray-bottle' if is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') else 'mdi:spray-bottle-variant' }}
+
+- binary_sensor:
+      - name: "Wine Cave Maintenance Due"
+        unique_id: wine_cave_maintenance_due
+        state: >
+          {{ is_state('input_boolean.wine_cave_maintenance_enabled', 'on')
+             and (is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on')
+             or is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on')) }}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.wine_cave_maintenance_due', 'on') else 'mdi:calendar-check-outline' }}
+
+- sensor:
+      - name: "Main Floor Humidity Avg"
+        unique_id: downstairs_humidity_avg
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >
+          {% set ns = namespace(values=[]) %}
+          {% if is_number(states('sensor.main_floor_humidity')) %}
+            {% set ns.values = ns.values + [states('sensor.main_floor_humidity') | float(0)] %}
+          {% endif %}
+          {% if is_number(states('sensor.main_floor_2_humidity')) %}
+            {% set ns.values = ns.values + [states('sensor.main_floor_2_humidity') | float(0)] %}
+          {% endif %}
+          {% if ns.values | count > 0 %}
+            {{ (ns.values | sum / (ns.values | count)) | round(1) }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Main Floor Outdoor Humidity"
+        unique_id: downstairs_outdoor_humidity
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >
+          {% set humidity = state_attr('weather.forecast_home', 'humidity') %}
+          {{ humidity | round(0) if humidity is number else 'unknown' }}
+
+- binary_sensor:
+      - name: "Wine Cave Sensor Unavailable"
+        unique_id: wine_cave_sensor_unavailable
+        state: >
+          {{ states('sensor.wine_temperature') in ['unknown', 'unavailable', 'none', '']
+             or states('sensor.wine_humidity') in ['unknown', 'unavailable', 'none', ''] }}
+        delay_on:
+          minutes: 10
+        delay_off:
+          minutes: 10
+        icon: >
+          {{ 'mdi:wifi-alert' if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') else 'mdi:wifi-check' }}
+
+- binary_sensor:
+      - name: "Wine Cave Cooling Cycle"
+        unique_id: wine_cave_cooling_cycle
+        availability: >
+          {{ is_number(states('sensor.wine_temperature'))
+             and is_number(states('sensor.wine_humidity')) }}
+        state: >
+          {% set temp = states('sensor.wine_temperature') | float(0) %}
+          {% set humidity = states('sensor.wine_humidity') | float(0) %}
+          {{ temp >= 50 and temp <= 60
+             and humidity >= 42
+             and humidity < 50 }}
+        delay_on:
+          minutes: 3
+        delay_off:
+          minutes: 15
+        icon: >
+          {{ 'mdi:snowflake-thermometer' if is_state('binary_sensor.wine_cave_cooling_cycle', 'on') else 'mdi:snowflake-off' }}
+
+- binary_sensor:
+      - name: "Wine Cave Cycle Settled"
+        unique_id: wine_cave_cycle_settled
+        availability: >
+          {{ is_number(states('sensor.wine_temperature'))
+             and is_number(states('sensor.wine_humidity')) }}
+        state: >
+          {% set temp = states('sensor.wine_temperature') | float(0) %}
+          {% set humidity = states('sensor.wine_humidity') | float(0) %}
+          {{ temp >= 50 and temp <= 60
+             and humidity >= 50
+             and humidity <= 75
+             and is_state('binary_sensor.wine_cave_sensor_unavailable', 'off')
+             and is_state('binary_sensor.wine_cave_temp_high_alert', 'off')
+             and is_state('binary_sensor.wine_cave_temp_low_alert', 'off')
+             and is_state('binary_sensor.wine_cave_condensation_risk', 'off') }}
+        delay_on:
+          minutes: 10
+        icon: >
+          {{ 'mdi:check-circle-outline' if is_state('binary_sensor.wine_cave_cycle_settled', 'on') else 'mdi:clock-outline' }}
+
+- binary_sensor:
+      - name: "Wine Cave Temp High Alert"
+        unique_id: wine_cave_temp_high_alert
+        availability: >
+          {{ is_number(states('sensor.wine_temperature')) }}
+        state: >
+          {{ (states('sensor.wine_temperature') | float(0)) > 60 }}
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 10
+        icon: >
+          {{ 'mdi:thermometer-high' if is_state('binary_sensor.wine_cave_temp_high_alert', 'on') else 'mdi:thermometer' }}
+
+- binary_sensor:
+      - name: "Wine Cave Temp Low Alert"
+        unique_id: wine_cave_temp_low_alert
+        availability: >
+          {{ is_number(states('sensor.wine_temperature')) }}
+        state: >
+          {{ (states('sensor.wine_temperature') | float(0)) < 50 }}
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 10
+        icon: >
+          {{ 'mdi:thermometer-low' if is_state('binary_sensor.wine_cave_temp_low_alert', 'on') else 'mdi:thermometer' }}
+
+- binary_sensor:
+      - name: "Wine Cave Moisture Anomaly"
+        unique_id: wine_cave_moisture_anomaly
+        availability: >
+          {{ is_number(states('sensor.wine_temperature'))
+             and is_number(states('sensor.wine_humidity')) }}
+        state: >
+          {% set temp = states('sensor.wine_temperature') | float(0) %}
+          {% set humidity = states('sensor.wine_humidity') | float(0) %}
+          {% set normal_dry_cycle = temp >= 50 and temp <= 60
+            and humidity >= 42
+            and humidity < 50 %}
+          {{ humidity < 42
+             or (humidity < 50 and not normal_dry_cycle)
+             or humidity > 75 }}
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 30
+        icon: >
+          {{ 'mdi:water-alert' if is_state('binary_sensor.wine_cave_moisture_anomaly', 'on') else 'mdi:water-check' }}
+
+- binary_sensor:
+      - name: "Wine Cave Condensation Risk"
+        unique_id: wine_cave_condensation_risk
+        availability: >
+          {{ is_number(states('sensor.wine_cave_dew_point_margin'))
+             and is_number(states('sensor.wine_humidity')) }}
+        state: >
+          {# Air/dew-point gap is a humidity proxy, not a measured cold surface.
+             Only flag risk above the house's 75% high-humidity check threshold. #}
+          {{ (states('sensor.wine_humidity') | float(0)) > 75
+             and (states('sensor.wine_cave_dew_point_margin') | float(99)) < 7 }}
+        delay_on:
+          minutes: 10
+        delay_off:
+          minutes: 20
+        icon: >
+          {{ 'mdi:water-thermometer-alert' if is_state('binary_sensor.wine_cave_condensation_risk', 'on') else 'mdi:water-thermometer' }}
+
+- binary_sensor:
+      - name: "Wine Cave Drift Alert"
+        unique_id: wine_cave_drift_alert
+        availability: >
+          {{ is_number(states('sensor.wine_cave_temp_24h_delta_7d'))
+             and is_number(states('sensor.wine_cave_humidity_24h_delta_7d')) }}
+        state: >
+          {% set temp_delta = states('sensor.wine_cave_temp_24h_delta_7d') | float(0) %}
+          {% set humidity_delta = states('sensor.wine_cave_humidity_24h_delta_7d') | float(0) %}
+          {{ (temp_delta | abs) >= 1.5 or (humidity_delta | abs) >= 6 }}
+        delay_on:
+          hours: 3
+        delay_off:
+          hours: 6
+        icon: >
+          {{ 'mdi:chart-line-variant' if is_state('binary_sensor.wine_cave_drift_alert', 'on') else 'mdi:chart-line' }}
+
+- binary_sensor:
+      - name: "Wine Cave Actionable Alert"
+        unique_id: wine_cave_actionable_alert
+        state: >
+          {{ is_state('binary_sensor.wine_cave_temp_high_alert', 'on')
+             or is_state('binary_sensor.wine_cave_temp_low_alert', 'on')
+             or is_state('binary_sensor.wine_cave_moisture_anomaly', 'on')
+             or is_state('binary_sensor.wine_cave_condensation_risk', 'on') }}
+        icon: >
+          {{ 'mdi:alert-circle-outline' if is_state('binary_sensor.wine_cave_actionable_alert', 'on') else 'mdi:check-circle-outline' }}
+
+- sensor:
+      - name: "Environment Source Map"
+        unique_id: environment_source_map
+        state: "7"
+        icon: mdi:map-marker-radius-outline
+        attributes:
+          main_floor: "Kitchen uses sensor.main_floor_temperature/humidity; Dining Room uses sensor.main_floor_2_temperature/humidity plus Dining Room Ecobee context."
+          second_floor: "Primary Bedroom uses sensor.master_temperature/humidity with Master Ecobee context; Office uses sensor.office_current_temperature/humidity from Office Ecobee."
+          special_zones: "Basement uses mechanical room temperature/humidity and Airthings radon. Garage and Attic use their dedicated temperature/humidity sensors."
+          battery_sources: "Primary Bedroom uses sensor.master_sensor_new_battery_2. Basement Airthings uses sensor.basement_air_quality_battery. Other environment battery entities are not exposed yet."
+          wine_cave: "Excluded. Wine cave has its own alert stack."
+
+- sensor:
+      - name: "Environment Kitchen Status"
+        unique_id: environment_kitchen_status
+        state: >
+          {% set t = states('sensor.main_floor_temperature') %}
+          {% set h = states('sensor.main_floor_humidity') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 60 or (t | float(0)) > 80 or (h | float(0)) < 28 or (h | float(0)) > 65 %}
+            attention
+          {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:countertop-outline
+        attributes:
+          area: Main Floor
+          room: Kitchen
+          primary_source: SensorPush
+          temperature_entity: sensor.main_floor_temperature
+          humidity_entity: sensor.main_floor_humidity
+          temperature: "{{ states('sensor.main_floor_temperature') }}"
+          humidity: "{{ states('sensor.main_floor_humidity') }}"
+          issue: >
+            {% set t = states('sensor.main_floor_temperature') %}
+            {% set h = states('sensor.main_floor_humidity') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) < 60 %}Too cool
+            {% elif (t | float(0)) > 80 %}Too warm
+            {% elif (h | float(0)) < 28 %}Very dry
+            {% elif (h | float(0)) > 65 %}Very humid
+            {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}Comfort watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Dining Room Status"
+        unique_id: environment_dining_room_status
+        state: >
+          {% set t = states('sensor.main_floor_2_temperature') %}
+          {% set h = states('sensor.main_floor_2_humidity') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 60 or (t | float(0)) > 80 or (h | float(0)) < 28 or (h | float(0)) > 65 %}
+            attention
+          {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:silverware-fork-knife
+        attributes:
+          area: Main Floor
+          room: Dining Room
+          primary_source: SensorPush
+          control_context: Dining Room Ecobee
+          temperature_entity: sensor.main_floor_2_temperature
+          humidity_entity: sensor.main_floor_2_humidity
+          ecobee_temperature_entity: sensor.dining_room_current_temperature
+          ecobee_humidity_entity: sensor.dining_room_current_humidity
+          temperature: "{{ states('sensor.main_floor_2_temperature') }}"
+          humidity: "{{ states('sensor.main_floor_2_humidity') }}"
+          ecobee_temperature: "{{ states('sensor.dining_room_current_temperature') }}"
+          ecobee_humidity: "{{ states('sensor.dining_room_current_humidity') }}"
+          issue: >
+            {% set t = states('sensor.main_floor_2_temperature') %}
+            {% set h = states('sensor.main_floor_2_humidity') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) < 60 %}Too cool
+            {% elif (t | float(0)) > 80 %}Too warm
+            {% elif (h | float(0)) < 28 %}Very dry
+            {% elif (h | float(0)) > 65 %}Very humid
+            {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}Comfort watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Primary Bedroom Status"
+        unique_id: environment_primary_bedroom_status
+        state: >
+          {% set t = states('sensor.master_temperature') %}
+          {% set h = states('sensor.master_humidity') %}
+          {% set b = states('sensor.master_sensor_new_battery_2') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 60 or (t | float(0)) > 80 or (h | float(0)) < 28 or (h | float(0)) > 65 %}
+            attention
+          {% elif is_number(b) and (b | float(100)) <= 20 %}
+            watch
+          {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:bed-king-outline
+        attributes:
+          area: Second Floor
+          room: Primary Bedroom
+          primary_source: SensorPush
+          control_context: "Ecobee pending live entity discovery"
+          temperature_entity: sensor.master_temperature
+          humidity_entity: sensor.master_humidity
+          battery_entity: sensor.master_sensor_new_battery_2
+          temperature: "{{ states('sensor.master_temperature') }}"
+          humidity: "{{ states('sensor.master_humidity') }}"
+          battery: "{{ states('sensor.master_sensor_new_battery_2') }}"
+          issue: >
+            {% set t = states('sensor.master_temperature') %}
+            {% set h = states('sensor.master_humidity') %}
+            {% set b = states('sensor.master_sensor_new_battery_2') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) < 60 %}Too cool
+            {% elif (t | float(0)) > 80 %}Too warm
+            {% elif (h | float(0)) < 28 %}Very dry
+            {% elif (h | float(0)) > 65 %}Very humid
+            {% elif is_number(b) and (b | float(100)) <= 20 %}Battery low
+            {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}Comfort watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Office Status"
+        unique_id: environment_office_status
+        state: >
+          {% set t = states('sensor.office_current_temperature') %}
+          {% set h = states('sensor.office_current_humidity') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 60 or (t | float(0)) > 80 or (h | float(0)) < 28 or (h | float(0)) > 65 %}
+            attention
+          {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:desk
+        attributes:
+          area: Second Floor
+          room: Office
+          primary_source: Office Ecobee
+          control_context: Office Ecobee
+          temperature_entity: sensor.office_current_temperature
+          humidity_entity: sensor.office_current_humidity
+          temperature: "{{ states('sensor.office_current_temperature') }}"
+          humidity: "{{ states('sensor.office_current_humidity') }}"
+          issue: >
+            {% set t = states('sensor.office_current_temperature') %}
+            {% set h = states('sensor.office_current_humidity') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) < 60 %}Too cool
+            {% elif (t | float(0)) > 80 %}Too warm
+            {% elif (h | float(0)) < 28 %}Very dry
+            {% elif (h | float(0)) > 65 %}Very humid
+            {% elif (t | float(0)) < 64 or (t | float(0)) > 76 or (h | float(0)) < 32 or (h | float(0)) > 60 %}Comfort watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Basement Status"
+        unique_id: environment_basement_status
+        state: >
+          {% set t = states('sensor.mechanical_room_temperature') %}
+          {% set h = states('sensor.mechanical_room_humidity') %}
+          {% set r24 = states('sensor.basement_radon_24h_stats') %}
+          {% set r = states('sensor.basement_air_quality_radon') %}
+          {% set b = states('sensor.basement_air_quality_battery') %}
+          {% set radon_value = r24 if is_number(r24) else r %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 55 or (t | float(0)) > 78 or (h | float(0)) >= 60 or (is_number(radon_value) and (radon_value | float(0)) >= 150) %}
+            attention
+          {% elif (h | float(0)) >= 55 or (is_number(radon_value) and (radon_value | float(0)) >= 75) or (is_number(b) and (b | float(100)) <= 20) %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:stairs-down
+        attributes:
+          area: Basement
+          room: Mechanical Room
+          primary_source: Airthings
+          temperature_entity: sensor.mechanical_room_temperature
+          humidity_entity: sensor.mechanical_room_humidity
+          radon_entity: sensor.basement_air_quality_radon
+          radon_24h_entity: sensor.basement_radon_24h_stats
+          battery_entity: sensor.basement_air_quality_battery
+          temperature: "{{ states('sensor.mechanical_room_temperature') }}"
+          humidity: "{{ states('sensor.mechanical_room_humidity') }}"
+          radon: "{{ states('sensor.basement_air_quality_radon') }}"
+          radon_24h: "{{ states('sensor.basement_radon_24h_stats') }}"
+          battery: "{{ states('sensor.basement_air_quality_battery') }}"
+          issue: >
+            {% set t = states('sensor.mechanical_room_temperature') %}
+            {% set h = states('sensor.mechanical_room_humidity') %}
+            {% set r24 = states('sensor.basement_radon_24h_stats') %}
+            {% set r = states('sensor.basement_air_quality_radon') %}
+            {% set b = states('sensor.basement_air_quality_battery') %}
+            {% set radon_value = r24 if is_number(r24) else r %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif is_number(radon_value) and (radon_value | float(0)) >= 150 %}Radon high
+            {% elif (h | float(0)) >= 60 %}Humidity urgent
+            {% elif (h | float(0)) >= 55 %}Humidity watch
+            {% elif (t | float(0)) < 55 %}Too cool
+            {% elif (t | float(0)) > 78 %}Too warm
+            {% elif is_number(radon_value) and (radon_value | float(0)) >= 75 %}Radon watch
+            {% elif is_number(b) and (b | float(100)) <= 20 %}Battery low
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Garage Status"
+        unique_id: environment_garage_status
+        state: >
+          {% set t = states('sensor.garage_temperature') %}
+          {% set h = states('sensor.garage_humidity') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) < 25 or (t | float(0)) > 115 or (h | float(0)) > 75 %}
+            attention
+          {% elif (t | float(0)) < 32 or (t | float(0)) > 105 or (h | float(0)) > 65 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:garage
+        attributes:
+          area: Garage
+          room: Garage
+          primary_source: SensorPush
+          temperature_entity: sensor.garage_temperature
+          humidity_entity: sensor.garage_humidity
+          temperature: "{{ states('sensor.garage_temperature') }}"
+          humidity: "{{ states('sensor.garage_humidity') }}"
+          issue: >
+            {% set t = states('sensor.garage_temperature') %}
+            {% set h = states('sensor.garage_humidity') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) < 25 %}Too cold
+            {% elif (t | float(0)) > 115 %}Too hot
+            {% elif (h | float(0)) > 75 %}Very humid
+            {% elif (t | float(0)) < 32 or (t | float(0)) > 105 or (h | float(0)) > 65 %}Watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Attic Status"
+        unique_id: environment_attic_status
+        state: >
+          {% set t = states('sensor.attic_temperature') %}
+          {% set h = states('sensor.attic_humidity') %}
+          {% if not is_number(t) or not is_number(h) %}
+            unavailable
+          {% elif (t | float(0)) > 145 or (h | float(0)) > 80 %}
+            attention
+          {% elif (t | float(0)) > 130 or (h | float(0)) > 70 %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:home-roof
+        attributes:
+          area: Attic
+          room: Attic
+          primary_source: SensorPush
+          temperature_entity: sensor.attic_temperature
+          humidity_entity: sensor.attic_humidity
+          temperature: "{{ states('sensor.attic_temperature') }}"
+          humidity: "{{ states('sensor.attic_humidity') }}"
+          issue: >
+            {% set t = states('sensor.attic_temperature') %}
+            {% set h = states('sensor.attic_humidity') %}
+            {% if not is_number(t) or not is_number(h) %}Sensor unavailable
+            {% elif (t | float(0)) > 145 %}Very hot
+            {% elif (h | float(0)) > 80 %}Very humid
+            {% elif (t | float(0)) > 130 or (h | float(0)) > 70 %}Watch
+            {% else %}Steady{% endif %}
+
+- sensor:
+      - name: "Environment Main Floor Status"
+        unique_id: environment_main_floor_status
+        state: >
+          {% set rooms = [states('sensor.environment_kitchen_status'), states('sensor.environment_dining_room_status')] %}
+          {% if 'attention' in rooms or 'unavailable' in rooms %}
+            attention
+          {% elif 'watch' in rooms %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:home-floor-1
+        attributes:
+          rooms: Kitchen, Dining Room
+          summary: >
+            Kitchen is {{ states('sensor.environment_kitchen_status') }}.
+            Dining Room is {{ states('sensor.environment_dining_room_status') }}.
+            Main Floor average is {{ states('sensor.downstairs_temp_avg') }}°F and {{ states('sensor.downstairs_humidity_avg') }}% humidity.
+
+- sensor:
+      - name: "Environment Second Floor Status"
+        unique_id: environment_second_floor_status
+        state: >
+          {% set primary = states('sensor.environment_primary_bedroom_status') %}
+          {% set office = states('sensor.environment_office_status') %}
+          {% if primary in ['attention', 'unavailable'] or office in ['attention', 'unavailable'] %}
+            attention
+          {% elif primary == 'watch' or office == 'watch' %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:home-floor-2
+        attributes:
+          rooms: Primary Bedroom, Office
+          source_quality: live
+          summary: >
+            Primary Bedroom is {{ states('sensor.environment_primary_bedroom_status') }}.
+            Office is {{ states('sensor.environment_office_status') }}.
+
+- sensor:
+      - name: "Environment House Status"
+        unique_id: environment_house_status
+        state: >
+          {% set statuses = [
+            states('sensor.environment_main_floor_status'),
+            states('sensor.environment_second_floor_status'),
+            states('sensor.environment_basement_status'),
+            states('sensor.environment_garage_status'),
+            states('sensor.environment_attic_status')
+          ] %}
+          {% if 'attention' in statuses or 'unavailable' in statuses %}
+            attention
+          {% elif 'watch' in statuses %}
+            watch
+          {% else %}
+            steady
+          {% endif %}
+        icon: mdi:home-thermometer-outline
+        attributes:
+          main_floor: "{{ states('sensor.environment_main_floor_status') }}"
+          second_floor: "{{ states('sensor.environment_second_floor_status') }}"
+          basement: "{{ states('sensor.environment_basement_status') }}"
+          garage: "{{ states('sensor.environment_garage_status') }}"
+          attic: "{{ states('sensor.environment_attic_status') }}"
+
+- binary_sensor:
+      - name: "Environment Kitchen Temp High Alert"
+        unique_id: environment_kitchen_temp_high_alert
+        state: "{{ is_number(states('sensor.main_floor_temperature')) and (states('sensor.main_floor_temperature') | float(0)) > 80 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Kitchen Temp Low Alert"
+        unique_id: environment_kitchen_temp_low_alert
+        state: "{{ is_number(states('sensor.main_floor_temperature')) and (states('sensor.main_floor_temperature') | float(0)) < 60 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Kitchen Humidity High Alert"
+        unique_id: environment_kitchen_humidity_high_alert
+        state: "{{ is_number(states('sensor.main_floor_humidity')) and (states('sensor.main_floor_humidity') | float(0)) > 65 }}"
+        delay_on:
+          minutes: 90
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Kitchen Humidity Low Alert"
+        unique_id: environment_kitchen_humidity_low_alert
+        state: "{{ is_number(states('sensor.main_floor_humidity')) and (states('sensor.main_floor_humidity') | float(0)) < 28 }}"
+        delay_on:
+          hours: 6
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Dining Room Temp High Alert"
+        unique_id: environment_dining_room_temp_high_alert
+        state: "{{ is_number(states('sensor.main_floor_2_temperature')) and (states('sensor.main_floor_2_temperature') | float(0)) > 80 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Dining Room Temp Low Alert"
+        unique_id: environment_dining_room_temp_low_alert
+        state: "{{ is_number(states('sensor.main_floor_2_temperature')) and (states('sensor.main_floor_2_temperature') | float(0)) < 60 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Dining Room Humidity High Alert"
+        unique_id: environment_dining_room_humidity_high_alert
+        state: "{{ is_number(states('sensor.main_floor_2_humidity')) and (states('sensor.main_floor_2_humidity') | float(0)) > 65 }}"
+        delay_on:
+          minutes: 90
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Dining Room Humidity Low Alert"
+        unique_id: environment_dining_room_humidity_low_alert
+        state: "{{ is_number(states('sensor.main_floor_2_humidity')) and (states('sensor.main_floor_2_humidity') | float(0)) < 28 }}"
+        delay_on:
+          hours: 6
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Temp High Alert"
+        unique_id: environment_primary_bedroom_temp_high_alert
+        state: "{{ is_number(states('sensor.master_temperature')) and (states('sensor.master_temperature') | float(0)) > 80 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Temp Low Alert"
+        unique_id: environment_primary_bedroom_temp_low_alert
+        state: "{{ is_number(states('sensor.master_temperature')) and (states('sensor.master_temperature') | float(0)) < 60 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Humidity High Alert"
+        unique_id: environment_primary_bedroom_humidity_high_alert
+        state: "{{ is_number(states('sensor.master_humidity')) and (states('sensor.master_humidity') | float(0)) > 65 }}"
+        delay_on:
+          minutes: 90
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Humidity Low Alert"
+        unique_id: environment_primary_bedroom_humidity_low_alert
+        state: "{{ is_number(states('sensor.master_humidity')) and (states('sensor.master_humidity') | float(0)) < 28 }}"
+        delay_on:
+          hours: 6
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Battery Low Alert"
+        unique_id: environment_primary_bedroom_battery_low_alert
+        device_class: battery
+        state: "{{ is_number(states('sensor.master_sensor_new_battery_2')) and (states('sensor.master_sensor_new_battery_2') | float(100)) <= 20 }}"
+        delay_on:
+          hours: 6
+
+- binary_sensor:
+      - name: "Environment Basement Temp High Alert"
+        unique_id: environment_basement_temp_high_alert
+        state: "{{ is_number(states('sensor.mechanical_room_temperature')) and (states('sensor.mechanical_room_temperature') | float(0)) > 78 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Basement Temp Low Alert"
+        unique_id: environment_basement_temp_low_alert
+        state: "{{ is_number(states('sensor.mechanical_room_temperature')) and (states('sensor.mechanical_room_temperature') | float(0)) < 55 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Garage Temp High Alert"
+        unique_id: environment_garage_temp_high_alert
+        state: "{{ is_number(states('sensor.garage_temperature')) and (states('sensor.garage_temperature') | float(0)) > 115 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Garage Temp Low Alert"
+        unique_id: environment_garage_temp_low_alert
+        state: "{{ is_number(states('sensor.garage_temperature')) and (states('sensor.garage_temperature') | float(0)) < 25 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Garage Humidity High Alert"
+        unique_id: environment_garage_humidity_high_alert
+        state: "{{ is_number(states('sensor.garage_humidity')) and (states('sensor.garage_humidity') | float(0)) > 75 }}"
+        delay_on:
+          hours: 2
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Attic Temp High Alert"
+        unique_id: environment_attic_temp_high_alert
+        state: "{{ is_number(states('sensor.attic_temperature')) and (states('sensor.attic_temperature') | float(0)) > 145 }}"
+        delay_on:
+          minutes: 45
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Attic Humidity High Alert"
+        unique_id: environment_attic_humidity_high_alert
+        state: "{{ is_number(states('sensor.attic_humidity')) and (states('sensor.attic_humidity') | float(0)) > 80 }}"
+        delay_on:
+          hours: 2
+        delay_off:
+          minutes: 30
+
+- binary_sensor:
+      - name: "Environment Basement Radon High Alert"
+        unique_id: environment_basement_radon_high_alert
+        state: "{{ is_number(states('sensor.basement_radon_24h_stats')) and (states('sensor.basement_radon_24h_stats') | float(0)) >= 150 }}"
+        delay_off:
+          hours: 6
+
+- binary_sensor:
+      - name: "Environment Basement Airthings Battery Low Alert"
+        unique_id: environment_basement_airthings_battery_low_alert
+        device_class: battery
+        state: "{{ is_number(states('sensor.basement_air_quality_battery')) and (states('sensor.basement_air_quality_battery') | float(100)) <= 20 }}"
+        delay_on:
+          hours: 6
+
+- binary_sensor:
+      - name: "Environment Kitchen Sensor Unavailable"
+        unique_id: environment_kitchen_sensor_unavailable
+        state: "{{ not is_number(states('sensor.main_floor_temperature')) or not is_number(states('sensor.main_floor_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Dining Room Sensor Unavailable"
+        unique_id: environment_dining_room_sensor_unavailable
+        state: "{{ not is_number(states('sensor.main_floor_2_temperature')) or not is_number(states('sensor.main_floor_2_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Primary Bedroom Sensor Unavailable"
+        unique_id: environment_primary_bedroom_sensor_unavailable
+        state: "{{ not is_number(states('sensor.master_temperature')) or not is_number(states('sensor.master_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Basement Sensor Unavailable"
+        unique_id: environment_basement_sensor_unavailable
+        state: "{{ not is_number(states('sensor.mechanical_room_temperature')) or not is_number(states('sensor.mechanical_room_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Garage Sensor Unavailable"
+        unique_id: environment_garage_sensor_unavailable
+        state: "{{ not is_number(states('sensor.garage_temperature')) or not is_number(states('sensor.garage_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15
+
+- binary_sensor:
+      - name: "Environment Attic Sensor Unavailable"
+        unique_id: environment_attic_sensor_unavailable
+        state: "{{ not is_number(states('sensor.attic_temperature')) or not is_number(states('sensor.attic_humidity')) }}"
+        delay_on:
+          minutes: 15
+        delay_off:
+          minutes: 15

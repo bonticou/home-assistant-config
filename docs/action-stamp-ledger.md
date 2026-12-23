@@ -26,7 +26,14 @@ the home can see when action stamps still need to be synced into house-manager.
 
 ## House-Manager Sync
 
-Home Assistant does not assume it can write to Trevor's Desktop
-`house-manager` checkout. A later manual or automated sync should consume the
-pending JSONL events, update the relevant house-manager bundle, and then mark or
-archive the synced events without editing HA helper history.
+The source-bound bridge now consumes existing action stamps during authorized
+foreground House filings or an explicit House reconciliation. It preserves the
+original HA journal and stores canonical receipt hashes in the separate
+`canonical-receipts.json` acknowledgment map. The status sensor excludes those
+acknowledged IDs from its pending count. A historical action is not replayed as
+a current completion or payment.
+
+See [House records handoff](house-records-handoff.md) for exact adapter coverage,
+the piano owner-report path, pending/retry behavior and the native Eames limits.
+Other receipt types remain attributed records until their owning domain resolves
+the substantive facts. No mailbox polling or new schedule was added.

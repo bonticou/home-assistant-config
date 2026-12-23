@@ -23,6 +23,10 @@ def schema(properties=None, required=None):
 DOMAIN = prop(enum=['automation', 'script'], default='automation')
 RELOAD = prop('array', items=prop(enum=['automation', 'script', 'template', 'scene', 'group']), default=[])
 DEFINITIONS = [
+ ('records_actions', 'Read up to 50 unfiled durable House action stamps; no helper changes.', schema()),
+ ('records_ack', 'Acknowledge existing House action events with verified canonical receipt hashes.', schema({'receipts': prop('object')}, ['receipts'])),
+ ('records_sync', 'Reconcile one source-bound House record using approved maintenance adapters; journal and verify exact dates.', schema({'record': prop('object')}, ['record'])),
+ ('records_status', 'Read and reconcile the linked House records against current reminder dates.', schema()),
  ('health', 'Check Core API connectivity and interrupted deployment recovery status.', schema()),
  ('automations', 'Find live automations and their trace item IDs. Filter by name or entity ID.',
   schema({'query': prop()})),
@@ -47,7 +51,7 @@ DEFINITIONS = [
   schema({'deployment_id': prop(), 'reload_domains': RELOAD}, ['deployment_id'])),
 ]
 TOOLS = [{'name': 'ha_admin_' + name, 'description': desc, 'inputSchema': spec,
-          'annotations': {'readOnlyHint': name not in {'deploy_prepare', 'deploy_apply', 'deploy_rollback'},
+          'annotations': {'readOnlyHint': name not in {'deploy_prepare', 'deploy_apply', 'deploy_rollback', 'records_sync', 'records_status', 'records_ack'},
                           'destructiveHint': name in {'deploy_apply', 'deploy_rollback'},
                           'openWorldHint': False}}
          for name, desc, spec in DEFINITIONS]

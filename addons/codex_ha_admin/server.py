@@ -336,6 +336,14 @@ def dispatch(operation, args):
             source = 'addons/' + source.split(':')[1]
         result = api(source + '/logs?lines=' + str(lines), text=True)
         return {'source': args.get('source', 'core'), 'text': '\n'.join(result.splitlines()[-lines:])[-100000:]}
+    if operation in {'records_actions', 'records_ack'}:
+        from house_records import ActionOutbox
+        outbox = ActionOutbox(CONFIG / '.house-manager-outbox', atomic_write)
+        return outbox.pending() if operation == 'records_actions' else outbox.acknowledge(args['receipts'])
+    if operation in {'records_sync', 'records_status'}:
+        from house_records import Records
+        records = Records(DATA.parent / 'house-records', api, atomic_write)
+        return records.sync(args['record']) if operation == 'records_sync' else records.status()
     if operation == 'file_read':
         data = read_bytes(safe_path(args['path']))
         return {'path': args['path'], 'sha256': digest(data),

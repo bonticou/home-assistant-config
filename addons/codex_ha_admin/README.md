@@ -26,8 +26,11 @@ host networking, disabled protection mode, or an exposed listening port.
 - Allowlisted YAML/frontend file reads with exact source hashes.
 - Home Assistant's actual configuration check.
 - Prepare, apply, and rollback deployment plans.
+- Source-bound House record projections and fixed piano/dryer-vent date adapters.
+- Bounded action-journal export and canonical receipt acknowledgments.
 
-There are no arbitrary shell commands, arbitrary API endpoints, device actions,
+The records operations are documented in `docs/house-records-handoff.md`.
+There are no arbitrary shell commands, arbitrary API endpoints, general device actions,
 Core restarts, package management, or `.storage`/secrets file tools.
 
 ## Deployment protocol

@@ -120,7 +120,10 @@ def read_events(path: Path) -> list[dict[str, Any]]:
 
 def write_status(directory: Path, events: list[dict[str, Any]]) -> dict[str, Any]:
     latest = events[-1] if events else {}
-    pending_count = sum(1 for event in events if event.get("sync_state") == "pending")
+    acknowledged_path = directory / "canonical-receipts.json"
+    acknowledged = json.loads(acknowledged_path.read_text()) if acknowledged_path.exists() else {}
+    pending_count = sum(1 for event in events
+                        if event.get("sync_state") == "pending" and event.get("event_id") not in acknowledged)
     status = {
         "ledger_path": str(ledger_path(directory)),
         "event_count": len(events),

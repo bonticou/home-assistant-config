@@ -36,7 +36,7 @@ Some behavior lives in UI-managed integrations and registries outside YAML.
 | Automations | [Include pointer](../automations.yaml) loads five [automation files](../automations); 183 definitions locally. Live currently uses a monolithic file; see coverage below |
 | Scripts | [Scripts](../scripts.yaml): 146 actions, lighting modes, delivery wrappers, completion/snooze/clear operations. Named lighting scenes are implemented here; [scenes](../scenes.yaml) is empty |
 | Helpers | Main YAML: 198 helpers—98 datetime, 37 text, 45 boolean, 4 select, 14 number. Inspect restoration, startup defaults and cycle semantics before changing state |
-| Derived model | Main YAML `template`: 196 entities—105 sensors, 90 binary sensors, one switch. House status, presence/security, water/irrigation, environment, wine care, deadlines and notice timeline/history |
+| Derived model | [Template includes](../helpers/templates) loaded by main YAML `template`; lighting/security, notices, house care, water/irrigation, environment, history and House Records. The October census below is historical |
 | Included sensors/lights | [Statistics sensors](../sensors.yaml): nine Wine/basement-radon sensors. [Light groups](../lights.yaml): six groups |
 | HomeKit | Main YAML `homekit`: House Modes bridge exposes four lighting-mode scripts and two garage doors; separate from native MCP exposure |
 | Persistent history | Main YAML `recorder`: 30-day retention with domain/glob/entity exclusions; [Recorder inventory](recorder-inventory.md) describes actual policy and its evidence limits |
@@ -67,7 +67,7 @@ main YAML, scripts and dashboard before changing it.
 | Laundry, home care, deadlines, garden planning, Wine, radon/humidity | [Maintenance and environment](../automations/30-maintenance-environment.yaml), 64 | Templates/helpers, completion scripts, [notice reliability](notification-reliability-patterns.md), [Wine policy checker](../tools/check_wine_cave_policy.py) |
 | Dishwasher completion | [Maintenance automation](../automations/30-maintenance-environment.yaml), `dishwasher_successful_cycle_notification`; [durable helper](../helpers/dishwasher_notification_cycle.yaml) | [November 20 implementation and signal limits](audit-history/2026-11-20-dishwasher-notifications.md); Home Connect enum ProgramFinished, no generic Finished/fault inference |
 | Generator | [Generator notifications](../automations/35-generator-notifications.yaml), one | [Generator policy](generac-notifications.md) and [focused tests](../tests/test_generac_notifications.py) |
-| Notification Center / Home attention | `sensor.house_notice_timeline` and related notice templates in main YAML, [notice card](../www/house-notices-card.js), primary dashboard `notices` view | [Reliability patterns](notification-reliability-patterns.md), [detail surfaces](notification-detail-surfaces.md), [action-stamp ledger](action-stamp-ledger.md) |
+| Notification Center / Home attention | `sensor.house_notice_timeline` in `helpers/templates/20-notices.yaml` and related purpose-based template includes, [notice card](../www/house-notices-card.js), primary dashboard `notices` view | [Reliability patterns](notification-reliability-patterns.md), [detail surfaces](notification-detail-surfaces.md), [action-stamp ledger](action-stamp-ledger.md) |
 | Availability or frontend disconnects | [Availability investigation](home-assistant-availability-investigation.md) first | [Remote access](home-assistant-remote-access-runbook.md), [UI hardening](home-assistant-ui-hardening-runbook.md), [health probe](../tools/ha_remote_health_probe.py) |
 
 The recorded device/platform families include UniFi/Protect, Hydrawise, Sonos,
@@ -293,3 +293,12 @@ The separate Dining Room SensorPush/Ecobee temperature and humidity comparison
 alerts are now retired live and in the repository. Both main-floor comparison
 features must remain retired; ordinary climate/safety alerts remain enabled.
 See [corrective deployment](audit-history/2026-10-31-dining-disagreement-retirement.md).
+
+## House notes integration
+
+The template domain now uses `!include_dir_merge_list helpers/templates`; existing
+definitions were preserved in purpose-based files. The main configuration is
+about 53 KB, with each template include below 115 KB. See
+[House records handoff](house-records-handoff.md) for the Eames filing callback,
+source ownership, live reminder verification, action receipts and current native
+connection limits. The active frontend Resources registry is storage-managed.

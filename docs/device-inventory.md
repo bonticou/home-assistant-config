@@ -552,3 +552,10 @@ unresolved inventory members, not silently removed. The door lantern is distinct
 from `light.master_bedroom_lantern`; all three saved uplight devices are distinct.
 `switch.great_room_uplights` is an alias and is replaced by its physical endpoints
 in this inventory. No light was toggled to verify coverage.
+
+## House records projection
+
+`sensor.house_records` is a restored, event-triggered template sensor from
+`helpers/templates/80-house-records.yaml`. The live source-bound piano projection
+and reminder readback were verified during House notes implementation. It is a
+display projection, not another physical device or a new device census.

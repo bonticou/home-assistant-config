@@ -36,12 +36,12 @@
     {
       "category": "derived_summary_or_dashboard_state",
       "db_rows": null,
-      "entities": 212,
+      "entities": 213,
       "high_stateful_need": 0,
       "live_attr_bytes": null,
-      "low_stateful_need": 145,
+      "low_stateful_need": 146,
       "medium_stateful_need": 0,
-      "recorded_candidates": 145,
+      "recorded_candidates": 146,
       "unknown_stateful_need": 0
     },
     {
@@ -115,12 +115,12 @@
     {
       "db_rows": null,
       "domain": "sensor",
-      "entities": 815,
+      "entities": 816,
       "high_stateful_need": 235,
       "live_attr_bytes": null,
-      "low_stateful_need": 110,
+      "low_stateful_need": 111,
       "medium_stateful_need": 20,
-      "recorded_candidates": 470,
+      "recorded_candidates": 471,
       "unknown_stateful_need": 105
     },
     {
@@ -42276,6 +42276,31 @@
     },
     {
       "area": "",
+      "availability": "available",
+      "category": "derived_summary_or_dashboard_state",
+      "db": null,
+      "device_class": "",
+      "disabled_by": "",
+      "domain": "sensor",
+      "entity_category": "",
+      "entity_id": "sensor.house_records",
+      "exclude_match": "",
+      "friendly_name": "House Records",
+      "hidden_by": "",
+      "live_age_seconds": null,
+      "live_attr_bytes": null,
+      "live_last_reported": null,
+      "platform": "template",
+      "reason": "Template/command-line dashboard sensors should prove they need long raw Recorder history.",
+      "recommendation": "review_current_only",
+      "recorder_status": "recorded_candidate",
+      "retention_days": 30,
+      "role": "telemetry",
+      "stateful_need": "low",
+      "unit": ""
+    },
+    {
+      "area": "",
       "availability": "not_enriched",
       "category": "uncategorized",
       "db": null,
@@ -66350,7 +66375,7 @@
       "unit": ""
     }
   ],
-  "generated_at": "2026-12-23T03:09:02+00:00",
+  "generated_at": "2026-12-23T17:06:33+00:00",
   "integrations": [
     {
       "db_rows": null,
@@ -66376,13 +66401,13 @@
     },
     {
       "db_rows": null,
-      "entities": 212,
+      "entities": 213,
       "high_stateful_need": 35,
       "live_attr_bytes": null,
-      "low_stateful_need": 99,
+      "low_stateful_need": 100,
       "medium_stateful_need": 0,
       "platform": "template",
-      "recorded_candidates": 186,
+      "recorded_candidates": 187,
       "unknown_stateful_need": 52
     },
     {
@@ -67077,7 +67102,7 @@
   "summary": {
     "category_counts": {
       "camera_or_event_state": 18,
-      "derived_summary_or_dashboard_state": 145,
+      "derived_summary_or_dashboard_state": 146,
       "event_or_safety_history": 433,
       "infrastructure_health_diagnostic": 2,
       "infrastructure_or_camera_misc": 72,
@@ -67091,21 +67116,21 @@
       "available": false
     },
     "disabled_count": 357,
-    "entity_count": 2634,
+    "entity_count": 2635,
     "excluded_by_config_count": 664,
     "recommendation_counts": {
       "keep": 433,
       "keep_or_shorten_by_dashboard_need": 97,
       "review": 414,
-      "review_current_only": 157,
+      "review_current_only": 158,
       "review_selectively": 494,
       "review_short_or_current_only": 18
     },
-    "recorded_candidate_count": 1613,
+    "recorded_candidate_count": 1614,
     "retention_days": 30,
     "stateful_need_counts": {
       "high": 530,
-      "low": 175,
+      "low": 176,
       "medium": 494,
       "unknown": 414
     }

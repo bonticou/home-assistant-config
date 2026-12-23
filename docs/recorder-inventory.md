@@ -7,11 +7,11 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 | Thing | Count |
 | --- | --- |
 | Configured retention | 30 days |
-| Entities reviewed | 2634 |
-| Recorder candidates | 1613 |
+| Entities reviewed | 2635 |
+| Recorder candidates | 1614 |
 | Excluded by Recorder config | 664 |
 | Disabled in registry | 357 |
-| Low stateful-need candidates | 175 |
+| Low stateful-need candidates | 176 |
 | Medium stateful-need candidates | 494 |
 | High stateful-need candidates | 530 |
 
@@ -36,6 +36,13 @@ and pixel-bucket reduction preserves extrema. Recording policy is unchanged.
 Inventory regeneration used the current live configuration, without a database
 copy; row counts and frequency remain unmeasured.
 
+### House notes record projection
+
+The event-driven `sensor.house_records` contains a bounded current-record view.
+Its durable revision and delivery evidence live outside Recorder. It updates on
+filing or explicit reconciliation, not a new polling timer. Recording policy is
+unchanged; database row counts remain unmeasured.
+
 ## Current Recorder Config
 
 | Setting | Value |
@@ -49,7 +56,7 @@ copy; row counts and frequency remain unmeasured.
 
 | Category | Entities | Low | Medium | High | DB rows | Live attr bytes |
 | --- | --- | --- | --- | --- | --- | --- |
-| derived_summary_or_dashboard_state | 145 | 145 | 0 | 0 |  |  |
+| derived_summary_or_dashboard_state | 146 | 146 | 0 | 0 |  |  |
 | camera_or_event_state | 18 | 18 | 0 | 0 |  |  |
 | integration_config_or_update_state | 8 | 8 | 0 | 0 |  |  |
 | infrastructure_health_diagnostic | 2 | 2 | 0 | 0 |  |  |
@@ -64,7 +71,7 @@ copy; row counts and frequency remain unmeasured.
 
 | Domain | Recorder candidates | Low | Medium | High | Unknown | DB rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| sensor | 470 | 110 | 20 | 235 | 105 |  |
+| sensor | 471 | 111 | 20 | 235 | 105 |  |
 | binary_sensor | 295 | 4 | 49 | 152 | 90 |  |
 | automation | 191 | 14 | 177 | 0 | 0 |  |
 | script | 154 | 10 | 144 | 0 | 0 |  |

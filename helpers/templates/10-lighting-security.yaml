@@ -1,0 +1,1173 @@
+# Household templates: lighting security
+- !include ../household_lighting.yaml
+
+- !include ../vacation_lighting.yaml
+
+- switch:
+      - name: "Great Room Uplights"
+        unique_id: great_room_uplights
+        icon: mdi:floor-lamp
+        availability: >
+          {% set ns = namespace(count=0) %}
+          {% for item in states.switch %}
+            {% set entity = item.entity_id | lower %}
+            {% set label = ((item.name | default('', true)) ~ ' ' ~ entity) | lower %}
+            {% set excluded = item.entity_id == 'switch.great_room_uplights'
+               or '_led' in entity
+               or 'auto_' in entity
+               or 'auto-' in label
+               or 'restart' in entity
+               or 'power_protection' in entity
+               or 'turn_off_in' in entity %}
+            {% set member = item.entity_id in ['switch.uplight', 'switch.uplight_2']
+               or ('great room uplight' in label and not excluded)
+               or ('uplight 2' in label and not excluded)
+               or ('uplight_2' in entity and not excluded) %}
+            {% if member and item.state not in ['unknown', 'unavailable'] %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count > 0 }}
+        state: >
+          {% set ns = namespace(on=false) %}
+          {% for item in states.switch %}
+            {% set entity = item.entity_id | lower %}
+            {% set label = ((item.name | default('', true)) ~ ' ' ~ entity) | lower %}
+            {% set excluded = item.entity_id == 'switch.great_room_uplights'
+               or '_led' in entity
+               or 'auto_' in entity
+               or 'auto-' in label
+               or 'restart' in entity
+               or 'power_protection' in entity
+               or 'turn_off_in' in entity %}
+            {% set member = item.entity_id in ['switch.uplight', 'switch.uplight_2']
+               or ('great room uplight' in label and not excluded)
+               or ('uplight 2' in label and not excluded)
+               or ('uplight_2' in entity and not excluded) %}
+            {% if member and item.state == 'on' %}
+              {% set ns.on = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.on }}
+        turn_on:
+          - variables:
+              great_room_uplight_members: >
+                {% set ns = namespace(ids=[]) %}
+                {% for item in states.switch %}
+                  {% set entity = item.entity_id | lower %}
+                  {% set label = ((item.name | default('', true)) ~ ' ' ~ entity) | lower %}
+                  {% set excluded = item.entity_id == 'switch.great_room_uplights'
+                     or '_led' in entity
+                     or 'auto_' in entity
+                     or 'auto-' in label
+                     or 'restart' in entity
+                     or 'power_protection' in entity
+                     or 'turn_off_in' in entity %}
+                  {% set member = item.entity_id in ['switch.uplight', 'switch.uplight_2']
+                     or ('great room uplight' in label and not excluded)
+                     or ('uplight 2' in label and not excluded)
+                     or ('uplight_2' in entity and not excluded) %}
+                  {% if member and item.state not in ['unknown', 'unavailable'] %}
+                    {% set ns.ids = ns.ids + [item.entity_id] %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.ids | unique | join(',') }}
+          - repeat:
+              for_each: "{{ great_room_uplight_members.split(',') | reject('eq', '') | list }}"
+              sequence:
+                - action: switch.turn_on
+                  target:
+                    entity_id: "{{ repeat.item }}"
+        turn_off:
+          - variables:
+              great_room_uplight_members: >
+                {% set ns = namespace(ids=[]) %}
+                {% for item in states.switch %}
+                  {% set entity = item.entity_id | lower %}
+                  {% set label = ((item.name | default('', true)) ~ ' ' ~ entity) | lower %}
+                  {% set excluded = item.entity_id == 'switch.great_room_uplights'
+                     or '_led' in entity
+                     or 'auto_' in entity
+                     or 'auto-' in label
+                     or 'restart' in entity
+                     or 'power_protection' in entity
+                     or 'turn_off_in' in entity %}
+                  {% set member = item.entity_id in ['switch.uplight', 'switch.uplight_2']
+                     or ('great room uplight' in label and not excluded)
+                     or ('uplight 2' in label and not excluded)
+                     or ('uplight_2' in entity and not excluded) %}
+                  {% if member and item.state not in ['unknown', 'unavailable'] %}
+                    {% set ns.ids = ns.ids + [item.entity_id] %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.ids | unique | join(',') }}
+          - repeat:
+              for_each: "{{ great_room_uplight_members.split(',') | reject('eq', '') | list }}"
+              sequence:
+                - action: switch.turn_off
+                  target:
+                    entity_id: "{{ repeat.item }}"
+
+- sensor:
+      - name: "Home Assistant Remote Access Status"
+        unique_id: home_assistant_remote_access_status
+        state: >
+          {% set remote = states('binary_sensor.remote_ui') %}
+          {% if remote == 'on' %}
+            online
+          {% elif remote in ['off', 'unavailable'] %}
+            remote_disconnected
+          {% else %}
+            unknown
+          {% endif %}
+        icon: >
+          {% set remote = states('binary_sensor.remote_ui') %}
+          {% if remote == 'on' %}
+            mdi:cloud-check-outline
+          {% elif remote in ['off', 'unavailable'] %}
+            mdi:cloud-alert-outline
+          {% else %}
+            mdi:cloud-question-outline
+          {% endif %}
+        attributes:
+          remote_ui_state: "{{ states('binary_sensor.remote_ui') }}"
+          last_recovery_attempt: "{{ states('input_datetime.home_assistant_remote_ui_last_recovery_attempt') }}"
+          last_degraded_at: "{{ states('input_datetime.home_assistant_remote_ui_last_degraded_at') }}"
+          last_restored_at: "{{ states('input_datetime.home_assistant_remote_ui_last_restored_at') }}"
+          watchdog_last_status: "{{ states('input_text.home_assistant_remote_ui_watchdog_last_status') }}"
+          degraded_notice_active: "{{ states('input_boolean.home_assistant_remote_ui_degraded_notice_active') }}"
+          core_update_state: "{{ states('update.home_assistant_core_update') }}"
+          supervisor_update_state: "{{ states('update.home_assistant_supervisor_update') }}"
+          operating_system_update_state: "{{ states('update.home_assistant_operating_system_update') }}"
+          gateway_state: "{{ states('sensor.bonticou_gateway_state') }}"
+          wan_status: "{{ states('binary_sensor.fios_router_wan_status') }}"
+          gateway_uptime: "{{ states('sensor.bonticou_gateway_uptime_2') }}"
+          host_disk_free: "{{ states('sensor.home_assistant_host_disk_free') }}"
+
+      # ── Dew Point °F ─────────────────────────────────────
+      # Why it matters: if dew point approaches your cave wall
+      # temperature, condensation forms on labels and corks.
+      # Keep dew point well below ambient temp (~10°F margin).
+
+- sensor:
+      - name: "lighting_evening_on_schedule_elevation_threshold"
+        unique_id: lighting_evening_on_schedule_elevation_threshold
+        unit_of_measurement: "°"
+        icon: mdi:weather-sunset
+        state: >
+          {% set base_elevation = 12 %}
+          {% set weather_state = states('weather.forecast_home') %}
+          {% if weather_state in ['sunny', 'clear-night'] %}
+            {% set weather_adjustment = -2 %}
+          {% elif weather_state == 'partlycloudy' %}
+            {% set weather_adjustment = 2 %}
+          {% elif weather_state in ['cloudy', 'fog'] %}
+            {% set weather_adjustment = 8 %}
+          {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set weather_adjustment = 16 %}
+          {% else %}
+            {% set weather_adjustment = 0 %}
+          {% endif %}
+          {{ base_elevation + weather_adjustment }}
+        attributes:
+          base_elevation: 12
+          weather_adjustment: >
+            {% set weather_state = states('weather.forecast_home') %}
+            {% if weather_state in ['sunny', 'clear-night'] %}
+              -2
+            {% elif weather_state == 'partlycloudy' %}
+              2
+            {% elif weather_state in ['cloudy', 'fog'] %}
+              8
+            {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+              16
+            {% else %}
+              0
+            {% endif %}
+          weather_condition: "{{ states('weather.forecast_home') }}"
+          summary: >
+            {% set weather_state = states('weather.forecast_home') %}
+            {% if weather_state in ['sunny', 'clear-night'] %}
+              Clear evening, lights still wait a little longer
+            {% elif weather_state == 'partlycloudy' %}
+              Partly cloudy evening, lights start a little earlier
+            {% elif weather_state in ['cloudy', 'fog'] %}
+              Cloudy evening, lights start noticeably earlier
+            {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+              Rainy evening, lights start much earlier
+            {% else %}
+              Baseline evening threshold
+            {% endif %}
+
+- sensor:
+      - name: "lighting_morning_off_schedule_elevation_threshold"
+        unique_id: lighting_morning_off_schedule_elevation_threshold
+        unit_of_measurement: "°"
+        icon: mdi:weather-sunset-up
+        state: >
+          {% set base_elevation = 10 %}
+          {% set weather_state = states('weather.forecast_home') %}
+          {% if weather_state in ['sunny', 'clear-night'] %}
+            {% set weather_adjustment = -2 %}
+          {% elif weather_state == 'partlycloudy' %}
+            {% set weather_adjustment = -1 %}
+          {% elif weather_state in ['cloudy', 'fog'] %}
+            {% set weather_adjustment = 3 %}
+          {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set weather_adjustment = 6 %}
+          {% else %}
+            {% set weather_adjustment = 0 %}
+          {% endif %}
+          {{ base_elevation + weather_adjustment }}
+        attributes:
+          base_elevation: 10
+          weather_adjustment: >
+            {% set weather_state = states('weather.forecast_home') %}
+            {% if weather_state in ['sunny', 'clear-night'] %}
+              -2
+            {% elif weather_state == 'partlycloudy' %}
+              -1
+            {% elif weather_state in ['cloudy', 'fog'] %}
+              3
+            {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+              6
+            {% else %}
+              0
+            {% endif %}
+          weather_condition: "{{ states('weather.forecast_home') }}"
+          summary: >
+            {% set weather_state = states('weather.forecast_home') %}
+            {% if weather_state in ['sunny', 'clear-night', 'partlycloudy'] %}
+              Clearer morning, exterior lights release a little sooner
+            {% elif weather_state in ['cloudy', 'fog'] %}
+              Cloudy morning, exterior lights release a little later
+            {% elif weather_state in ['rainy', 'pouring', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+              Rainy morning, exterior lights stay on longer
+            {% else %}
+              Baseline morning release
+            {% endif %}
+
+- sensor:
+      - name: "front_stairs_schedule_brightness"
+        unique_id: front_stairs_schedule_brightness
+        unit_of_measurement: "%"
+        state: >
+          {% set evening_start_pct = 30 %}
+          {% set overnight_pct = 10 %}
+          {% set morning_end_pct = 20 %}
+          {% set base_schedule_elevation = 10 %}
+          {% set evening_elevation = states('sensor.lighting_evening_on_schedule_elevation_threshold') | float(base_schedule_elevation) %}
+          {% set morning_elevation = states('sensor.lighting_morning_off_schedule_elevation_threshold') | float(base_schedule_elevation) %}
+          {% set schedule_elevation = morning_elevation if is_state_attr('sun.sun', 'rising', true) else evening_elevation %}
+          {% set overnight_elevation = -10 %}
+          {% set sun_elevation = state_attr('sun.sun', 'elevation') %}
+          {% if sun_elevation is none %}
+            0
+          {% elif is_state('binary_sensor.front_stairs_schedule_active', 'off') %}
+            0
+          {% else %}
+            {% set elevation = [overnight_elevation, [schedule_elevation, sun_elevation | float(0)] | min] | max %}
+            {% set span = (schedule_elevation - overnight_elevation) | float(1) %}
+            {% if is_state_attr('sun.sun', 'rising', true) %}
+              {% set progress = ((elevation - overnight_elevation) / span) | float(0) %}
+              {% set clamped = [0, [1, progress] | min] | max %}
+              {{ (overnight_pct + ((morning_end_pct - overnight_pct) * clamped)) | round(0) }}
+            {% else %}
+              {% set progress = ((schedule_elevation - elevation) / span) | float(0) %}
+              {% set clamped = [0, [1, progress] | min] | max %}
+              {{ (evening_start_pct - ((evening_start_pct - overnight_pct) * clamped)) | round(0) }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "foyer_chandelier_schedule_brightness"
+        unique_id: foyer_chandelier_schedule_brightness
+        unit_of_measurement: "%"
+        state: >
+          {% if is_state('binary_sensor.foyer_chandelier_schedule_active', 'off') %}
+            0
+          {% else %}
+            10
+          {% endif %}
+
+- sensor:
+      - name: "overnight_lights_left_on"
+        unique_id: overnight_lights_left_on
+        icon: mdi:lightbulb-night-outline
+        state: >
+          {% set exempt = [
+            'light.stairs_front_stairs',
+            'light.wynn_s_room_chandelier',
+            'switch.front_foyer_sconces',
+            'switch.master_lantern'
+          ] %}
+          {% set switch_lights = [
+            'switch.great_room_uplights',
+            'switch.office_uplights',
+            'switch.flower_lamp',
+            'switch.garage_garage_lights',
+            'switch.exterior_mud_room_stairs'
+          ] %}
+          {% set ns = namespace(ids=[]) %}
+          {% for light in states.light
+            | selectattr('state', 'eq', 'on')
+            | rejectattr('attributes.entity_id', 'defined')
+            | list %}
+            {% if light.entity_id not in exempt %}
+              {% set ns.ids = ns.ids + [light.entity_id] %}
+            {% endif %}
+          {% endfor %}
+          {% for entity_id in switch_lights %}
+            {% if entity_id not in exempt and is_state(entity_id, 'on') %}
+              {% set ns.ids = ns.ids + [entity_id] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.ids | count }}
+        attributes:
+          names: >
+            {% set light_labels = {
+              'light.ratgdo32_4536e8_light': 'your garage door light',
+              'light.ratgdo32disco_c26634_light': "Casey's garage door light",
+              'light.wynn_s_room_wynn_s_room_closet_light': "Wynn's closet"
+            } %}
+            {% set exempt = [
+              'light.stairs_front_stairs',
+              'light.wynn_s_room_chandelier',
+              'switch.front_foyer_sconces',
+              'switch.master_lantern'
+            ] %}
+            {% set switch_lights = {
+              'switch.great_room_uplights': 'Great Room uplights',
+              'switch.office_uplights': 'Office uplights',
+              'switch.flower_lamp': 'Flower Lamp',
+              'switch.garage_garage_lights': 'Garage light',
+              'switch.exterior_mud_room_stairs': 'Mudroom exterior stairs'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for light in states.light
+              | selectattr('state', 'eq', 'on')
+              | rejectattr('attributes.entity_id', 'defined')
+              | list %}
+              {% if light.entity_id not in exempt %}
+                {% set ns.names = ns.names + [light_labels.get(light.entity_id, light.name)] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id, label in switch_lights.items() %}
+              {% if entity_id not in exempt and is_state(entity_id, 'on') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.names | join('||') }}
+          entity_ids: >
+            {% set exempt = [
+              'light.stairs_front_stairs',
+              'light.wynn_s_room_chandelier',
+              'switch.front_foyer_sconces',
+              'switch.master_lantern'
+            ] %}
+            {% set switch_lights = [
+              'switch.great_room_uplights',
+              'switch.office_uplights',
+              'switch.flower_lamp',
+              'switch.garage_garage_lights',
+              'switch.exterior_mud_room_stairs'
+            ] %}
+            {% set ns = namespace(ids=[]) %}
+            {% for light in states.light
+              | selectattr('state', 'eq', 'on')
+              | rejectattr('attributes.entity_id', 'defined')
+              | list %}
+              {% if light.entity_id not in exempt %}
+                {% set ns.ids = ns.ids + [light.entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id in switch_lights %}
+              {% if entity_id not in exempt and is_state(entity_id, 'on') %}
+                {% set ns.ids = ns.ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids | join('||') }}
+          exempt_entity_ids: "light.stairs_front_stairs||light.wynn_s_room_chandelier||switch.front_foyer_sconces||switch.master_lantern"
+          auto_off_guard: >
+            {% if is_state('input_boolean.interior_lights_guest_override', 'on') %}
+              guest_override
+            {% elif is_state('input_select.lighting_active_scene', 'TV')
+               or is_state('input_boolean.tv_lighting_scene_hold', 'on')
+               or is_state('media_player.family_room_tv_2', 'playing') %}
+              up_late_media
+            {% elif is_state('input_boolean.vacation_mode', 'on') %}
+              vacation
+            {% else %}
+              clear
+            {% endif %}
+
+- sensor:
+      - name: "away_security_entry_point_issues"
+        unique_id: away_security_entry_point_issues
+        icon: >
+          {% if is_state('binary_sensor.away_security_garage_door_open', 'on') %}
+            mdi:garage-open-variant
+          {% elif states('sensor.away_security_unlocked_entry_locks') | int(0) > 0 %}
+            mdi:lock-open-alert-outline
+          {% else %}
+            mdi:shield-check-outline
+          {% endif %}
+        state: >
+          {% set garage_doors = {
+            'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+            'cover.ratgdo32_4536e8_door': "your garage door"
+          } %}
+          {% set locks = {
+            'lock.garage_entry_lock': 'Garage entry lock',
+            'lock.mudroom_door_lock': 'Mudroom door'
+          } %}
+          {% set ns = namespace(count=0) %}
+          {% for entity_id, label in garage_doors.items() %}
+            {% if states(entity_id) in ['open', 'opening'] %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {% for entity_id, label in locks.items() %}
+            {% if is_state(entity_id, 'unlocked') %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count }}
+        attributes:
+          names: >
+            {% set garage_doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+              'cover.ratgdo32_4536e8_door': "your garage door"
+            } %}
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage entry lock',
+              'lock.mudroom_door_lock': 'Mudroom door'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in garage_doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.names | join('||') }}
+          issues: >
+            {% set garage_doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door open",
+              'cover.ratgdo32_4536e8_door': "your garage door open"
+            } %}
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage unlocked',
+              'lock.mudroom_door_lock': 'Mudroom unlocked'
+            } %}
+            {% set ns = namespace(issues=[]) %}
+            {% for entity_id, label in garage_doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.issues = ns.issues + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.issues = ns.issues + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.issues | join('||') }}
+          entity_ids: >
+            {% set garage_doors = [
+              'cover.ratgdo32disco_c26634_door',
+              'cover.ratgdo32_4536e8_door'
+            ] %}
+            {% set locks = [
+              'lock.garage_entry_lock',
+              'lock.mudroom_door_lock'
+            ] %}
+            {% set ns = namespace(entity_ids=[]) %}
+            {% for entity_id in garage_doors %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.entity_ids = ns.entity_ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id in locks %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.entity_ids = ns.entity_ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.entity_ids | join('||') }}
+          label: >
+            {% set garage_doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+              'cover.ratgdo32_4536e8_door': "your garage door"
+            } %}
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage entry lock',
+              'lock.mudroom_door_lock': 'Mudroom door'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in garage_doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set names = ns.names %}
+            {% if names | count == 1 %}
+              {{ names[0] }}
+            {% elif names | count > 1 %}
+              {{ names | count }} entry points
+            {% else %}
+              Clear
+            {% endif %}
+          issue: >
+            {% set garage_doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door open",
+              'cover.ratgdo32_4536e8_door': "your garage door open"
+            } %}
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage unlocked',
+              'lock.mudroom_door_lock': 'Mudroom unlocked'
+            } %}
+            {% set ns = namespace(issues=[]) %}
+            {% for entity_id, label in garage_doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.issues = ns.issues + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.issues = ns.issues + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set issues = ns.issues %}
+            {% set garage_open_count = state_attr('binary_sensor.away_security_garage_door_open', 'open_count') | int(0) %}
+            {% if garage_open_count == 2 and issues | count == 2 %}
+              Both garage doors open
+            {% elif issues | count == 1 %}
+              {{ issues[0] }}
+            {% elif issues | count > 1 %}
+              {{ issues | count }} entry points unsecured
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          garage_open_count: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_count') | int(0) }}"
+          garage_open_labels: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_labels') | default('', true) }}"
+          garage_open_entities: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_entities') | default('', true) }}"
+          garage_door_state: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'state_summary') | default('', true) }}"
+          garage_door_open: "{{ is_state('binary_sensor.away_security_garage_door_open', 'on') }}"
+          garage_door_entity: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'primary_open_entity') | default('cover.ratgdo32disco_c26634_door', true) }}"
+          casey_garage_door_state: "{{ states('cover.ratgdo32disco_c26634_door') }}"
+          trevor_garage_door_state: "{{ states('cover.ratgdo32_4536e8_door') }}"
+          casey_vehicle_detected: "{{ states('binary_sensor.ratgdo32disco_c26634_vehicle_detected') }}"
+          casey_vehicle_distance_actual: "{{ states('sensor.ratgdo32disco_c26634_vehicle_distance_actual_filtered') }}"
+          casey_vehicle_distance_target: "{{ states('number.ratgdo32disco_c26634_vehicle_distance_target') }}"
+          unlocked_entry_lock_count: "{{ states('sensor.away_security_unlocked_entry_locks') | int(0) }}"
+
+- sensor:
+      - name: "away_security_issue_summary"
+        unique_id: away_security_issue_summary
+        state: >
+          {% set entry_issue = state_attr('sensor.away_security_entry_point_issues', 'issue') | default('', true) %}
+          {% set light_names = state_attr('sensor.away_security_active_lights', 'names') | default('', true) %}
+          {% set lights = (light_names.split('||') if light_names else []) | reject('eq', '') | list %}
+          {% set ns = namespace(items=[]) %}
+          {% if entry_issue %}
+            {% set ns.items = ns.items + [entry_issue] %}
+          {% endif %}
+          {% if lights | count == 1 %}
+            {% set ns.items = ns.items + [lights[0] ~ ' on'] %}
+          {% elif lights | count > 1 %}
+            {% set ns.items = ns.items + [lights | count ~ ' lights on'] %}
+          {% endif %}
+          {{ ns.items | join(' and ') if ns.items else 'House secure' }}
+        icon: >
+          {% if is_state('binary_sensor.away_security_garage_door_open', 'on') %}
+            mdi:garage-open-variant
+          {% elif states('sensor.away_security_unlocked_entry_locks') | int(0) > 0 %}
+            mdi:lock-open-alert-outline
+          {% elif states('sensor.away_security_active_lights') | int(0) > 0 %}
+            mdi:lightbulb-alert-outline
+          {% else %}
+            mdi:shield-home-outline
+          {% endif %}
+
+- sensor:
+      - name: "away_security_unlocked_entry_locks"
+        unique_id: away_security_unlocked_entry_locks
+        icon: >
+          {% set locks = {
+            'lock.garage_entry_lock': 'Garage entry lock',
+            'lock.mudroom_door_lock': 'Mudroom door'
+          } %}
+          {% set ns = namespace(count=0) %}
+          {% for entity_id, label in locks.items() %}
+            {% if is_state(entity_id, 'unlocked') %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ 'mdi:lock-open-alert-outline' if ns.count > 0 else 'mdi:lock-check-outline' }}
+        state: >
+          {% set locks = {
+            'lock.garage_entry_lock': 'Garage entry lock',
+            'lock.mudroom_door_lock': 'Mudroom door'
+          } %}
+          {% set ns = namespace(count=0) %}
+          {% for entity_id, label in locks.items() %}
+            {% if is_state(entity_id, 'unlocked') %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count }}
+        attributes:
+          names: >
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage entry lock',
+              'lock.mudroom_door_lock': 'Mudroom door'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.names | join('||') }}
+          entity_ids: >
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage entry lock',
+              'lock.mudroom_door_lock': 'Mudroom door'
+            } %}
+            {% set ns = namespace(entity_ids=[]) %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.entity_ids = ns.entity_ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.entity_ids | join('||') }}
+          label: >
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage entry lock',
+              'lock.mudroom_door_lock': 'Mudroom door'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set names = ns.names %}
+            {% if names | count == 1 %}
+              {{ names[0] }}
+            {% elif names | count > 1 %}
+              {{ names | count }} entry doors
+            {% else %}
+              Clear
+            {% endif %}
+          issue: >
+            {% set locks = {
+              'lock.garage_entry_lock': 'Garage unlocked',
+              'lock.mudroom_door_lock': 'Mudroom unlocked'
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in locks.items() %}
+              {% if is_state(entity_id, 'unlocked') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set names = ns.names %}
+            {% if names | count == 1 %}
+              {{ names[0] }}
+            {% elif names | count > 1 %}
+              {{ names | count }} entry doors unlocked
+            {% else %}
+              {{ '' }}
+            {% endif %}
+
+- binary_sensor:
+      - name: "Away Motion Security Housekeeper Window"
+        unique_id: away_motion_security_housekeeper_window
+        state: >
+          {% set minutes = now().hour * 60 + now().minute %}
+          {{ now().weekday() == 1 and minutes >= 465 and minutes < 900 }}
+        icon: >
+          {{ 'mdi:broom' if is_state('binary_sensor.away_motion_security_housekeeper_window', 'on') else 'mdi:motion-sensor' }}
+        attributes:
+          schedule: "Tuesdays 7:45 AM-3:00 PM"
+          expected_visit: "Usually Tuesdays 8:00 AM-2:30 PM"
+          resume_time: "{{ today_at('15:00:00').strftime('%Y-%m-%d %H:%M:%S') }}"
+
+- binary_sensor:
+      - name: "away_security_garage_door_open"
+        unique_id: away_security_garage_door_open
+        device_class: garage_door
+        state: >
+          {{ states('cover.ratgdo32disco_c26634_door') in ['open', 'opening']
+             or states('cover.ratgdo32_4536e8_door') in ['open', 'opening'] }}
+        icon: >
+          {% if states('cover.ratgdo32disco_c26634_door') in ['open', 'opening']
+             or states('cover.ratgdo32_4536e8_door') in ['open', 'opening'] %}
+            mdi:garage-open-variant
+          {% else %}
+            mdi:garage-variant
+          {% endif %}
+        attributes:
+          open_count: >
+            {% set doors = [
+              'cover.ratgdo32disco_c26634_door',
+              'cover.ratgdo32_4536e8_door'
+            ] %}
+            {% set ns = namespace(count=0) %}
+            {% for entity_id in doors %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.count = ns.count + 1 %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.count }}
+          open_labels: >
+            {% set doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+              'cover.ratgdo32_4536e8_door': "your garage door"
+            } %}
+            {% set ns = namespace(labels=[]) %}
+            {% for entity_id, label in doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.labels = ns.labels + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.labels | join('||') }}
+          open_entities: >
+            {% set doors = [
+              'cover.ratgdo32disco_c26634_door',
+              'cover.ratgdo32_4536e8_door'
+            ] %}
+            {% set ns = namespace(entity_ids=[]) %}
+            {% for entity_id in doors %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.entity_ids = ns.entity_ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.entity_ids | join('||') }}
+          open_label: >
+            {% set doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+              'cover.ratgdo32_4536e8_door': "your garage door"
+            } %}
+            {% set ns = namespace(labels=[]) %}
+            {% for entity_id, label in doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.labels = ns.labels + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set labels = ns.labels %}
+            {% if labels | count == 2 %}
+              Both garage doors
+            {% elif labels | count == 1 %}
+              {{ labels[0] }}
+            {% else %}
+              No garage doors
+            {% endif %}
+          open_issue: >
+            {% set doors = {
+              'cover.ratgdo32disco_c26634_door': "Casey's garage door",
+              'cover.ratgdo32_4536e8_door': "your garage door"
+            } %}
+            {% set ns = namespace(labels=[]) %}
+            {% for entity_id, label in doors.items() %}
+              {% if states(entity_id) in ['open', 'opening'] %}
+                {% set ns.labels = ns.labels + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% set labels = ns.labels %}
+            {% if labels | count == 2 %}
+              Both garage doors open
+            {% elif labels | count == 1 %}
+              {{ labels[0] }} open
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          primary_open_entity: >
+            {% if states('cover.ratgdo32disco_c26634_door') in ['open', 'opening'] %}
+              cover.ratgdo32disco_c26634_door
+            {% elif states('cover.ratgdo32_4536e8_door') in ['open', 'opening'] %}
+              cover.ratgdo32_4536e8_door
+            {% else %}
+              cover.ratgdo32disco_c26634_door
+            {% endif %}
+          close_action_title: >
+            {% set casey_open = states('cover.ratgdo32disco_c26634_door') in ['open', 'opening'] %}
+            {% set trevor_open = states('cover.ratgdo32_4536e8_door') in ['open', 'opening'] %}
+            {% if casey_open and trevor_open %}
+              Close both
+            {% elif casey_open %}
+              Close Casey's
+            {% elif trevor_open %}
+              Close your garage
+            {% else %}
+              Close garage
+            {% endif %}
+          state_summary: >
+            Casey: {{ states('cover.ratgdo32disco_c26634_door') }}; Yours: {{ states('cover.ratgdo32_4536e8_door') }}
+          casey_cover_entity: cover.ratgdo32disco_c26634_door
+          casey_cover_state: "{{ states('cover.ratgdo32disco_c26634_door') }}"
+          trevor_cover_entity: cover.ratgdo32_4536e8_door
+          trevor_cover_state: "{{ states('cover.ratgdo32_4536e8_door') }}"
+          casey_vehicle_detected_entity: binary_sensor.ratgdo32disco_c26634_vehicle_detected
+          casey_vehicle_detected: "{{ states('binary_sensor.ratgdo32disco_c26634_vehicle_detected') }}"
+          casey_vehicle_distance_actual_entity: sensor.ratgdo32disco_c26634_vehicle_distance_actual_filtered
+          casey_vehicle_distance_actual: "{{ states('sensor.ratgdo32disco_c26634_vehicle_distance_actual_filtered') }}"
+          casey_vehicle_distance_target_entity: number.ratgdo32disco_c26634_vehicle_distance_target
+          casey_vehicle_distance_target: "{{ states('number.ratgdo32disco_c26634_vehicle_distance_target') }}"
+
+- binary_sensor:
+      - name: "door_lights_schedule_active"
+        unique_id: door_lights_schedule_active
+        icon: mdi:coach-lamp
+        state: >
+          {% set evening_elevation = states('sensor.lighting_evening_on_schedule_elevation_threshold') | float(10) %}
+          {% set morning_elevation = states('sensor.lighting_morning_off_schedule_elevation_threshold') | float(10) %}
+          {% set schedule_elevation = morning_elevation if is_state_attr('sun.sun', 'rising', true) else evening_elevation %}
+          {{ state_attr('sun.sun', 'elevation') | float(90) <= schedule_elevation }}
+
+- binary_sensor:
+      - name: "front_stairs_schedule_active"
+        unique_id: front_stairs_schedule_active
+        icon: mdi:stairs
+        state: >
+          {% set evening_elevation = states('sensor.lighting_evening_on_schedule_elevation_threshold') | float(10) %}
+          {% set morning_elevation = states('sensor.lighting_morning_off_schedule_elevation_threshold') | float(10) %}
+          {% set schedule_elevation = morning_elevation if is_state_attr('sun.sun', 'rising', true) else evening_elevation %}
+          {{ state_attr('sun.sun', 'elevation') | float(90) <= schedule_elevation }}
+
+- binary_sensor:
+      - name: "foyer_chandelier_schedule_active"
+        unique_id: foyer_chandelier_schedule_active
+        icon: mdi:chandelier
+        state: >
+          {% set evening_tail_end = as_timestamp(today_at('23:45')) %}
+          {{ is_state('binary_sensor.front_stairs_schedule_active', 'on')
+             and not is_state_attr('sun.sun', 'rising', true)
+             and now().hour >= 12
+             and as_timestamp(now()) < evening_tail_end }}
+
+- sensor:
+      - name: "Main Floor Outdoor Temp"
+        unique_id: downstairs_outdoor_temp
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        state: >
+          {% set outdoor = state_attr('weather.forecast_home', 'temperature') %}
+          {{ outdoor | round(1) if outdoor is number else 'unknown' }}
+
+- sensor:
+      - name: "Main Floor Outdoor Wind Speed"
+        unique_id: downstairs_outdoor_wind_speed
+        unit_of_measurement: "mph"
+        state_class: measurement
+        state: >
+          {% set wind = state_attr('weather.forecast_home', 'wind_speed') %}
+          {{ wind | round(1) if wind is number else 'unknown' }}
+
+- binary_sensor:
+      - name: "Garage Close Hazard Active"
+        unique_id: garage_close_hazard_active
+        state: >
+          {% set hazard_entities = [
+            'binary_sensor.g6_instant_motion_3',
+            'binary_sensor.garage_person_detected',
+            'binary_sensor.garage_vehicle_detected',
+            'binary_sensor.ratgdo32disco_c26634_motion',
+            'binary_sensor.ratgdo32disco_c26634_obstruction',
+            'binary_sensor.ratgdo32disco_c26634_vehicle_arriving',
+            'binary_sensor.ratgdo32disco_c26634_vehicle_leaving',
+            'binary_sensor.ratgdo32_4536e8_motion',
+            'binary_sensor.ratgdo32_4536e8_obstruction'
+          ] %}
+          {% set ns = namespace(active=false) %}
+          {% for entity_id in hazard_entities %}
+            {% if is_state(entity_id, 'on') %}
+              {% set ns.active = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.active }}
+        icon: >
+          {% set hazard_entities = [
+            'binary_sensor.g6_instant_motion_3',
+            'binary_sensor.garage_person_detected',
+            'binary_sensor.garage_vehicle_detected',
+            'binary_sensor.ratgdo32disco_c26634_motion',
+            'binary_sensor.ratgdo32disco_c26634_obstruction',
+            'binary_sensor.ratgdo32disco_c26634_vehicle_arriving',
+            'binary_sensor.ratgdo32disco_c26634_vehicle_leaving',
+            'binary_sensor.ratgdo32_4536e8_motion',
+            'binary_sensor.ratgdo32_4536e8_obstruction'
+          ] %}
+          {% set ns = namespace(active=false) %}
+          {% for entity_id in hazard_entities %}
+            {% if is_state(entity_id, 'on') %}
+              {% set ns.active = true %}
+            {% endif %}
+          {% endfor %}
+          {{ 'mdi:alert-outline' if ns.active else 'mdi:garage-variant' }}
+        attributes:
+          summary: >
+            {% set sources = {
+              'binary_sensor.g6_instant_motion_3': 'Garage camera motion',
+              'binary_sensor.garage_person_detected': 'Garage person detected',
+              'binary_sensor.garage_vehicle_detected': 'Garage vehicle movement',
+              'binary_sensor.ratgdo32disco_c26634_motion': "Motion near Casey's garage door",
+              'binary_sensor.ratgdo32disco_c26634_obstruction': "Casey's garage door path",
+              'binary_sensor.ratgdo32disco_c26634_vehicle_arriving': "Casey's vehicle arriving",
+              'binary_sensor.ratgdo32disco_c26634_vehicle_leaving': "Casey's vehicle leaving",
+              'binary_sensor.ratgdo32_4536e8_motion': "Motion near your garage door",
+              'binary_sensor.ratgdo32_4536e8_obstruction': "Your garage door path"
+            } %}
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id, label in sources.items() %}
+              {% if is_state(entity_id, 'on') %}
+                {% set ns.names = ns.names + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.names | join(', ') if ns.names else 'No garage motion hazard detected' }}
+          active_sources: >
+            {% set sources = [
+              'binary_sensor.g6_instant_motion_3',
+              'binary_sensor.garage_person_detected',
+              'binary_sensor.garage_vehicle_detected',
+              'binary_sensor.ratgdo32disco_c26634_motion',
+              'binary_sensor.ratgdo32disco_c26634_obstruction',
+              'binary_sensor.ratgdo32disco_c26634_vehicle_arriving',
+              'binary_sensor.ratgdo32disco_c26634_vehicle_leaving',
+              'binary_sensor.ratgdo32_4536e8_motion',
+              'binary_sensor.ratgdo32_4536e8_obstruction'
+            ] %}
+            {% set ns = namespace(entity_ids=[]) %}
+            {% for entity_id in sources %}
+              {% if is_state(entity_id, 'on') %}
+                {% set ns.entity_ids = ns.entity_ids + [entity_id] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.entity_ids | join('||') }}
+          camera_motion: "{{ states('binary_sensor.g6_instant_motion_3') }}"
+          camera_person_detected: "{{ states('binary_sensor.garage_person_detected') }}"
+          camera_vehicle_detected: "{{ states('binary_sensor.garage_vehicle_detected') }}"
+          casey_garage_door_motion: "{{ states('binary_sensor.ratgdo32disco_c26634_motion') }}"
+          casey_garage_door_path: "{{ states('binary_sensor.ratgdo32disco_c26634_obstruction') }}"
+          casey_vehicle_arriving: "{{ states('binary_sensor.ratgdo32disco_c26634_vehicle_arriving') }}"
+          casey_vehicle_leaving: "{{ states('binary_sensor.ratgdo32disco_c26634_vehicle_leaving') }}"
+          casey_parked_vehicle_detected: "{{ states('binary_sensor.ratgdo32disco_c26634_vehicle_detected') }}"
+          trevor_garage_door_motion: "{{ states('binary_sensor.ratgdo32_4536e8_motion') }}"
+          trevor_garage_door_path: "{{ states('binary_sensor.ratgdo32_4536e8_obstruction') }}"
+
+- binary_sensor:
+      - name: "Main Floor Open Window Eligible"
+        unique_id: downstairs_open_window_eligible
+        state: >
+          {% set season = states('sensor.downstairs_active_season') %}
+          {% set period = states('sensor.downstairs_time_period') %}
+          {% set avg_temp = states('sensor.downstairs_temp_avg') %}
+          {% set avg_humidity = states('sensor.downstairs_humidity_avg') %}
+          {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+          {% set humidity = states('sensor.downstairs_outdoor_humidity') %}
+          {% set wind = states('sensor.downstairs_outdoor_wind_speed') %}
+          {% set required_advantage = states('input_number.downstairs_open_window_advantage') | float(3) %}
+          {% set weather_state = states('weather.forecast_home') %}
+          {% set favorable_weather = weather_state not in ['rainy', 'pouring', 'snowy', 'snowy-rainy'] %}
+          {% set awake_window_ok = period == 'day' %}
+          {% set season_ok = season in ['shoulder', 'summer'] %}
+          {% if is_number(avg_temp) and is_number(avg_humidity) %}
+            {% set humidity_penalty = [0, [((avg_humidity | float(0)) - 45) * 0.08, 2] | min] | max %}
+            {% set indoor = (avg_temp | float(0)) + humidity_penalty %}
+          {% else %}
+            {% set indoor = none %}
+          {% endif %}
+          {{
+            awake_window_ok
+            and season_ok
+            and favorable_weather
+            and indoor is number
+            and is_number(outdoor)
+            and is_number(humidity)
+            and is_number(wind)
+            and (outdoor | float(999)) <= (indoor - required_advantage)
+            and (humidity | float(100)) <= 75
+            and (wind | float(999)) <= 18
+          }}
+        icon: >
+          {{ 'mdi:window-open-variant' if is_state('binary_sensor.downstairs_open_window_eligible', 'on') else 'mdi:window-closed-variant' }}
+
+- binary_sensor:
+      - name: "Open Window Recommendation Active"
+        unique_id: open_window_recommendation_active
+        state: >
+          {% set season = states('sensor.downstairs_active_season') %}
+          {% set period = states('sensor.downstairs_time_period') %}
+          {% set awake_window_ok = period == 'day' %}
+          {% set season_ok = season in ['shoulder', 'summer'] %}
+          {% set weather_state = states('weather.forecast_home') %}
+          {% set favorable_weather = weather_state not in ['rainy', 'pouring', 'snowy', 'snowy-rainy'] %}
+          {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+          {% set outdoor_humidity = states('sensor.downstairs_outdoor_humidity') %}
+          {% set wind = states('sensor.downstairs_outdoor_wind_speed') %}
+          {% set required_advantage = states('input_number.downstairs_open_window_advantage') | float(3) %}
+          {% set someone_home = is_state('binary_sensor.downstairs_someone_home', 'on') %}
+          {% set dismissed_until = states('input_datetime.open_window_notice_dismissed_until') %}
+          {% set dismissed = dismissed_until not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(dismissed_until, 0) > as_timestamp(now()) %}
+          {% set rooms = [
+            {'label': 'Kitchen', 'temp': states('sensor.main_floor_temperature'), 'humidity': states('sensor.main_floor_humidity')},
+            {'label': 'Dining Room', 'temp': states('sensor.main_floor_2_temperature'), 'humidity': states('sensor.main_floor_2_humidity')},
+            {'label': 'Primary Bedroom', 'temp': states('sensor.master_temperature'), 'humidity': states('sensor.master_humidity')},
+            {'label': 'Office', 'temp': states('sensor.office_current_temperature'), 'humidity': states('sensor.office_current_humidity')}
+          ] %}
+          {% set ns = namespace(count=0) %}
+          {% if someone_home and awake_window_ok and season_ok and favorable_weather and not dismissed
+             and is_number(outdoor) and is_number(outdoor_humidity) and is_number(wind)
+             and (outdoor_humidity | float(100)) <= 75
+             and (wind | float(999)) <= 18 %}
+            {% for room in rooms %}
+              {% set t = room.temp %}
+              {% set h = room.humidity %}
+              {% if is_number(t) and is_number(h) %}
+                {% set humidity_penalty = [0, [((h | float(0)) - 45) * 0.08, 2] | min] | max %}
+                {% set adjusted = (t | float(0)) + humidity_penalty %}
+                {% if adjusted >= 70 and (outdoor | float(999)) <= (adjusted - required_advantage) %}
+                  {% set ns.count = ns.count + 1 %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.count > 0 }}
+        icon: >
+          {{ 'mdi:window-open-variant' if is_state('binary_sensor.open_window_recommendation_active', 'on') else 'mdi:window-closed-variant' }}
+        attributes:
+          best_room: >
+            {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+            {% set required_advantage = states('input_number.downstairs_open_window_advantage') | float(3) %}
+            {% set rooms = [
+              {'label': 'Kitchen', 'temp': states('sensor.main_floor_temperature'), 'humidity': states('sensor.main_floor_humidity')},
+              {'label': 'Dining Room', 'temp': states('sensor.main_floor_2_temperature'), 'humidity': states('sensor.main_floor_2_humidity')},
+              {'label': 'Primary Bedroom', 'temp': states('sensor.master_temperature'), 'humidity': states('sensor.master_humidity')},
+              {'label': 'Office', 'temp': states('sensor.office_current_temperature'), 'humidity': states('sensor.office_current_humidity')}
+            ] %}
+            {% set ns = namespace(best='None', score=-999) %}
+            {% if is_number(outdoor) %}
+              {% for room in rooms %}
+                {% set t = room.temp %}
+                {% set h = room.humidity %}
+                {% if is_number(t) and is_number(h) %}
+                  {% set humidity_penalty = [0, [((h | float(0)) - 45) * 0.08, 2] | min] | max %}
+                  {% set adjusted = (t | float(0)) + humidity_penalty %}
+                  {% set score = adjusted - (outdoor | float(0)) %}
+                  {% if adjusted >= 70 and score >= required_advantage and score > ns.score %}
+                    {% set ns.best = room.label %}
+                    {% set ns.score = score %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.best }}
+          eligible_rooms: >
+            {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+            {% set required_advantage = states('input_number.downstairs_open_window_advantage') | float(3) %}
+            {% set rooms = [
+              {'label': 'Kitchen', 'temp': states('sensor.main_floor_temperature'), 'humidity': states('sensor.main_floor_humidity')},
+              {'label': 'Dining Room', 'temp': states('sensor.main_floor_2_temperature'), 'humidity': states('sensor.main_floor_2_humidity')},
+              {'label': 'Primary Bedroom', 'temp': states('sensor.master_temperature'), 'humidity': states('sensor.master_humidity')},
+              {'label': 'Office', 'temp': states('sensor.office_current_temperature'), 'humidity': states('sensor.office_current_humidity')}
+            ] %}
+            {% set ns = namespace(rooms=[]) %}
+            {% if is_number(outdoor) %}
+              {% for room in rooms %}
+                {% set t = room.temp %}
+                {% set h = room.humidity %}
+                {% if is_number(t) and is_number(h) %}
+                  {% set humidity_penalty = [0, [((h | float(0)) - 45) * 0.08, 2] | min] | max %}
+                  {% set adjusted = (t | float(0)) + humidity_penalty %}
+                  {% if adjusted >= 70 and (outdoor | float(999)) <= (adjusted - required_advantage) %}
+                    {% set ns.rooms = ns.rooms + [room.label] %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.rooms | join(', ') if ns.rooms else 'None' }}
+          room_summary: >
+            {% set rooms = [
+              {'label': 'Kitchen', 'temp': states('sensor.main_floor_temperature'), 'humidity': states('sensor.main_floor_humidity')},
+              {'label': 'Dining Room', 'temp': states('sensor.main_floor_2_temperature'), 'humidity': states('sensor.main_floor_2_humidity')},
+              {'label': 'Primary Bedroom', 'temp': states('sensor.master_temperature'), 'humidity': states('sensor.master_humidity')},
+              {'label': 'Office', 'temp': states('sensor.office_current_temperature'), 'humidity': states('sensor.office_current_humidity')}
+            ] %}
+            {% set ns = namespace(parts=[]) %}
+            {% for room in rooms %}
+              {% set t = room.temp %}
+              {% set h = room.humidity %}
+              {% if is_number(t) and is_number(h) %}
+                {% set ns.parts = ns.parts + [room.label ~ ' ' ~ (t | float(0) | round(0) | int) ~ '°/' ~ (h | float(0) | round(0) | int) ~ '%'] %}
+              {% else %}
+                {% set ns.parts = ns.parts + [room.label ~ ' unavailable'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.parts | join('; ') }}
+          outdoor_temp: "{{ states('sensor.downstairs_outdoor_temp') }}"
+          outdoor_humidity: "{{ states('sensor.downstairs_outdoor_humidity') }}"
+          wind_speed: "{{ states('sensor.downstairs_outdoor_wind_speed') }}"
+          blocked_reason: >
+            {% set season = states('sensor.downstairs_active_season') %}
+            {% set period = states('sensor.downstairs_time_period') %}
+            {% set awake_window_ok = period == 'day' %}
+            {% set season_ok = season in ['shoulder', 'summer'] %}
+            {% set weather_state = states('weather.forecast_home') %}
+            {% set favorable_weather = weather_state not in ['rainy', 'pouring', 'snowy', 'snowy-rainy'] %}
+            {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+            {% set outdoor_humidity = states('sensor.downstairs_outdoor_humidity') %}
+            {% set wind = states('sensor.downstairs_outdoor_wind_speed') %}
+            {% set required_advantage = states('input_number.downstairs_open_window_advantage') | float(3) %}
+            {% set someone_home = is_state('binary_sensor.downstairs_someone_home', 'on') %}
+            {% set dismissed_until = states('input_datetime.open_window_notice_dismissed_until') %}
+            {% set dismissed = dismissed_until not in ['unknown', 'unavailable', 'none', '']
+               and as_timestamp(dismissed_until, 0) > as_timestamp(now()) %}
+            {% set rooms = [
+              {'label': 'Kitchen', 'temp': states('sensor.main_floor_temperature'), 'humidity': states('sensor.main_floor_humidity')},
+              {'label': 'Dining Room', 'temp': states('sensor.main_floor_2_temperature'), 'humidity': states('sensor.main_floor_2_humidity')},
+              {'label': 'Primary Bedroom', 'temp': states('sensor.master_temperature'), 'humidity': states('sensor.master_humidity')},
+              {'label': 'Office', 'temp': states('sensor.office_current_temperature'), 'humidity': states('sensor.office_current_humidity')}
+            ] %}
+            {% set ns = namespace(valid=0, warm=0, eligible=0) %}
+            {% if is_number(outdoor) %}
+              {% for room in rooms %}
+                {% set t = room.temp %}
+                {% set h = room.humidity %}
+                {% if is_number(t) and is_number(h) %}
+                  {% set ns.valid = ns.valid + 1 %}
+                  {% set humidity_penalty = [0, [((h | float(0)) - 45) * 0.08, 2] | min] | max %}
+                  {% set adjusted = (t | float(0)) + humidity_penalty %}
+                  {% if adjusted >= 70 %}
+                    {% set ns.warm = ns.warm + 1 %}
+                    {% if (outdoor | float(999)) <= (adjusted - required_advantage) %}
+                      {% set ns.eligible = ns.eligible + 1 %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {% if not someone_home %}Nobody home
+            {% elif dismissed %}Dismissed for this window-air opportunity
+            {% elif not awake_window_ok %}Outside the awake-hours window
+            {% elif not season_ok %}Season is not favorable
+            {% elif not favorable_weather %}Weather is not window-friendly
+            {% elif not is_number(outdoor) or not is_number(outdoor_humidity) or not is_number(wind) %}Outdoor weather data unavailable
+            {% elif (outdoor_humidity | float(100)) > 75 %}Outdoor humidity is too high
+            {% elif (wind | float(999)) > 18 %}Wind is too high
+            {% elif ns.valid == 0 %}Lived-in room readings unavailable
+            {% elif ns.warm == 0 %}Lived-in rooms are not warm enough
+            {% elif ns.eligible == 0 %}Outside is not cool enough versus the lived-in rooms
+            {% else %}Clear{% endif %}
+          primary_readings: "Primary Bedroom {{ states('sensor.master_temperature') }}°F / {{ states('sensor.master_humidity') }}%"
+          office_readings: "Office {{ states('sensor.office_current_temperature') }}°F / {{ states('sensor.office_current_humidity') }}%"
+          main_floor_readings: "Kitchen {{ states('sensor.main_floor_temperature') }}°F / {{ states('sensor.main_floor_humidity') }}%; Dining Room {{ states('sensor.main_floor_2_temperature') }}°F / {{ states('sensor.main_floor_2_humidity') }}%"

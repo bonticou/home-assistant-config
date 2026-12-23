@@ -70,7 +70,8 @@ def referenced_entities(repo: Path, files: tuple[str, ...]) -> set[str]:
         + r")\.([a-z0-9_]+)"
     )
     found: set[str] = set()
-    for relative in files:
+    template_files = tuple(str(p.relative_to(repo)) for p in (repo / "helpers/templates").glob("*.yaml"))
+    for relative in (*files, *template_files):
         path = repo / relative
         if not path.exists():
             continue

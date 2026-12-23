@@ -1,0 +1,498 @@
+# Household templates: history
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/30"
+    actions:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.forecast_home
+        data:
+          type: daily
+        response_variable: weather_daily_forecast
+    sensor:
+      - name: "Irrigation Weather Skip Context"
+        unique_id: irrigation_weather_skip_context
+        icon: mdi:weather-pouring
+        state: >
+          {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+          {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+          {% set wet_conditions = ['rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+          {% set ns = namespace(lows=[], highs=[], precip=[], wet_days=[]) %}
+          {% for item in forecast[:3] %}
+            {% if is_number(item.templow | default(none)) %}
+              {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+            {% endif %}
+            {% if is_number(item.temperature | default(none)) %}
+              {% set ns.highs = ns.highs + [item.temperature | float(0)] %}
+            {% endif %}
+            {% set condition = item.condition | default('', true) %}
+            {% set precip = item.precipitation | default(none, true) %}
+            {% if is_number(precip) %}
+              {% set ns.precip = ns.precip + [precip | float(0)] %}
+            {% endif %}
+            {% if condition in wet_conditions or (is_number(precip) and precip | float(0) >= 0.1) %}
+              {% set day = as_datetime(item.datetime).strftime('%a') if item.datetime is defined else 'Day ' ~ loop.index %}
+              {% set ns.wet_days = ns.wet_days + [day] %}
+            {% endif %}
+          {% endfor %}
+          {% set cold = ns.lows | count > 0 and ns.lows | min <= 63 %}
+          {% set rain = ns.wet_days | count > 0 or (ns.precip | sum) >= 0.15 %}
+          {% set lower_water = ns.lows | count > 0 and ns.lows | min <= 73 %}
+          {% set hot = ns.highs | count > 0 and ns.highs | max >= 85 %}
+          {% if forecast | count == 0 %}
+            Forecast unavailable
+          {% elif cold or rain %}
+            Weather skip plausible
+          {% elif lower_water %}
+            Weather reduction plausible
+          {% elif hot %}
+            Hot-weather adjustment plausible
+          {% else %}
+            Weather skip unlikely
+          {% endif %}
+        attributes:
+          forecast_available: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {{ forecast | count > 0 }}
+          plausible_weather_skip: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set wet_conditions = ['rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set ns = namespace(lows=[], precip=[], wet=false) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.templow | default(none)) %}
+                {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+              {% endif %}
+              {% set condition = item.condition | default('', true) %}
+              {% set precip = item.precipitation | default(none, true) %}
+              {% if is_number(precip) %}
+                {% set ns.precip = ns.precip + [precip | float(0)] %}
+              {% endif %}
+              {% if condition in wet_conditions or (is_number(precip) and precip | float(0) >= 0.1) %}
+                {% set ns.wet = true %}
+              {% endif %}
+            {% endfor %}
+            {{ forecast | count > 0 and ((ns.lows | count > 0 and ns.lows | min <= 63)
+               or ns.precip | sum >= 0.15
+               or ns.wet) }}
+          cold_skip_possible: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(lows=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.templow | default(none)) %}
+                {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.lows | count > 0 and ns.lows | min <= 63 }}
+          rain_skip_possible: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set wet_conditions = ['rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set ns = namespace(precip=[], wet=false) %}
+            {% for item in forecast[:3] %}
+              {% set condition = item.condition | default('', true) %}
+              {% set precip = item.precipitation | default(none, true) %}
+              {% if is_number(precip) %}
+                {% set ns.precip = ns.precip + [precip | float(0)] %}
+              {% endif %}
+              {% if condition in wet_conditions or (is_number(precip) and precip | float(0) >= 0.1) %}
+                {% set ns.wet = true %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.precip | sum >= 0.15 or ns.wet }}
+          water_less_possible: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(lows=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.templow | default(none)) %}
+                {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.lows | count > 0 and ns.lows | min <= 73 }}
+          water_longer_possible: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(highs=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.temperature | default(none)) %}
+                {% set ns.highs = ns.highs + [item.temperature | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.highs | count > 0 and ns.highs | max >= 85 }}
+          lowest_low_3_day: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(lows=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.templow | default(none)) %}
+                {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ (ns.lows | min | round(0) | int) if ns.lows else 'unknown' }}
+          highest_high_3_day: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(highs=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.temperature | default(none)) %}
+                {% set ns.highs = ns.highs + [item.temperature | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ (ns.highs | max | round(0) | int) if ns.highs else 'unknown' }}
+          forecast_precip_3_day: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set ns = namespace(precip=[]) %}
+            {% for item in forecast[:3] %}
+              {% set precip = item.precipitation | default(none, true) %}
+              {% if is_number(precip) %}
+                {% set ns.precip = ns.precip + [precip | float(0)] %}
+              {% endif %}
+            {% endfor %}
+            {{ (ns.precip | sum | round(2)) if ns.precip else 'unknown' }}
+          wet_days: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set wet_conditions = ['rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set ns = namespace(labels=[]) %}
+            {% for item in forecast[:3] %}
+              {% set condition = item.condition | default('', true) %}
+              {% set precip = item.precipitation | default(none, true) %}
+              {% if condition in wet_conditions or (is_number(precip) and precip | float(0) >= 0.1) %}
+                {% set day = as_datetime(item.datetime).strftime('%a') if item.datetime is defined else 'Day ' ~ loop.index %}
+                {% set ns.labels = ns.labels + [day] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.labels | join(' · ') if ns.labels else 'None flagged' }}
+          skip_reasons: >
+            {% set forecast_map = weather_daily_forecast if weather_daily_forecast is defined else {} %}
+            {% set forecast = forecast_map['weather.forecast_home'].forecast if 'weather.forecast_home' in forecast_map else [] %}
+            {% set wet_conditions = ['rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy', 'snowy-rainy'] %}
+            {% set ns = namespace(lows=[], precip=[], wet=false, reasons=[]) %}
+            {% for item in forecast[:3] %}
+              {% if is_number(item.templow | default(none)) %}
+                {% set ns.lows = ns.lows + [item.templow | float(0)] %}
+              {% endif %}
+              {% set condition = item.condition | default('', true) %}
+              {% set precip = item.precipitation | default(none, true) %}
+              {% if is_number(precip) %}
+                {% set ns.precip = ns.precip + [precip | float(0)] %}
+              {% endif %}
+              {% if condition in wet_conditions or (is_number(precip) and precip | float(0) >= 0.1) %}
+                {% set ns.wet = true %}
+              {% endif %}
+            {% endfor %}
+            {% set cold = ns.lows | count > 0 and ns.lows | min <= 63 %}
+            {% set rain = ns.precip | sum >= 0.15 or ns.wet %}
+            {% if cold %}
+              {% set ns.reasons = ns.reasons + ['cold forecast buffer'] %}
+            {% endif %}
+            {% if rain %}
+              {% set ns.reasons = ns.reasons + ['rain forecast buffer'] %}
+            {% endif %}
+            {{ ns.reasons | join('; ') if ns.reasons else 'None' }}
+          thresholds: "Hydrawise screenshot mirrored with buffers: cold <=63F for 60F rule; rainy condition or 3-day forecast precip >=0.15in as rain buffer; cool-water adjustment <=73F for 70F rule; hot adjustment >=85F."
+
+  - trigger:
+      - platform: event
+        event_type: house_notice_event_recorded
+    sensor:
+      - name: "House Notice History"
+        unique_id: house_notice_history
+        state: >
+          {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+        icon: mdi:history
+        attributes:
+          events_json: >
+            {% set existing_raw = this.attributes.get('events_json', []) if this is defined and this.attributes is defined else [] %}
+            {% set parsed = namespace(items=[]) %}
+            {% if existing_raw is string and existing_raw | length > 0 %}
+              {% set parsed.items = existing_raw | from_json %}
+            {% elif existing_raw is iterable %}
+              {% set parsed.items = existing_raw | list %}
+            {% endif %}
+            {% set cutoff = as_timestamp(now()) - 1209600 %}
+            {% set kept = namespace(items=[]) %}
+            {% set dismissing = trigger.event.data.kind | default('', true) == 'dismiss' %}
+            {% set dismiss_all_recent = (trigger.event.data.dismiss_all_recent | default(false)) in [true, 'true', 'True', 'on', '1', 1] %}
+            {% set dismiss_kind_filter = trigger.event.data.dismiss_all_kind | default('', true) %}
+            {% for item in parsed.items %}
+              {% set item_ts = as_timestamp(item.at | default('', true), 0) %}
+              {% set matches_dismiss = dismissing
+                 and (
+                   dismiss_all_recent
+                   or (dismiss_kind_filter | length > 0 and item.kind | default('', true) == dismiss_kind_filter)
+                   or (
+                     dismiss_kind_filter | length == 0
+                     and not dismiss_all_recent
+                     and item.at | default('', true) == trigger.event.data.dismiss_at | default('', true)
+                     and item.kind | default('', true) == trigger.event.data.dismiss_kind | default('', true)
+                     and item.tag | default('', true) == trigger.event.data.dismiss_tag | default('', true)
+                     and item.title | default('', true) == trigger.event.data.dismiss_title | default('', true)
+                     and item.message | default('', true) == trigger.event.data.dismiss_message | default('', true)
+                     and item.action | default('', true) == trigger.event.data.dismiss_action | default('', true)
+                     and item.source | default('', true) == trigger.event.data.dismiss_source | default('', true)
+                   )
+                 ) %}
+              {% if item_ts >= cutoff and not matches_dismiss %}
+                {% set kept.items = kept.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% set compacted = namespace(items=[]) %}
+            {% for item in kept.items %}
+              {% set compacted.items = compacted.items + [{
+                'at': (item.at | default('', true) | string)[:32],
+                'kind': (item.kind | default('sent', true) | string)[:16],
+                'title': (item.title | default('House notice', true) | string)[:96],
+                'message': (item.message | default('', true) | string)[:160],
+                'group': (item.group | default('general', true) | string)[:40],
+                'tag': (item.tag | default('', true) | string)[:80],
+                'url': (item.url | default('', true) | string)[:160],
+                'severity': (item.severity | default('info', true) | string)[:16],
+                'action': (item.action | default('', true) | string)[:96],
+                'source': (item.source | default('', true) | string)[:48],
+                'recent': item.recent | default(false, true),
+                'keep_recent': item.keep_recent | default(false, true),
+                'history': (item.history | default('', true) | string)[:16]
+              }] %}
+            {% endfor %}
+            {% if dismissing %}
+              {{ compacted.items[:24] | to_json }}
+            {% else %}
+              {% set open_sent_tags = namespace(items=[]) %}
+              {% for item in compacted.items | reverse %}
+                {% set item_kind = item.kind | default('sent', true) %}
+                {% set item_tag = item.tag | default('', true) %}
+                {% if item_kind == 'sent' and item_tag | length > 0 and item_tag not in open_sent_tags.items %}
+                  {% set open_sent_tags.items = open_sent_tags.items + [item_tag] %}
+                {% elif item_kind == 'clear' and item_tag | length > 0 and item_tag in open_sent_tags.items %}
+                  {% set open_sent_tags.items = open_sent_tags.items | reject('eq', item_tag) | list %}
+                {% endif %}
+              {% endfor %}
+              {% set event_kind = trigger.event.data.kind | default('sent', true) %}
+              {% set event_tag = trigger.event.data.tag | default('', true) %}
+              {% set event = {
+                'at': (trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) | string)[:32],
+                'kind': (event_kind | string)[:16],
+                'title': (trigger.event.data.title | default('House notice', true) | string)[:96],
+                'message': (trigger.event.data.message | default('', true) | string)[:160],
+                'group': (trigger.event.data.group | default('general', true) | string)[:40],
+                'tag': (event_tag | string)[:80],
+                'url': (trigger.event.data.url | default('', true) | string)[:160],
+                'severity': (trigger.event.data.severity | default('info', true) | string)[:16],
+                'action': (trigger.event.data.action | default('', true) | string)[:96],
+                'source': (trigger.event.data.source | default('', true) | string)[:48],
+                'recent': trigger.event.data.recent | default(false, true),
+                'keep_recent': trigger.event.data.keep_recent | default(false, true),
+                'history': (trigger.event.data.history | default('', true) | string)[:16]
+              } %}
+              {% set orphan_clear = event_kind == 'clear' and (event_tag | length == 0 or event_tag not in open_sent_tags.items) %}
+              {{ (compacted.items if orphan_clear else [event] + compacted.items)[:24] | to_json }}
+            {% endif %}
+          event_count: >
+            {% set raw = this.attributes.get('events_json', '[]') if this is defined and this.attributes is defined else '[]' %}
+            {{ (raw | from_json | count) if raw is string else (raw | count) }}
+          storage_note: "Compact 14-day recent-notice slice for the Notification Center; durable notification guards remain in helpers."
+
+  - trigger:
+      - platform: event
+        event_type: water_alert_recorded
+    sensor:
+      - name: "Water Guard Alert Events"
+        unique_id: water_guard_alert_events
+        state: >
+          {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+        icon: mdi:bell-alert-outline
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'domain': trigger.event.data.domain | default('water', true),
+                'label': trigger.event.data.label | default('Water alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('warning', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+      - name: "Water Guard Flow Events"
+        unique_id: water_guard_flow_events
+        state: >
+          {% if trigger.event.data.domain == 'flow' %}
+            {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+          {% else %}
+            {{ this.state if this.state not in ['unknown', 'unavailable', 'none', ''] else 'unknown' }}
+          {% endif %}
+        icon: mdi:waves-arrow-right
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined and trigger.event.data.domain == 'flow' %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'label': trigger.event.data.label | default('Flow alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('warning', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+      - name: "Water Guard Pressure Events"
+        unique_id: water_guard_pressure_events
+        state: >
+          {% if trigger.event.data.domain == 'pressure' %}
+            {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+          {% else %}
+            {{ this.state if this.state not in ['unknown', 'unavailable', 'none', ''] else 'unknown' }}
+          {% endif %}
+        icon: mdi:gauge
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined and trigger.event.data.domain == 'pressure' %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'label': trigger.event.data.label | default('Pressure alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('warning', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+      - name: "Water Guard Leak Events"
+        unique_id: water_guard_leak_events
+        state: >
+          {% if trigger.event.data.domain == 'leak' %}
+            {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+          {% else %}
+            {{ this.state if this.state not in ['unknown', 'unavailable', 'none', ''] else 'unknown' }}
+          {% endif %}
+        icon: mdi:water-alert
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined and trigger.event.data.domain == 'leak' %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'label': trigger.event.data.label | default('Leak alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('critical', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+      - name: "Water Guard Valve Events"
+        unique_id: water_guard_valve_events
+        state: >
+          {% if trigger.event.data.domain == 'valve' %}
+            {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+          {% else %}
+            {{ this.state if this.state not in ['unknown', 'unavailable', 'none', ''] else 'unknown' }}
+          {% endif %}
+        icon: mdi:pipe-valve
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined and trigger.event.data.domain == 'valve' %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'label': trigger.event.data.label | default('Valve/Flo alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('warning', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+      - name: "Water Guard Usage Events"
+        unique_id: water_guard_usage_events
+        state: >
+          {% if trigger.event.data.domain == 'usage' %}
+            {{ trigger.event.data.at | default(now().strftime('%Y-%m-%d %H:%M:%S'), true) }}
+          {% else %}
+            {{ this.state if this.state not in ['unknown', 'unavailable', 'none', ''] else 'unknown' }}
+          {% endif %}
+        icon: mdi:water-sync
+        attributes:
+          events_json: >
+            {% set existing = this.attributes.events_json | default('[]', true) | from_json %}
+            {% set cutoff = as_timestamp(now()) - 604800 %}
+            {% set recent = namespace(items=[]) %}
+            {% for item in existing %}
+              {% if as_timestamp(item.at | default('', true), 0) >= cutoff %}
+                {% set recent.items = recent.items + [item] %}
+              {% endif %}
+            {% endfor %}
+            {% if trigger is defined and trigger.event is defined and trigger.event.data.domain == 'usage' %}
+              {% set event = {
+                'at': trigger.event.data.at | default('', true),
+                'label': trigger.event.data.label | default('Usage alert', true),
+                'kind': trigger.event.data.kind | default('', true),
+                'severity': trigger.event.data.severity | default('warning', true),
+                'note': trigger.event.data.note | default('', true)
+              } %}
+              {{ ([event] + recent.items)[:60] | to_json }}
+            {% else %}
+              {{ recent.items | to_json }}
+            {% endif %}
+
+# ── 24h Rolling Average Sensors ──────────────────────────
+# These use HA's built-in statistics integration as the source of truth
+# for the two template sensors above. Keeping the statistics entities
+# separate gives the dashboard stable entity IDs.

@@ -48582,6 +48582,22 @@
       "platform": "template",
       "role": "control",
       "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "available",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "sensor",
+      "entity_category": "",
+      "entity_id": "sensor.house_records",
+      "hidden_by": "",
+      "name": "House Records",
+      "platform": "template",
+      "role": "telemetry",
+      "unit": ""
     }
   ],
   "generated_at": "2026-07-29T14:29:24.057042+00:00",
@@ -64573,6 +64589,22 @@
       "platform": "template",
       "role": "control",
       "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "available",
+      "capability_keys": [],
+      "device_class": "",
+      "device_id": "",
+      "disabled_by": "",
+      "domain": "sensor",
+      "entity_category": "",
+      "entity_id": "sensor.house_records",
+      "hidden_by": "",
+      "name": "House Records",
+      "platform": "template",
+      "role": "telemetry",
+      "unit": ""
     }
   ],
   "schema_version": 3,
@@ -64606,7 +64638,7 @@
       "remote": 3,
       "script": 154,
       "select": 34,
-      "sensor": 808,
+      "sensor": 809,
       "siren": 2,
       "stt": 2,
       "switch": 391,
@@ -64616,7 +64648,7 @@
       "valve": 30,
       "weather": 2
     },
-    "entity_count": 2610,
+    "entity_count": 2611,
     "integration_count": 45,
     "integration_counts": {
       "airthings": 4,
@@ -64657,7 +64689,7 @@
       "spotify": 1,
       "statistics": 9,
       "sun": 9,
-      "template": 209,
+      "template": 210,
       "tplink": 105,
       "unifi": 309,
       "unifiprotect": 394,
@@ -64666,12 +64698,12 @@
       "generac": 26
     },
     "network_client_count": 151,
-    "orphan_entity_count": 844,
+    "orphan_entity_count": 845,
     "role_counts": {
       "control": 905,
       "network": 151,
       "other": 361,
-      "telemetry": 1193
+      "telemetry": 1194
     },
     "service_domain_count": 0
   },
@@ -65216,5 +65248,11 @@
       "switch.vacation_houseguests_control"
     ],
     "scope": "Two UI proxy switches call existing mode/guest scripts; no physical device or lighting inventory changes. Historical global totals unchanged."
+  },
+  "house_records_reconciliation": {
+    "entity_id": "sensor.house_records",
+    "source": "helpers/templates/80-house-records.yaml",
+    "verified": "Live event projection and piano reminder readback; not a device census",
+    "owner": "House Manager canonical records, HA reminder behavior"
   }
 }

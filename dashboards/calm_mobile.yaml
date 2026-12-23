@@ -3033,11 +3033,9 @@ views:
     icon: mdi:bell-outline
     type: masonry
     cards:
-      - type: custom:mushroom-title-card
-        title: Notification center
-
       - type: custom:house-notices-card-v2
-        show_title: false
+        show_title: true
+        title: House notes
         timeline_entity: sensor.house_notice_timeline
         history_entity: sensor.house_notice_history
 

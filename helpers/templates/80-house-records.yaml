@@ -1,0 +1,13 @@
+# Restored display projection. Canonical facts remain in House Manager and the
+# admin receiver journals each source revision before changing a reminder.
+- trigger:
+    - platform: event
+      event_type: house_records_updated
+  sensor:
+    - name: House Records
+      unique_id: house_records
+      icon: mdi:book-open-outline
+      state: "{{ trigger.event.data.records | count }}"
+      attributes:
+        records: "{{ trigger.event.data.records }}"
+        checked_at: "{{ trigger.event.data.checked_at }}"

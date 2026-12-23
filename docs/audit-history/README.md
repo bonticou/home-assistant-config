@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-23 House notes live](2026-12-23-house-notes-live.md): refined Alerts page, original fireball Eames, source-bound filing/reminder sync and attributed action receipts; deployed, with native wake/deep-link limits retained.
+
 - [2026-12-22 Environment chart navigation](2026-12-22-environment-chart-navigation.md): swipe between 24h/7d/30d with room-scoped preloading and shared history responses; deployed and verified in Safari.
 
 - [2026-12-22 Thermostat glass cleanup](2026-12-22-thermostat-glass-cleanup.md): harmonized both faces and native glass; settings replaces the face to remove the overlapping dial; deployed and Safari verified, physical phone pending.

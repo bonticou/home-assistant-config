@@ -3153,6 +3153,21 @@ piano_mark_tuning_done:
     - variables:
         piano_today: "{{ now().strftime('%Y-%m-%d') }}"
         piano_now: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - action: shell_command.log_house_action_stamp
+      data:
+        notice_id: piano-tuning
+        cycle_id: "{{ piano_today }}"
+        action: tuning_done
+        completed_at: "{{ piano_now }}"
+        source: home_assistant_completion
+        note: Tuning completion reported in Home Assistant
+      response_variable: piano_record_result
+    - if:
+        - condition: template
+          value_template: "{{ piano_record_result.returncode != 0 }}"
+      then:
+        - stop: Could not save the tuning record. The reminder date has not changed.
+          error: true
     - action: input_datetime.set_datetime
       target:
         entity_id: input_datetime.piano_last_tuned

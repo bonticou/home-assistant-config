@@ -106,11 +106,11 @@ For notices with a real due date, model two concepts separately:
 - Action window: when Trevor should start doing something. This can drive push
   reminders, snoozes, and completion actions.
 
-Needs Attention is reserved for active guardrails and dated items whose visible
-due, expiration, pickup, or deadline date is today or overdue. If a push
-reminder opens before that date, keep the item in Upcoming with the real due
-date and supporting action-window context. Do not replace the due date with the
-reminder-open date just to make it appear sooner.
+Needs Attention uses the current action window: include active guardrails and
+items ready to be handled, even when their deadline is later. Upcoming remains
+a timeline of actual due dates. The same current-cycle item may appear in both.
+Keep the real due date visible and the reminder-open date as supporting context;
+never substitute the opening date for the deadline.
 
 Completion should clear the current cycle only. For recurring notices, stamp the
 specific bill/month/year, tax year, document renewal window, or maintenance

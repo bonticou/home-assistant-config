@@ -1,0 +1,2053 @@
+# Household templates: house care
+- sensor:
+      - name: "School Tax January Due Date"
+        unique_id: school_tax_january_due_date
+        device_class: date
+        icon: mdi:school-outline
+        state: >
+          {% set first_next_month = strptime(now().year ~ '-02-01', '%Y-%m-%d') %}
+          {% set last_day = first_next_month - timedelta(days=1) %}
+          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+        attributes:
+          bill_date: "{{ now().year }}-01-01"
+          rule: "Last weekday of January"
+
+- sensor:
+      - name: "Town Tax Due Date"
+        unique_id: town_tax_due_date
+        device_class: date
+        icon: mdi:bank-outline
+        state: >
+          {% set first_next_month = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+          {% set last_day = first_next_month - timedelta(days=1) %}
+          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+        attributes:
+          bill_date: "{{ now().year }}-04-01"
+          rule: "Last weekday of April"
+
+- sensor:
+      - name: "School Tax September Due Date"
+        unique_id: school_tax_september_due_date
+        device_class: date
+        icon: mdi:school-outline
+        state: >
+          {% set first_next_month = strptime(now().year ~ '-10-01', '%Y-%m-%d') %}
+          {% set last_day = first_next_month - timedelta(days=1) %}
+          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+        attributes:
+          bill_date: "{{ now().year }}-09-01"
+          rule: "Last weekday of September"
+
+- sensor:
+      - name: "Bonticou LLC DE Franchise Tax Due Date"
+        unique_id: bonticou_llc_de_franchise_tax_due_date
+        device_class: date
+        icon: mdi:briefcase-check-outline
+        state: >
+          {% set paid = states('input_datetime.bonticou_llc_de_franchise_tax_last_paid_at') %}
+          {% set paid_cycle = states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') %}
+          {% set this_year = now().year ~ '' %}
+          {% set year_start = this_year ~ '-01-01' %}
+          {% set paid_this_year = paid_cycle == this_year
+             or paid not in ['unknown', 'unavailable', 'none', '']
+             and paid[:10] >= year_start %}
+          {% if paid_this_year %}
+            {{ (now().year + 1) ~ '-06-01' }}
+          {% else %}
+            {{ now().year ~ '-06-01' }}
+          {% endif %}
+        attributes:
+          notice_start: >
+            {% set paid = states('input_datetime.bonticou_llc_de_franchise_tax_last_paid_at') %}
+            {% set paid_cycle = states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') %}
+            {% set this_year = now().year ~ '' %}
+            {% set year_start = this_year ~ '-01-01' %}
+            {% set paid_this_year = paid_cycle == this_year
+               or paid not in ['unknown', 'unavailable', 'none', '']
+               and paid[:10] >= year_start %}
+            {{ ((now().year + 1) if paid_this_year else now().year) ~ '-05-01' }}
+          paid_cycle: "{{ states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') }}"
+          rule: "Delaware LLC annual tax due on or before June 1"
+
+- sensor:
+      - name: "Bonticou LLC DE Franchise Tax Status"
+        unique_id: bonticou_llc_de_franchise_tax_status
+        icon: >
+          {% if is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:briefcase-check-outline
+          {% endif %}
+        state: >
+          {% set due = states('sensor.bonticou_llc_de_franchise_tax_due_date') %}
+          {% set paid = states('input_datetime.bonticou_llc_de_franchise_tax_last_paid_at') %}
+          {% set paid_cycle = states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') %}
+          {% if not is_state('input_boolean.business_admin_reminders_enabled', 'on') %}
+            Off
+          {% elif due in ['unknown', 'unavailable', 'none', ''] %}
+            Missing due date
+          {% else %}
+            {% set this_year = now().year ~ '' %}
+            {% set due_year = due[:4] %}
+            {% set year_start = due_year ~ '-01-01' %}
+            {% set notice_start = due[:4] ~ '-05-01' %}
+            {% set paid_current_year = paid_cycle == this_year
+               or paid not in ['unknown', 'unavailable', 'none', '']
+               and paid[:10] >= this_year ~ '-01-01' %}
+            {% set paid_for_due_year = paid_cycle == due_year
+               or paid not in ['unknown', 'unavailable', 'none', '']
+               and paid[:10] >= year_start %}
+            {% if paid_current_year and due_year != this_year %}
+              Paid for {{ this_year }}
+            {% elif paid_for_due_year %}
+              Paid
+            {% elif now().strftime('%Y-%m-%d') > due %}
+              Overdue
+            {% elif now().strftime('%Y-%m-%d') == due %}
+              Due today
+            {% elif now().strftime('%Y-%m-%d') >= notice_start %}
+              Pay by Jun 1
+            {% else %}
+              Opens {{ strptime(notice_start, '%Y-%m-%d').strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Casey Winston LLC WY Annual Report Due Date"
+        unique_id: casey_winston_llc_wy_annual_report_due_date
+        device_class: date
+        icon: mdi:file-document-check-outline
+        state: >
+          {# The 2026 report was confirmed paid before this reminder was added. #}
+          {% set paid_cycle = states('input_text.casey_winston_llc_wy_annual_report_paid_cycle') | int(0) %}
+          {% set due_year = (paid_cycle + 1) if paid_cycle >= 2027 else 2027 %}
+          {{ due_year ~ '-01-01' }}
+        attributes:
+          notice_start: >
+            {% set paid_cycle = states('input_text.casey_winston_llc_wy_annual_report_paid_cycle') | int(0) %}
+            {% set due_year = (paid_cycle + 1) if paid_cycle >= 2027 else 2027 %}
+            {{ (due_year - 1) ~ '-12-01' }}
+          paid_cycle: "{{ states('input_text.casey_winston_llc_wy_annual_report_paid_cycle') }}"
+          license_tax: "$60.00"
+          rule: "Wyoming LLC annual report and license tax due every January 1, starting 2027"
+
+- sensor:
+      - name: "Casey Winston LLC WY Annual Report Status"
+        unique_id: casey_winston_llc_wy_annual_report_status
+        icon: >
+          {% if is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:file-document-check-outline
+          {% endif %}
+        state: >
+          {% set due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
+          {% set paid_cycle = states('input_text.casey_winston_llc_wy_annual_report_paid_cycle') %}
+          {% if not is_state('input_boolean.business_admin_reminders_enabled', 'on') %}
+            Off
+          {% elif due in ['unknown', 'unavailable', 'none', ''] %}
+            Missing due date
+          {% else %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set notice_start = ((due[:4] | int) - 1) ~ '-12-01' %}
+            {% if today > due %}
+              Overdue
+            {% elif today == due %}
+              Due today
+            {% elif today >= notice_start %}
+              File and pay by Jan 1
+            {% elif paid_cycle | int(0) >= 2027 %}
+              Paid for {{ paid_cycle }}
+            {% else %}
+              Opens {{ strptime(notice_start, '%Y-%m-%d').strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Garbage Recycling Schedule"
+        unique_id: garbage_recycling_schedule
+        icon: mdi:trash-can-outline
+        state: "Zone 4 - Thursday"
+        attributes:
+          address: "45 Chestnut Ridge Rd"
+          authority: "Town of North Castle"
+          route: "Zone 4 - Thursday"
+          contractor: "Suburban Carting"
+          contractor_phone: "1-800-273-9394"
+          official_schedule_url: "https://northcastleny.com/DocumentCenter/View/368/Waste-and-Alternate-Week-Recycling-Calendar-PDF"
+          source: "house-manager/utilities/garbage-recycling-ha-notification-handoff-2026.md"
+          items_json: >
+            {% set schedule = [
+              {'scheduled_thursday': '2026-01-01', 'actual_pickup': '2026-01-02', 'recycling': 'paper recycling', 'exception': "New Year's Day; no Thursday pickup", 'rescheduled_pickup': '2026-01-02'},
+              {'scheduled_thursday': '2026-01-08', 'actual_pickup': '2026-01-08', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-01-15', 'actual_pickup': '2026-01-15', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-01-22', 'actual_pickup': '2026-01-22', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-01-29', 'actual_pickup': '2026-01-29', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-02-05', 'actual_pickup': '2026-02-05', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-02-12', 'actual_pickup': '2026-02-12', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-02-19', 'actual_pickup': '2026-02-20', 'recycling': 'non-paper', 'exception': "Presidents' Day week one-day delay; no Thursday pickup", 'rescheduled_pickup': '2026-02-20'},
+              {'scheduled_thursday': '2026-02-26', 'actual_pickup': '2026-02-26', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-03-05', 'actual_pickup': '2026-03-05', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-03-12', 'actual_pickup': '2026-03-12', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-03-19', 'actual_pickup': '2026-03-19', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-03-26', 'actual_pickup': '2026-03-26', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-04-02', 'actual_pickup': '2026-04-02', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-04-09', 'actual_pickup': '2026-04-09', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-04-16', 'actual_pickup': '2026-04-16', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-04-23', 'actual_pickup': '2026-04-23', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-04-30', 'actual_pickup': '2026-04-30', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-05-07', 'actual_pickup': '2026-05-07', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-05-14', 'actual_pickup': '2026-05-14', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-05-21', 'actual_pickup': '2026-05-21', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-05-28', 'actual_pickup': '2026-05-29', 'recycling': 'non-paper', 'exception': 'Memorial Day week one-day delay; no Thursday pickup', 'rescheduled_pickup': '2026-05-29'},
+              {'scheduled_thursday': '2026-06-04', 'actual_pickup': '2026-06-04', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-06-11', 'actual_pickup': '2026-06-11', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-06-18', 'actual_pickup': '2026-06-18', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-06-25', 'actual_pickup': '2026-06-25', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-07-02', 'actual_pickup': '2026-07-02', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-07-09', 'actual_pickup': '2026-07-09', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-07-16', 'actual_pickup': '2026-07-16', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-07-23', 'actual_pickup': '2026-07-23', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-07-30', 'actual_pickup': '2026-07-30', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-08-06', 'actual_pickup': '2026-08-06', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-08-13', 'actual_pickup': '2026-08-13', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-08-20', 'actual_pickup': '2026-08-20', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-08-27', 'actual_pickup': '2026-08-27', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-09-03', 'actual_pickup': '2026-09-03', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-09-10', 'actual_pickup': '2026-09-11', 'recycling': 'paper recycling', 'exception': 'Labor Day week one-day delay; no Thursday pickup', 'rescheduled_pickup': '2026-09-11'},
+              {'scheduled_thursday': '2026-09-17', 'actual_pickup': '2026-09-17', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-09-24', 'actual_pickup': '2026-09-24', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-10-01', 'actual_pickup': '2026-10-01', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-10-08', 'actual_pickup': '2026-10-08', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-10-15', 'actual_pickup': '2026-10-15', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-10-22', 'actual_pickup': '2026-10-22', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-10-29', 'actual_pickup': '2026-10-29', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-11-05', 'actual_pickup': '2026-11-05', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-11-12', 'actual_pickup': '2026-11-12', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-11-19', 'actual_pickup': '2026-11-19', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-11-26', 'actual_pickup': '2026-11-27', 'recycling': 'non-paper', 'exception': 'Thanksgiving Day; no Thursday pickup', 'rescheduled_pickup': '2026-11-27'},
+              {'scheduled_thursday': '2026-12-03', 'actual_pickup': '2026-12-03', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-12-10', 'actual_pickup': '2026-12-10', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-12-17', 'actual_pickup': '2026-12-17', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-12-24', 'actual_pickup': '2026-12-24', 'recycling': 'non-paper', 'exception': '', 'rescheduled_pickup': ''},
+              {'scheduled_thursday': '2026-12-31', 'actual_pickup': '2026-12-31', 'recycling': 'paper recycling', 'exception': '', 'rescheduled_pickup': ''}
+            ] %}
+            {{ schedule | to_json }}
+
+- sensor:
+      - name: "Garbage Recycling Next Pickup"
+        unique_id: garbage_recycling_next_pickup
+        device_class: date
+        icon: mdi:trash-can-outline
+        state: >
+          {% set raw = state_attr('sensor.garbage_recycling_schedule', 'items_json') | default('[]', true) %}
+          {% set schedule = raw | from_json if raw is string else raw %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+          {% set ns = namespace(pickup='') %}
+          {% for item in schedule %}
+            {% if ns.pickup == ''
+               and item.actual_pickup >= today
+               and item.actual_pickup != taken %}
+              {% set ns.pickup = item.actual_pickup %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.pickup if ns.pickup else 'unknown' }}
+        attributes:
+          scheduled_thursday: >
+            {% set raw = state_attr('sensor.garbage_recycling_schedule', 'items_json') | default('[]', true) %}
+            {% set schedule = raw | from_json if raw is string else raw %}
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set ns = namespace(value='') %}
+            {% for item in schedule %}
+              {% if ns.value == '' and item.actual_pickup == pickup %}
+                {% set ns.value = item.scheduled_thursday %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.value }}
+          recycling: >
+            {% set raw = state_attr('sensor.garbage_recycling_schedule', 'items_json') | default('[]', true) %}
+            {% set schedule = raw | from_json if raw is string else raw %}
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set ns = namespace(value='') %}
+            {% for item in schedule %}
+              {% if ns.value == '' and item.actual_pickup == pickup %}
+                {% set ns.value = item.recycling %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.value }}
+          recycling_label: >
+            {% set stream = state_attr('sensor.garbage_recycling_next_pickup', 'recycling') %}
+            {{ 'paper/cardboard recycling' if stream == 'paper recycling' else 'glass, cans and plastic recycling' if stream == 'non-paper' else stream }}
+          exception: >
+            {% set raw = state_attr('sensor.garbage_recycling_schedule', 'items_json') | default('[]', true) %}
+            {% set schedule = raw | from_json if raw is string else raw %}
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set ns = namespace(value='') %}
+            {% for item in schedule %}
+              {% if ns.value == '' and item.actual_pickup == pickup %}
+                {% set ns.value = item.exception %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.value }}
+          rescheduled_pickup: >
+            {% set raw = state_attr('sensor.garbage_recycling_schedule', 'items_json') | default('[]', true) %}
+            {% set schedule = raw | from_json if raw is string else raw %}
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set ns = namespace(value='') %}
+            {% for item in schedule %}
+              {% if ns.value == '' and item.actual_pickup == pickup %}
+                {% set ns.value = item.rescheduled_pickup %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.value }}
+          route: "North Castle Zone 4 - Thursday"
+          set_out_window: "After 4:00 PM the day before pickup and before 7:00 AM pickup day"
+          last_taken_out_pickup: "{{ states('input_text.garbage_recycling_last_taken_out_pickup') }}"
+          last_taken_out_at: "{{ states('input_datetime.garbage_recycling_last_taken_out_at') }}"
+
+- sensor:
+      - name: "Garbage Recycling Home Sticky Bar"
+        unique_id: garbage_recycling_home_sticky_bar
+        icon: >
+          {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+          {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+          {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+          {% set after_setout = now() >= today_at('16:00:00') %}
+          {% set before_setout = now() < today_at('16:00:00') %}
+          {% set holiday_notice = exception | length > 0
+             and scheduled not in ['unknown', 'unavailable', 'none', '']
+             and pickup != scheduled
+             and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+          {{ 'mdi:calendar-alert' if holiday_notice else 'mdi:recycle' }}
+        state: >
+          {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+          {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+          {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+          {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+          {% set after_setout = now() >= today_at('16:00:00') %}
+          {% set before_setout = now() < today_at('16:00:00') %}
+          {% set holiday_notice = exception | length > 0
+             and scheduled not in ['unknown', 'unavailable', 'none', '']
+             and pickup != scheduled
+             and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+          {% set takeout_window = pickup == today or (pickup == tomorrow and after_setout) %}
+          {% if not is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+             or pickup in ['unknown', 'unavailable', 'none', '']
+             or taken == pickup %}
+            Quiet
+          {% elif holiday_notice %}
+            Holiday notice
+          {% elif takeout_window %}
+            Take out
+          {% else %}
+            Quiet
+          {% endif %}
+        attributes:
+          mode: >
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+            {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+            {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set after_setout = now() >= today_at('16:00:00') %}
+            {% set before_setout = now() < today_at('16:00:00') %}
+            {% set holiday_notice = exception | length > 0
+               and scheduled not in ['unknown', 'unavailable', 'none', '']
+               and pickup != scheduled
+               and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+            {% set takeout_window = pickup == today or (pickup == tomorrow and after_setout) %}
+            {% if not is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+               or pickup in ['unknown', 'unavailable', 'none', '']
+               or taken == pickup %}
+              quiet
+            {% elif holiday_notice %}
+              delay_notice
+            {% elif takeout_window %}
+              takeout
+            {% else %}
+              quiet
+            {% endif %}
+          active: >
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+            {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+            {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set after_setout = now() >= today_at('16:00:00') %}
+            {% set before_setout = now() < today_at('16:00:00') %}
+            {% set holiday_notice = exception | length > 0
+               and scheduled not in ['unknown', 'unavailable', 'none', '']
+               and pickup != scheduled
+               and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+            {% set takeout_window = pickup == today or (pickup == tomorrow and after_setout) %}
+            {{ is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+               and pickup not in ['unknown', 'unavailable', 'none', '']
+               and taken != pickup
+               and (holiday_notice or takeout_window) }}
+          action_enabled: >
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set takeout_window = pickup == today or (pickup == tomorrow and now() >= today_at('16:00:00')) %}
+            {{ is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+               and pickup not in ['unknown', 'unavailable', 'none', '']
+               and taken != pickup
+               and takeout_window }}
+          title: >
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+            {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set after_setout = now() >= today_at('16:00:00') %}
+            {% set before_setout = now() < today_at('16:00:00') %}
+            {% set holiday_notice = exception | length > 0
+               and scheduled not in ['unknown', 'unavailable', 'none', '']
+               and pickup != scheduled
+               and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+            {% if pickup in ['unknown', 'unavailable', 'none', ''] %}
+              Garbage + recycling
+            {% elif holiday_notice %}
+              No {{ strptime(scheduled | trim, '%Y-%m-%d').strftime('%A') }} pickup
+            {% elif exception | length > 0 %}
+              Garbage moved to {{ strptime(pickup | trim, '%Y-%m-%d').strftime('%A') }}
+            {% elif pickup == today %}
+              Garbage pickup this morning
+            {% elif pickup == tomorrow %}
+              Garbage + recycling tonight
+            {% else %}
+              Garbage + recycling
+            {% endif %}
+          message: >
+            {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% set scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+            {% set exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+            {% set recycling_label = state_attr('sensor.garbage_recycling_next_pickup', 'recycling_label') | default('recycling', true) %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {% set after_setout = now() >= today_at('16:00:00') %}
+            {% set before_setout = now() < today_at('16:00:00') %}
+            {% set holiday_notice = exception | length > 0
+               and scheduled not in ['unknown', 'unavailable', 'none', '']
+               and pickup != scheduled
+               and ((scheduled == tomorrow and after_setout) or (scheduled == today and before_setout)) %}
+            {% if pickup in ['unknown', 'unavailable', 'none', ''] %}
+              No pickup is scheduled.
+            {% elif holiday_notice %}
+              {{ exception }}. Actual pickup is {{ strptime(pickup | trim, '%Y-%m-%d').strftime('%A, %B %-d') }}.
+            {% elif exception | length > 0 and pickup == today %}
+              {{ exception }}. Put out household garbage plus {{ recycling_label }} before 7:00 AM.
+            {% elif exception | length > 0 and pickup == tomorrow %}
+              {{ exception }}. Put out household garbage plus {{ recycling_label }} after 4:00 PM tonight.
+            {% elif pickup == today %}
+              Put out household garbage plus {{ recycling_label }} before 7:00 AM.
+            {% elif pickup == tomorrow %}
+              Put out household garbage plus {{ recycling_label }} after 4:00 PM tonight.
+            {% elif exception | length > 0 %}
+              {{ exception }}. Actual pickup is {{ strptime(pickup | trim, '%Y-%m-%d').strftime('%A, %B %-d') }}.
+            {% else %}
+              Next pickup is {{ strptime(pickup | trim, '%Y-%m-%d').strftime('%A, %B %-d') }}.
+            {% endif %}
+          pickup_date: "{{ states('sensor.garbage_recycling_next_pickup') }}"
+          scheduled_thursday: "{{ state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) }}"
+          recycling_label: "{{ state_attr('sensor.garbage_recycling_next_pickup', 'recycling_label') | default('', true) }}"
+          exception: "{{ state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) }}"
+
+- sensor:
+      - name: "Garbage Recycling Status"
+        unique_id: garbage_recycling_status
+        icon: >
+          {% if is_state('binary_sensor.garbage_recycling_takeout_due', 'on') %}
+            mdi:trash-can-outline
+          {% else %}
+            mdi:trash-can-check-outline
+          {% endif %}
+        state: >
+          {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+          {% set stream = state_attr('sensor.garbage_recycling_next_pickup', 'recycling_label') %}
+          {% if not is_state('input_boolean.garbage_recycling_reminders_enabled', 'on') %}
+            Off
+          {% elif pickup in ['unknown', 'unavailable', 'none', ''] %}
+            No 2026 pickup scheduled
+          {% else %}
+            {% set days = ((as_timestamp(strptime(pickup, '%Y-%m-%d')) - as_timestamp(today_at('00:00:00'))) / 86400) | int %}
+            {% if days == 0 %}
+              Pickup today: garbage + {{ stream }}
+            {% elif days == 1 %}
+              Put out tonight: garbage + {{ stream }}
+            {% else %}
+              Next pickup {{ as_timestamp(strptime(pickup, '%Y-%m-%d')) | timestamp_custom('%b %-d', true) }}: garbage + {{ stream }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Piano Next Tuning Due"
+        unique_id: piano_next_tuning_due
+        device_class: date
+        icon: mdi:piano
+        state: >
+          {% set last = states('input_datetime.piano_last_tuned') %}
+          {% if last not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(last, '%Y-%m-%d') + timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Piano Care Status"
+        unique_id: piano_care_status
+        state: >
+          {% set snooze = states('input_datetime.piano_tuning_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.piano_care_enabled', 'on') %}
+            Off
+          {% elif snoozed %}
+            Snoozed
+          {% elif is_state('binary_sensor.piano_tuning_due', 'on') %}
+            Tuning due
+          {% else %}
+            Current
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.piano_tuning_due', 'on') %}
+            mdi:piano
+          {% else %}
+            mdi:calendar-check-outline
+          {% endif %}
+
+- sensor:
+      - name: "Dryer Vent Next Cleaning Due"
+        unique_id: dryer_vent_next_cleaning_due
+        device_class: date
+        icon: mdi:tumble-dryer
+        state: >
+          {% set last = states('input_datetime.dryer_vent_last_cleaned') %}
+          {% if last not in ['unknown', 'unavailable', 'none', ''] %}
+            {{ (strptime(last, '%Y-%m-%d') + timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Dryer Vent Maintenance Status"
+        unique_id: dryer_vent_maintenance_status
+        state: >
+          {% set snooze = states('input_datetime.dryer_vent_cleaning_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.dryer_vent_maintenance_enabled', 'on') %}
+            Off
+          {% elif snoozed %}
+            Snoozed
+          {% elif is_state('binary_sensor.dryer_vent_cleaning_due', 'on') %}
+            Cleaning due
+          {% else %}
+            Current
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.dryer_vent_cleaning_due', 'on') %}
+            mdi:tumble-dryer-alert
+          {% else %}
+            mdi:tumble-dryer
+          {% endif %}
+
+- sensor:
+      - name: "Passport Renewal Opens"
+        unique_id: passport_renewal_opens
+        device_class: date
+        icon: mdi:passport
+        state: >
+          {% set expires = states('input_datetime.passport_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Passport Renewal Status"
+        unique_id: passport_renewal_status
+        icon: >
+          {% if is_state('binary_sensor.passport_renewal_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:passport
+          {% endif %}
+        state: >
+          {% set expires = states('input_datetime.passport_expiration_date') %}
+          {% set applied = states('input_datetime.passport_renewal_applied_at') %}
+          {% set snooze = states('input_datetime.passport_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.passport_renewal_enabled', 'on') %}
+            Off
+          {% elif expires in ['unknown', 'unavailable', ''] %}
+            Missing expiry
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set applied_after_open = applied not in ['unknown', 'unavailable', '']
+               and applied[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {% if applied_after_open %}
+              Applied
+            {% elif snoozed %}
+              Snoozed
+            {% elif is_state('binary_sensor.passport_renewal_due', 'on') %}
+              Renew now
+            {% else %}
+              Opens {{ renewal_opens.strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Driver License Renewal Opens"
+        unique_id: driver_license_renewal_opens
+        device_class: date
+        icon: mdi:card-account-details-outline
+        state: >
+          {% set expires = states('input_datetime.driver_license_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Driver License Renewal Status"
+        unique_id: driver_license_renewal_status
+        icon: >
+          {% if is_state('binary_sensor.driver_license_renewal_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:card-account-details-outline
+          {% endif %}
+        state: >
+          {% set expires = states('input_datetime.driver_license_expiration_date') %}
+          {% set renewed = states('input_datetime.driver_license_renewed_at') %}
+          {% set snooze = states('input_datetime.driver_license_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.driver_license_renewal_enabled', 'on') %}
+            Off
+          {% elif expires in ['unknown', 'unavailable', ''] %}
+            Missing expiry
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set renewed_after_open = renewed not in ['unknown', 'unavailable', '']
+               and renewed[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {% if renewed_after_open %}
+              Renewed
+            {% elif snoozed %}
+              Snoozed
+            {% elif is_state('binary_sensor.driver_license_renewal_due', 'on') %}
+              Renew now
+            {% else %}
+              Opens {{ renewal_opens.strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Casey Passport Renewal Opens"
+        unique_id: casey_passport_renewal_opens
+        device_class: date
+        icon: mdi:passport
+        state: >
+          {% set expires = states('input_datetime.casey_passport_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Casey Passport Renewal Status"
+        unique_id: casey_passport_renewal_status
+        icon: >
+          {% if is_state('binary_sensor.casey_passport_renewal_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:passport
+          {% endif %}
+        state: >
+          {% set expires = states('input_datetime.casey_passport_expiration_date') %}
+          {% set applied = states('input_datetime.casey_passport_renewal_applied_at') %}
+          {% set snooze = states('input_datetime.casey_passport_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.casey_passport_renewal_enabled', 'on') %}
+            Off
+          {% elif expires in ['unknown', 'unavailable', ''] %}
+            Missing expiry
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set applied_after_open = applied not in ['unknown', 'unavailable', '']
+               and applied[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {% if applied_after_open %}
+              Applied
+            {% elif snoozed %}
+              Snoozed
+            {% elif is_state('binary_sensor.casey_passport_renewal_due', 'on') %}
+              Renew now
+            {% else %}
+              Opens {{ renewal_opens.strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Casey Driver License Renewal Opens"
+        unique_id: casey_driver_license_renewal_opens
+        device_class: date
+        icon: mdi:card-account-details-outline
+        state: >
+          {% set expires = states('input_datetime.casey_driver_license_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=365)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Casey Driver License Renewal Status"
+        unique_id: casey_driver_license_renewal_status
+        icon: >
+          {% if is_state('binary_sensor.casey_driver_license_renewal_due', 'on') %}
+            mdi:calendar-alert
+          {% else %}
+            mdi:card-account-details-outline
+          {% endif %}
+        state: >
+          {% set expires = states('input_datetime.casey_driver_license_expiration_date') %}
+          {% set renewed = states('input_datetime.casey_driver_license_renewed_at') %}
+          {% set snooze = states('input_datetime.casey_driver_license_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.casey_driver_license_renewal_enabled', 'on') %}
+            Off
+          {% elif expires in ['unknown', 'unavailable', ''] %}
+            Missing expiry
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set renewed_after_open = renewed not in ['unknown', 'unavailable', '']
+               and renewed[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {% if renewed_after_open %}
+              Renewed
+            {% elif snoozed %}
+              Snoozed
+            {% elif is_state('binary_sensor.casey_driver_license_renewal_due', 'on') %}
+              Renew now
+            {% else %}
+              Opens {{ renewal_opens.strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "NWP Parking Pass Reminder Opens"
+        unique_id: nwp_parking_pass_reminder_opens
+        device_class: date
+        icon: mdi:parking
+        state: >
+          {% set expires = states('input_datetime.nwp_parking_pass_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=5)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "NWP Parking Pass Status"
+        unique_id: nwp_parking_pass_status
+        icon: >
+          {% if is_state('binary_sensor.nwp_parking_pass_due', 'on') %}
+            mdi:parking
+          {% else %}
+            mdi:parking
+          {% endif %}
+        state: >
+          {% set expires = states('input_datetime.nwp_parking_pass_expiration_date') %}
+          {% set replaced = states('input_datetime.nwp_parking_pass_replaced_at') %}
+          {% set replaced_cycle = states('input_text.nwp_parking_pass_replaced_expiration_date') %}
+          {% set snooze_ts = state_attr('input_datetime.nwp_parking_pass_snooze_until', 'timestamp') | float(0) %}
+          {% set snoozed = snooze_ts > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.nwp_parking_pass_reminders_enabled', 'on') %}
+            Off
+          {% elif expires in ['unknown', 'unavailable', ''] %}
+            Missing expiry
+          {% else %}
+            {% set reminder_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=5) %}
+            {% set replaced_current_cycle = replaced_cycle == expires
+               and replaced not in ['unknown', 'unavailable', 'none', '']
+               and replaced[:10] >= reminder_opens.strftime('%Y-%m-%d') %}
+            {% set days_until = ((strptime(expires, '%Y-%m-%d')).date() - now().date()).days %}
+            {% if replaced_current_cycle %}
+              Replaced
+            {% elif snoozed %}
+              Snoozed
+            {% elif days_until < 0 %}
+              Expired
+            {% elif days_until == 0 %}
+              Expires today
+            {% elif days_until == 1 %}
+              Expires tomorrow
+            {% elif days_until <= 5 %}
+              Apply for next pass
+            {% else %}
+              Expires {{ strptime(expires, '%Y-%m-%d').strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- sensor:
+      - name: "Espresso Maintenance Status"
+        unique_id: espresso_maintenance_status
+        state: >
+          {% set snooze = states('input_datetime.espresso_maintenance_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.espresso_maintenance_enabled', 'on') %}
+            Off
+          {% elif snoozed %}
+            Snoozed
+          {% elif is_state('binary_sensor.espresso_cafiza_clean_due', 'on') %}
+            Cafiza due
+          {% elif is_state('binary_sensor.espresso_water_backflush_due', 'on') %}
+            Water due
+          {% else %}
+            Clean
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.espresso_maintenance_due', 'on') %}
+            mdi:coffee-maker-alert-outline
+          {% else %}
+            mdi:coffee-maker-check-outline
+          {% endif %}
+        attributes:
+          last_water_backflush_at: >
+            {% set value = states('input_datetime.espresso_last_water_backflush') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          last_water_backflush_date: >
+            {% set ts = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {{ ts | timestamp_custom('%Y-%m-%d', true) if ts > 0 else '' }}
+          last_cafiza_clean_at: >
+            {% set value = states('input_datetime.espresso_last_cafiza_clean') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          last_cafiza_clean_date: >
+            {% set ts = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {{ ts | timestamp_custom('%Y-%m-%d', true) if ts > 0 else '' }}
+          water_ready_date: >
+            {% set ts = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {% if ts > 0 %}
+              {% set last_date = ts | timestamp_custom('%Y-%m-%d', true) %}
+              {% set ready = strptime(last_date, '%Y-%m-%d') + timedelta(days=7) %}
+              {% set weekend_offset = 5 - ready.weekday() if ready.weekday() < 5 else -1 if ready.weekday() == 6 else 0 %}
+              {{ (ready + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          cafiza_due_date: >
+            {% set ts = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {% if ts > 0 %}
+              {% set last_date = ts | timestamp_custom('%Y-%m-%d', true) %}
+              {% set due = strptime(last_date, '%Y-%m-%d') + timedelta(days=60) %}
+              {% set weekend_offset = 5 - due.weekday() if due.weekday() < 5 else -1 if due.weekday() == 6 else 0 %}
+              {{ (due + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          next_due_date: >
+            {% set water_ts = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {% set cafiza_ts = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {% if water_ts > 0 %}
+              {% set water_raw = strptime(water_ts | timestamp_custom('%Y-%m-%d', true), '%Y-%m-%d') + timedelta(days=7) %}
+              {% set water_offset = 5 - water_raw.weekday() if water_raw.weekday() < 5 else -1 if water_raw.weekday() == 6 else 0 %}
+              {% set water_date = (water_raw + timedelta(days=water_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set water_date = '' %}
+            {% endif %}
+            {% if cafiza_ts > 0 %}
+              {% set cafiza_raw = strptime(cafiza_ts | timestamp_custom('%Y-%m-%d', true), '%Y-%m-%d') + timedelta(days=60) %}
+              {% set cafiza_offset = 5 - cafiza_raw.weekday() if cafiza_raw.weekday() < 5 else -1 if cafiza_raw.weekday() == 6 else 0 %}
+              {% set cafiza_date = (cafiza_raw + timedelta(days=cafiza_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set cafiza_date = '' %}
+            {% endif %}
+            {% set dates = ([water_date, cafiza_date] | reject('eq', '') | list | sort) %}
+            {{ dates[0] if dates | count > 0 else '' }}
+          due_kind: >
+            {% if is_state('binary_sensor.espresso_cafiza_clean_due', 'on') %}
+              cafiza
+            {% elif is_state('binary_sensor.espresso_water_backflush_due', 'on') %}
+              water
+            {% else %}
+              none
+            {% endif %}
+          snooze_until: >
+            {% set value = states('input_datetime.espresso_maintenance_snooze_until') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          last_notified_at: >
+            {% set value = states('input_datetime.espresso_maintenance_last_notified_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          weekend_gate_at: >
+            {% set value = states('input_datetime.espresso_maintenance_weekend_gate_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          due_policy: Interval dates open on Saturday; weekday dates roll forward and Sunday dates pull back one day.
+          notification_policy: Weekend first; weekday only after a weekend-originated cycle remains open.
+          notification_window_start: "06:00"
+          notification_window_end: "12:00"
+
+- sensor:
+      - name: "Garden Fertilizer Status"
+        unique_id: garden_fertilizer_status
+        state: >
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set today_dt = strptime(today, '%Y-%m-%d') %}
+          {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+          {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+          {% set in_season = today_dt >= season_start and today_dt <= season_end %}
+          {% set snooze = states('input_datetime.garden_fertilizer_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.garden_fertilizer_notifications_enabled', 'on') %}
+            Off
+          {% elif snoozed %}
+            Snoozed
+          {% elif is_state('binary_sensor.garden_fertilizer_due', 'on') %}
+            Due
+          {% elif not in_season %}
+            Off season
+          {% else %}
+            Scheduled
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.garden_fertilizer_due', 'on') %}
+            mdi:sprout
+          {% else %}
+            mdi:leaf
+          {% endif %}
+        attributes:
+          cadence: Every other Friday at 7:00 AM during growing season.
+          first_done_date: "2026-06-05"
+          season_start: "{{ now().year ~ '-05-01' }}"
+          season_end: "{{ now().year ~ '-10-31' }}"
+          current_cycle: >
+            {% set anchor = strptime('2026-06-19', '%Y-%m-%d') %}
+            {% set today_dt = strptime(now().strftime('%Y-%m-%d'), '%Y-%m-%d') %}
+            {% set days = ((as_timestamp(today_dt) - as_timestamp(anchor)) / 86400) | int %}
+            {% if days >= 0 %}
+              {% set offset = days - (days % 14) %}
+              {{ (anchor + timedelta(days=offset)).strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          next_due_date: >
+            {% set anchor = strptime('2026-06-19', '%Y-%m-%d') %}
+            {% set today_dt = strptime(now().strftime('%Y-%m-%d'), '%Y-%m-%d') %}
+            {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+            {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+            {% set target = season_start if today_dt < season_start else today_dt %}
+            {% set days = ((as_timestamp(target) - as_timestamp(anchor)) / 86400) | int %}
+            {% if days < 0 %}
+              {% set candidate = anchor %}
+            {% else %}
+              {% set offset = days - (days % 14) %}
+              {% set candidate = anchor + timedelta(days=offset) %}
+              {% if candidate < target %}
+                {% set candidate = candidate + timedelta(days=14) %}
+              {% endif %}
+            {% endif %}
+            {% set last_done = states('input_datetime.garden_fertilizer_last_done_at') %}
+            {% if last_done not in ['unknown', 'unavailable', 'none', ''] and last_done[:10] >= candidate.strftime('%Y-%m-%d') and today_dt >= candidate %}
+              {% set candidate = candidate + timedelta(days=14) %}
+            {% endif %}
+            {% if candidate <= season_end %}
+              {{ candidate.strftime('%Y-%m-%d') }}
+            {% else %}
+              {{ '' }}
+            {% endif %}
+          last_done_at: >
+            {% set value = states('input_datetime.garden_fertilizer_last_done_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          snooze_until: >
+            {% set value = states('input_datetime.garden_fertilizer_snooze_until') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          last_notified_at: >
+            {% set value = states('input_datetime.garden_fertilizer_last_notified_at') %}
+            {{ value if value not in ['unknown', 'unavailable', 'none', ''] else '' }}
+          last_notified_cycle: "{{ states('input_text.garden_fertilizer_last_notified_cycle') }}"
+          notification_time: "07:00"
+
+- sensor:
+      - name: "Ting Notification Status"
+        unique_id: ting_notification_status
+        state: >
+          {% set active = [
+            is_state('binary_sensor.ting_confirmed_hazard_active', 'on'),
+            is_state('binary_sensor.ting_unverified_hazard_active', 'on'),
+            is_state('binary_sensor.ting_power_quality_watch', 'on'),
+            is_state('binary_sensor.ting_offline_watch', 'on'),
+            is_state('binary_sensor.ting_freeze_risk_watch', 'on')
+          ] | select('eq', true) | list | count %}
+          {% if active == 0 %}
+            Quiet
+          {% elif active == 1 %}
+            Active
+          {% else %}
+            {{ active }} active
+          {% endif %}
+        icon: >
+          {% if is_state('binary_sensor.ting_confirmed_hazard_active', 'on') %}
+            mdi:flash-alert
+          {% elif is_state('binary_sensor.ting_unverified_hazard_active', 'on')
+             or is_state('binary_sensor.ting_power_quality_watch', 'on')
+             or is_state('binary_sensor.ting_offline_watch', 'on')
+             or is_state('binary_sensor.ting_freeze_risk_watch', 'on') %}
+            mdi:flash-alert-outline
+          {% else %}
+            mdi:flash-check-outline
+          {% endif %}
+        attributes:
+          active_count: >
+            {{ [
+              is_state('binary_sensor.ting_confirmed_hazard_active', 'on'),
+              is_state('binary_sensor.ting_unverified_hazard_active', 'on'),
+              is_state('binary_sensor.ting_power_quality_watch', 'on'),
+              is_state('binary_sensor.ting_offline_watch', 'on'),
+              is_state('binary_sensor.ting_freeze_risk_watch', 'on')
+            ] | select('eq', true) | list | count }}
+          active_alerts: >
+            {% set ns = namespace(items=[]) %}
+            {% if is_state('binary_sensor.ting_confirmed_hazard_active', 'on') %}
+              {% set ns.items = ns.items + ['confirmed electrical hazard'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_unverified_hazard_active', 'on') %}
+              {% set ns.items = ns.items + ['unverified electrical pattern'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_power_quality_watch', 'on') %}
+              {% set ns.items = ns.items + ['power quality watch'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_offline_watch', 'on') %}
+              {% set ns.items = ns.items + ['Ting offline'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_freeze_risk_watch', 'on') %}
+              {% set ns.items = ns.items + ['freeze risk'] %}
+            {% endif %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+          severity: >
+            {% if is_state('binary_sensor.ting_confirmed_hazard_active', 'on') %}
+              critical
+            {% elif is_state('binary_sensor.ting_unverified_hazard_active', 'on')
+               or is_state('binary_sensor.ting_power_quality_watch', 'on')
+               or is_state('binary_sensor.ting_offline_watch', 'on')
+               or is_state('binary_sensor.ting_freeze_risk_watch', 'on') %}
+              watch
+            {% else %}
+              clear
+            {% endif %}
+          confirmed_devices: >
+            {% set ns = namespace(items=[]) %}
+            {% if is_state('binary_sensor.ting_1_fire_hazard', 'on') or (is_state('binary_sensor.ting_1_electrical_fire_hazard', 'on') and states('sensor.ting_1_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious']) %}
+              {% set ns.items = ns.items + ['Ting 1'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_2_fire_hazard', 'on') or (is_state('binary_sensor.ting_2_electrical_fire_hazard', 'on') and states('sensor.ting_2_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious']) %}
+              {% set ns.items = ns.items + ['Ting 2'] %}
+            {% endif %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+          unverified_devices: >
+            {% set ns = namespace(items=[]) %}
+            {% if (is_state('binary_sensor.ting_1_unverified_fire_hazard', 'on') or (is_state('binary_sensor.ting_1_electrical_fire_hazard', 'on') and states('sensor.ting_1_electrical_fire_hazard_status') == 'ReviewedSuspicious')) %}
+              {% set ns.items = ns.items + ['Ting 1'] %}
+            {% endif %}
+            {% if (is_state('binary_sensor.ting_2_unverified_fire_hazard', 'on') or (is_state('binary_sensor.ting_2_electrical_fire_hazard', 'on') and states('sensor.ting_2_electrical_fire_hazard_status') == 'ReviewedSuspicious')) %}
+              {% set ns.items = ns.items + ['Ting 2'] %}
+            {% endif %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+          offline_devices: >
+            {% set ns = namespace(items=[]) %}
+            {% if states('sensor.ting_1_current_voltage') in ['unknown', 'unavailable', 'none', ''] %}
+              {% set ns.items = ns.items + ['Ting 1'] %}
+            {% endif %}
+            {% if states('sensor.ting_2_current_voltage') in ['unknown', 'unavailable', 'none', ''] %}
+              {% set ns.items = ns.items + ['Ting 2'] %}
+            {% endif %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+          freeze_devices: >
+            {% set ns = namespace(items=[]) %}
+            {% if is_state('binary_sensor.ting_1_frozen_pipe_risk', 'on') %}
+              {% set ns.items = ns.items + ['Ting 1'] %}
+            {% endif %}
+            {% if is_state('binary_sensor.ting_2_frozen_pipe_risk', 'on') %}
+              {% set ns.items = ns.items + ['Ting 2'] %}
+            {% endif %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+          voltage_summary: >
+            {% set v1 = states('sensor.ting_1_current_voltage') %}
+            {% set v2 = states('sensor.ting_2_current_voltage') %}
+            Ting 1 {{ ((v1 | float(0)) | round(1)) ~ 'V' if is_number(v1) else 'unknown' }},
+            Ting 2 {{ ((v2 | float(0)) | round(1)) ~ 'V' if is_number(v2) else 'unknown' }}
+          voltage_spread: >
+            {% set v1 = states('sensor.ting_1_current_voltage') %}
+            {% set v2 = states('sensor.ting_2_current_voltage') %}
+            {% if is_number(v1) and is_number(v2) %}
+              {% set spread = (v1 | float(0)) - (v2 | float(0)) %}
+              {{ (spread | abs) | round(1) }}
+            {% else %}
+              unknown
+            {% endif %}
+          hazard_status_summary: >
+            Ting 1 {{ states('sensor.ting_1_hazard_status') }},
+            Ting 2 {{ states('sensor.ting_2_hazard_status') }}
+          ting_messages: >
+            {% set ignored = ['unknown', 'unavailable', 'none', '', 'no hazards detected'] %}
+            {% set ns = namespace(items=[]) %}
+            {% for message in [
+              states('sensor.ting_1_hazard_message'),
+              states('sensor.ting_1_electrical_fire_hazard_message'),
+              states('sensor.ting_1_unverified_fire_hazard_message'),
+              states('sensor.ting_2_hazard_message'),
+              states('sensor.ting_2_electrical_fire_hazard_message'),
+              states('sensor.ting_2_unverified_fire_hazard_message')
+            ] %}
+              {% set message = message | trim %}
+              {% if message | lower not in ignored and message not in ns.items %}
+                {% set ns.items = ns.items + [message] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(' ') if ns.items else '' }}
+          freeze_context: >
+            Outdoor {{ states('sensor.downstairs_outdoor_temp') }}°F,
+            garage {{ states('sensor.garage_temperature') }}°F,
+            mechanical room {{ states('sensor.mechanical_room_temperature') }}°F,
+            weather {{ states('weather.forecast_home') }}
+          notification_policy: >
+            Confirmed hazards always notify. Other Ting watches follow Ting Watch Notifications Enabled.
+
+- binary_sensor:
+      - name: "Ting Confirmed Hazard Active"
+        unique_id: ting_confirmed_hazard_active
+        device_class: problem
+        state: >
+          {{ is_state('binary_sensor.ting_1_fire_hazard', 'on')
+             or is_state('binary_sensor.ting_2_fire_hazard', 'on')
+             or (is_state('binary_sensor.ting_1_electrical_fire_hazard', 'on') and states('sensor.ting_1_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious'])
+             or (is_state('binary_sensor.ting_2_electrical_fire_hazard', 'on') and states('sensor.ting_2_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious']) }}
+        icon: >
+          {{ 'mdi:flash-alert' if is_state('binary_sensor.ting_confirmed_hazard_active', 'on') else 'mdi:flash-check-outline' }}
+
+- binary_sensor:
+      - name: "Ting Unverified Hazard Active"
+        unique_id: ting_unverified_hazard_active
+        device_class: problem
+        state: >
+          {% set confirmed = is_state('binary_sensor.ting_1_fire_hazard', 'on')
+             or is_state('binary_sensor.ting_2_fire_hazard', 'on')
+             or (is_state('binary_sensor.ting_1_electrical_fire_hazard', 'on') and states('sensor.ting_1_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious'])
+             or (is_state('binary_sensor.ting_2_electrical_fire_hazard', 'on') and states('sensor.ting_2_electrical_fire_hazard_status') not in ['ReviewedNotFire', 'ReviewedSuspicious']) %}
+          {% set unverified = (is_state('binary_sensor.ting_1_unverified_fire_hazard', 'on') or (is_state('binary_sensor.ting_1_electrical_fire_hazard', 'on') and states('sensor.ting_1_electrical_fire_hazard_status') == 'ReviewedSuspicious'))
+             or (is_state('binary_sensor.ting_2_unverified_fire_hazard', 'on') or (is_state('binary_sensor.ting_2_electrical_fire_hazard', 'on') and states('sensor.ting_2_electrical_fire_hazard_status') == 'ReviewedSuspicious')) %}
+          {{ unverified and not confirmed }}
+        icon: >
+          {{ 'mdi:flash-triangle-outline' if is_state('binary_sensor.ting_unverified_hazard_active', 'on') else 'mdi:flash-check-outline' }}
+
+- binary_sensor:
+      - name: "Ting Power Quality Watch"
+        unique_id: ting_power_quality_watch
+        device_class: problem
+        state: >
+          {% set learning = is_state('binary_sensor.ting_1_learning_mode', 'on')
+             or is_state('binary_sensor.ting_2_learning_mode', 'on') %}
+          {% set v1 = states('sensor.ting_1_current_voltage') %}
+          {% set v2 = states('sensor.ting_2_current_voltage') %}
+          {% set low_1 = is_number(v1) and (v1 | float(0)) < 108 %}
+          {% set high_1 = is_number(v1) and (v1 | float(0)) > 132 %}
+          {% set low_2 = is_number(v2) and (v2 | float(0)) < 108 %}
+          {% set high_2 = is_number(v2) and (v2 | float(0)) > 132 %}
+          {% set spread = is_number(v1) and is_number(v2) and (((v1 | float(0)) - (v2 | float(0))) | abs) >= 5 %}
+          {{ not learning and (low_1 or high_1 or low_2 or high_2 or spread) }}
+        icon: >
+          {{ 'mdi:sine-wave' if is_state('binary_sensor.ting_power_quality_watch', 'on') else 'mdi:flash-check-outline' }}
+        attributes:
+          threshold_low: 108
+          threshold_high: 132
+          spread_threshold: 5
+
+- binary_sensor:
+      - name: "Ting Offline Watch"
+        unique_id: ting_offline_watch
+        device_class: problem
+        state: >
+          {% set learning = is_state('binary_sensor.ting_1_learning_mode', 'on')
+             or is_state('binary_sensor.ting_2_learning_mode', 'on') %}
+          {% set offline = states('sensor.ting_1_current_voltage') in ['unknown', 'unavailable', 'none', '']
+             or states('sensor.ting_2_current_voltage') in ['unknown', 'unavailable', 'none', ''] %}
+          {{ offline and not learning }}
+        icon: >
+          {{ 'mdi:access-point-off' if is_state('binary_sensor.ting_offline_watch', 'on') else 'mdi:access-point-check' }}
+
+- binary_sensor:
+      - name: "Ting Freeze Risk Watch"
+        unique_id: ting_freeze_risk_watch
+        device_class: problem
+        state: >
+          {% set ting_risk = is_state('binary_sensor.ting_1_frozen_pipe_risk', 'on')
+             or is_state('binary_sensor.ting_2_frozen_pipe_risk', 'on') %}
+          {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+          {% set garage = states('sensor.garage_temperature') %}
+          {% set mechanical = states('sensor.mechanical_room_temperature') %}
+          {% set weather_state = states('weather.forecast_home') %}
+          {% set context_supports =
+            (is_number(outdoor) and (outdoor | float(99)) <= 32)
+            or (is_number(garage) and (garage | float(99)) <= 38)
+            or (is_number(mechanical) and (mechanical | float(99)) <= 45)
+            or weather_state in ['snowy', 'snowy-rainy'] %}
+          {{ ting_risk and context_supports }}
+        icon: >
+          {{ 'mdi:snowflake-alert' if is_state('binary_sensor.ting_freeze_risk_watch', 'on') else 'mdi:snowflake-check' }}
+
+- binary_sensor:
+      - name: "house_unsecured_while_away"
+        unique_id: house_unsecured_while_away
+        state: >
+          {% set trevor_state = states('device_tracker.trevor_iphone') %}
+          {% set casey_state = states('device_tracker.unifi_default_42_15_78_4a_d9_f8') %}
+          {% set trevor_away = trevor_state not in ['home', 'unknown', 'unavailable', ''] %}
+          {% set casey_away = casey_state not in ['home', 'unknown', 'unavailable', ''] %}
+          {% set everyone_away = trevor_away and casey_away %}
+          {% set lights_on = states('sensor.away_security_active_lights') | int(0) > 0 %}
+          {% set entry_points_unsecured = states('sensor.away_security_entry_point_issues') | int(0) > 0 %}
+          {{ everyone_away and (entry_points_unsecured or lights_on) }}
+        icon: >
+          {% if is_state('binary_sensor.away_security_garage_door_open', 'on') %}
+            mdi:garage-open-variant
+          {% elif states('sensor.away_security_unlocked_entry_locks') | int(0) > 0 %}
+            mdi:lock-open-alert-outline
+          {% elif states('sensor.away_security_active_lights') | int(0) > 0 %}
+            mdi:lightbulb-alert-outline
+          {% else %}
+            mdi:shield-home-outline
+          {% endif %}
+        attributes:
+          entry_point_issue_count: >
+            {{ states('sensor.away_security_entry_point_issues') | int(0) }}
+          entry_point_issues: >
+            {{ state_attr('sensor.away_security_entry_point_issues', 'issues') | default('', true) }}
+          garage_door_open: "{{ is_state('binary_sensor.away_security_garage_door_open', 'on') }}"
+          garage_open_count: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_count') | int(0) }}"
+          garage_open_labels: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_labels') | default('', true) }}"
+          garage_open_entities: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'open_entities') | default('', true) }}"
+          garage_door_state: "{{ state_attr('binary_sensor.away_security_garage_door_open', 'state_summary') | default('', true) }}"
+          casey_garage_door_state: "{{ states('cover.ratgdo32disco_c26634_door') }}"
+          trevor_garage_door_state: "{{ states('cover.ratgdo32_4536e8_door') }}"
+          unlocked_entry_lock_count: >
+            {{ states('sensor.away_security_unlocked_entry_locks') | int(0) }}
+          unlocked_entry_locks: >
+            {{ state_attr('sensor.away_security_unlocked_entry_locks', 'names') | default('', true) }}
+          lights_on_count: >
+            {{ states('sensor.away_security_active_lights') | int(0) }}
+          summary: "{{ states('sensor.away_security_issue_summary') }}"
+
+- binary_sensor:
+      - name: "metro_north_commute_card_active"
+        unique_id: metro_north_commute_card_active
+        icon: mdi:train
+        state: >
+          {% if now().month == 8 %}
+            false
+          {% else %}
+          {% set last_notified = states('input_datetime.metro_north_commute_last_notified_at') %}
+          {% set dismissed = states('input_datetime.metro_north_commute_card_dismissed_at') %}
+          {% set message = states('input_text.metro_north_commute_card_message') %}
+          {% set has_message = message not in ['unknown', 'unavailable', 'none', ''] %}
+          {% set notified_at = as_timestamp(last_notified, 0) %}
+          {% set dismissed_at = as_timestamp(dismissed, 0) %}
+          {{ has_message and notified_at > 0 and dismissed_at < notified_at }}
+          {% endif %}
+        attributes:
+          commute_season_active: "{{ now().month != 8 }}"
+          message: "{{ states('input_text.metro_north_commute_card_message') }}"
+          last_notified_at: "{{ states('input_datetime.metro_north_commute_last_notified_at') }}"
+          dismissed_at: "{{ states('input_datetime.metro_north_commute_card_dismissed_at') }}"
+
+- binary_sensor:
+      - name: "main_dashboard_sleep_hero_active"
+        unique_id: main_dashboard_sleep_hero_active
+        icon: mdi:weather-night
+        state: >
+          {% set hour = now().hour %}
+          {{ is_state('person.bonticou', 'home')
+             and (hour >= 22 or hour < 5)
+             and is_state('input_boolean.interior_lights_guest_override', 'off') }}
+
+- binary_sensor:
+      - name: "Espresso Cafiza Clean Due"
+        unique_id: espresso_cafiza_clean_due
+        state: >
+          {% set last = states('input_datetime.espresso_last_cafiza_clean') %}
+          {% set last_ts = as_timestamp(last, 0) %}
+          {% if last_ts <= 0 %}
+            false
+          {% else %}
+            {% set last_date = last_ts | timestamp_custom('%Y-%m-%d', true) %}
+            {% set due_raw = strptime(last_date, '%Y-%m-%d') + timedelta(days=60) %}
+            {% set weekend_offset = 5 - due_raw.weekday() if due_raw.weekday() < 5 else -1 if due_raw.weekday() == 6 else 0 %}
+            {% set due_date = (due_raw + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+            {{ now().strftime('%Y-%m-%d') >= due_date }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:coffee-maker-alert-outline' if is_state('binary_sensor.espresso_cafiza_clean_due', 'on') else 'mdi:coffee-maker-check-outline' }}
+
+- binary_sensor:
+      - name: "Espresso Maintenance Due"
+        unique_id: espresso_maintenance_due
+        state: >
+          {% set snooze = states('input_datetime.espresso_maintenance_snooze_until') %}
+          {% set snooze_expired = snooze in ['unknown', 'unavailable', '']
+             or as_timestamp(snooze, 0) <= as_timestamp(now()) %}
+          {{ snooze_expired
+             and (is_state('binary_sensor.espresso_water_backflush_due', 'on')
+             or is_state('binary_sensor.espresso_cafiza_clean_due', 'on')) }}
+        icon: >
+          {{ 'mdi:coffee-maker-alert-outline' if is_state('binary_sensor.espresso_maintenance_due', 'on') else 'mdi:coffee-maker-check-outline' }}
+
+- binary_sensor:
+      - name: "Garden Fertilizer Due"
+        unique_id: garden_fertilizer_due
+        state: >
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set today_dt = strptime(today, '%Y-%m-%d') %}
+          {% set season_start = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+          {% set season_end = strptime(now().year ~ '-10-31', '%Y-%m-%d') %}
+          {% set anchor = strptime('2026-06-19', '%Y-%m-%d') %}
+          {% set days = ((as_timestamp(today_dt) - as_timestamp(anchor)) / 86400) | int %}
+          {% if days < 0 %}
+            false
+          {% else %}
+            {% set offset = days - (days % 14) %}
+            {% set cycle = anchor + timedelta(days=offset) %}
+            {% set cycle_date = cycle.strftime('%Y-%m-%d') %}
+            {% set last_done = states('input_datetime.garden_fertilizer_last_done_at') %}
+            {% set snooze = states('input_datetime.garden_fertilizer_snooze_until') %}
+            {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+               and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+            {{ is_state('input_boolean.garden_fertilizer_notifications_enabled', 'on')
+               and today_dt >= season_start
+               and today_dt <= season_end
+               and cycle >= season_start
+               and cycle <= season_end
+               and last_done not in ['unknown', 'unavailable', 'none', '']
+               and last_done[:10] < cycle_date
+               and not snoozed }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:sprout' if is_state('binary_sensor.garden_fertilizer_due', 'on') else 'mdi:leaf' }}
+
+- binary_sensor:
+      - name: "Piano Tuning Due"
+        unique_id: piano_tuning_due
+        state: >
+          {% set last = states('input_datetime.piano_last_tuned') %}
+          {% set snooze = states('input_datetime.piano_tuning_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if last in ['unknown', 'unavailable', ''] %}
+            false
+          {% else %}
+            {% set due = (strptime(last, '%Y-%m-%d') + timedelta(days=365)).strftime('%Y-%m-%d') %}
+            {{ is_state('input_boolean.piano_care_enabled', 'on')
+               and not snoozed
+               and now().strftime('%Y-%m-%d') >= due }}
+          {% endif %}
+        icon: mdi:piano
+
+- binary_sensor:
+      - name: "Dryer Vent Cleaning Due"
+        unique_id: dryer_vent_cleaning_due
+        state: >
+          {% set due = states('sensor.dryer_vent_next_cleaning_due') %}
+          {% set snooze = states('input_datetime.dryer_vent_cleaning_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', 'none', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {{ is_state('input_boolean.dryer_vent_maintenance_enabled', 'on')
+             and not snoozed
+             and due not in ['unknown', 'unavailable', 'none', '']
+             and now().strftime('%Y-%m-%d') >= due }}
+        icon: >
+          {{ 'mdi:tumble-dryer-alert' if is_state('binary_sensor.dryer_vent_cleaning_due', 'on') else 'mdi:tumble-dryer' }}
+
+- binary_sensor:
+      - name: "Passport Renewal Due"
+        unique_id: passport_renewal_due
+        state: >
+          {% set expires = states('input_datetime.passport_expiration_date') %}
+          {% set applied = states('input_datetime.passport_renewal_applied_at') %}
+          {% set snooze = states('input_datetime.passport_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.passport_renewal_enabled', 'on')
+             or expires in ['unknown', 'unavailable', ''] %}
+            false
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set applied_after_open = applied not in ['unknown', 'unavailable', '']
+               and applied[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not applied_after_open
+               and now().strftime('%Y-%m-%d') >= renewal_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.passport_renewal_due', 'on') else 'mdi:passport' }}
+
+- binary_sensor:
+      - name: "Driver License Renewal Due"
+        unique_id: driver_license_renewal_due
+        state: >
+          {% set expires = states('input_datetime.driver_license_expiration_date') %}
+          {% set renewed = states('input_datetime.driver_license_renewed_at') %}
+          {% set snooze = states('input_datetime.driver_license_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.driver_license_renewal_enabled', 'on')
+             or expires in ['unknown', 'unavailable', ''] %}
+            false
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set renewed_after_open = renewed not in ['unknown', 'unavailable', '']
+               and renewed[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not renewed_after_open
+               and now().strftime('%Y-%m-%d') >= renewal_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.driver_license_renewal_due', 'on') else 'mdi:card-account-details-outline' }}
+
+- binary_sensor:
+      - name: "Casey Passport Renewal Due"
+        unique_id: casey_passport_renewal_due
+        state: >
+          {% set expires = states('input_datetime.casey_passport_expiration_date') %}
+          {% set applied = states('input_datetime.casey_passport_renewal_applied_at') %}
+          {% set snooze = states('input_datetime.casey_passport_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.casey_passport_renewal_enabled', 'on')
+             or expires in ['unknown', 'unavailable', ''] %}
+            false
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set applied_after_open = applied not in ['unknown', 'unavailable', '']
+               and applied[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not applied_after_open
+               and now().strftime('%Y-%m-%d') >= renewal_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.casey_passport_renewal_due', 'on') else 'mdi:passport' }}
+
+- binary_sensor:
+      - name: "Casey Driver License Renewal Due"
+        unique_id: casey_driver_license_renewal_due
+        state: >
+          {% set expires = states('input_datetime.casey_driver_license_expiration_date') %}
+          {% set renewed = states('input_datetime.casey_driver_license_renewed_at') %}
+          {% set snooze = states('input_datetime.casey_driver_license_renewal_snooze_until') %}
+          {% set snoozed = snooze not in ['unknown', 'unavailable', '']
+             and as_timestamp(snooze, 0) > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.casey_driver_license_renewal_enabled', 'on')
+             or expires in ['unknown', 'unavailable', ''] %}
+            false
+          {% else %}
+            {% set renewal_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=365) %}
+            {% set renewed_after_open = renewed not in ['unknown', 'unavailable', '']
+               and renewed[:10] >= renewal_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not renewed_after_open
+               and now().strftime('%Y-%m-%d') >= renewal_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.casey_driver_license_renewal_due', 'on') else 'mdi:card-account-details-outline' }}
+
+- binary_sensor:
+      - name: "NWP Parking Pass Due"
+        unique_id: nwp_parking_pass_due
+        state: >
+          {% set expires = states('input_datetime.nwp_parking_pass_expiration_date') %}
+          {% set replaced = states('input_datetime.nwp_parking_pass_replaced_at') %}
+          {% set replaced_cycle = states('input_text.nwp_parking_pass_replaced_expiration_date') %}
+          {% set snooze_ts = state_attr('input_datetime.nwp_parking_pass_snooze_until', 'timestamp') | float(0) %}
+          {% set snoozed = snooze_ts > as_timestamp(now()) %}
+          {% if not is_state('input_boolean.nwp_parking_pass_reminders_enabled', 'on')
+             or expires in ['unknown', 'unavailable', 'none', ''] %}
+            false
+          {% else %}
+            {% set reminder_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=5) %}
+            {% set replaced_current_cycle = replaced_cycle == expires
+               and replaced not in ['unknown', 'unavailable', 'none', '']
+               and replaced[:10] >= reminder_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not replaced_current_cycle
+               and now().strftime('%Y-%m-%d') >= reminder_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:parking' if is_state('binary_sensor.nwp_parking_pass_due', 'on') else 'mdi:parking' }}
+
+- binary_sensor:
+      - name: "Bonticou LLC DE Franchise Tax Due"
+        unique_id: bonticou_llc_de_franchise_tax_due
+        state: >
+          {% set due = states('sensor.bonticou_llc_de_franchise_tax_due_date') %}
+          {% set paid = states('input_datetime.bonticou_llc_de_franchise_tax_last_paid_at') %}
+          {% set paid_cycle = states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') %}
+          {% if not is_state('input_boolean.business_admin_reminders_enabled', 'on')
+             or due in ['unknown', 'unavailable', 'none', ''] %}
+            false
+          {% else %}
+            {% set due_year = due[:4] %}
+            {% set year_start = due_year ~ '-01-01' %}
+            {% set notice_start = due[:4] ~ '-05-01' %}
+            {% set paid_for_due_year = paid_cycle == due_year
+               or paid not in ['unknown', 'unavailable', 'none', '']
+               and paid[:10] >= year_start %}
+            {{ not paid_for_due_year
+               and now().strftime('%Y-%m-%d') >= notice_start }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') else 'mdi:briefcase-check-outline' }}
+
+- binary_sensor:
+      - name: "Casey Winston LLC WY Annual Report Due"
+        unique_id: casey_winston_llc_wy_annual_report_due
+        state: >
+          {% set due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
+          {% if not is_state('input_boolean.business_admin_reminders_enabled', 'on')
+             or due in ['unknown', 'unavailable', 'none', ''] %}
+            false
+          {% else %}
+            {% set notice_start = ((due[:4] | int) - 1) ~ '-12-01' %}
+            {{ now().strftime('%Y-%m-%d') >= notice_start }}
+          {% endif %}
+        icon: >
+          {{ 'mdi:calendar-alert' if is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') else 'mdi:file-document-check-outline' }}
+
+- binary_sensor:
+      - name: "Garbage Recycling Takeout Due"
+        unique_id: garbage_recycling_takeout_due
+        state: >
+          {% set pickup = states('sensor.garbage_recycling_next_pickup') %}
+          {% set taken = states('input_text.garbage_recycling_last_taken_out_pickup') %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+          {{ is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+             and pickup not in ['unknown', 'unavailable', 'none', '']
+             and pickup in [today, tomorrow]
+             and taken != pickup }}
+        icon: >
+          {{ 'mdi:trash-can-outline' if is_state('binary_sensor.garbage_recycling_takeout_due', 'on') else 'mdi:trash-can-check-outline' }}
+
+- sensor:
+      - name: "Main Floor Temp Avg"
+        unique_id: downstairs_temp_avg
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        state: >
+          {% set ns = namespace(values=[]) %}
+          {% if is_number(states('sensor.main_floor_temperature')) %}
+            {% set ns.values = ns.values + [states('sensor.main_floor_temperature') | float(0)] %}
+          {% endif %}
+          {% if is_number(states('sensor.main_floor_2_temperature')) %}
+            {% set ns.values = ns.values + [states('sensor.main_floor_2_temperature') | float(0)] %}
+          {% endif %}
+          {% if ns.values | count > 0 %}
+            {{ (ns.values | sum / (ns.values | count)) | round(1) }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "Main Floor Time Period"
+        unique_id: downstairs_time_period
+        state: >
+          {% set current = now().strftime('%H:%M') %}
+          {{ 'day' if '06:30' <= current < '22:30' else 'night' }}
+        icon: >
+          {{ 'mdi:weather-sunny' if states('sensor.downstairs_time_period') == 'day' else 'mdi:weather-night' }}
+
+- sensor:
+      - name: "Main Floor Active Season"
+        unique_id: downstairs_active_season
+        state: >
+          {% set selected = states('input_select.downstairs_season_mode') %}
+          {% if selected in ['winter', 'summer', 'shoulder'] %}
+            {{ selected }}
+          {% else %}
+            {% set month = now().month %}
+            {% if month in [11, 12, 1, 2, 3] %}
+              winter
+            {% elif month in [6, 7, 8, 9] %}
+              summer
+            {% else %}
+              shoulder
+            {% endif %}
+          {% endif %}
+        icon: >
+          {% set season = states('sensor.downstairs_active_season') %}
+          {% if season == 'winter' %}mdi:snowflake
+          {% elif season == 'summer' %}mdi:white-balance-sunny
+          {% else %}mdi:leaf{% endif %}
+
+- sensor:
+      - name: "Main Floor Source Policy"
+        unique_id: downstairs_source_policy
+        state: >
+          {% if is_number(states('sensor.downstairs_outdoor_temp')) %}
+            {% set outdoor = states('sensor.downstairs_outdoor_temp') | float(999) %}
+            {% set aux_cutover = states('input_number.downstairs_aux_cutover_temp') | float(45) %}
+            {% set compressor_lockout = states('input_number.downstairs_compressor_lockout_temp') | float(40) %}
+            {% if outdoor > aux_cutover %}
+              heat_pump
+            {% elif outdoor <= compressor_lockout %}
+              aux
+            {% else %}
+              transition
+            {% endif %}
+          {% else %}
+            unknown
+          {% endif %}
+        icon: >
+          {% set policy = states('sensor.downstairs_source_policy') %}
+          {% if policy == 'aux' %}mdi:fire
+          {% elif policy == 'transition' %}mdi:swap-horizontal
+          {% else %}mdi:fan-chevron-down{% endif %}
+
+- sensor:
+      - name: "Dining Room Ecobee Setpoint"
+        unique_id: downstairs_ecobee_setpoint
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        state: >
+          {% set setpoint = state_attr('climate.dining_room', 'temperature') %}
+          {{ setpoint | round(0) if setpoint is number else 'unknown' }}
+
+- sensor:
+      - name: "Main Floor Climate Status"
+        unique_id: downstairs_climate_status
+        state: >
+          {% set humidity = states('sensor.downstairs_humidity_avg') %}
+          {% set avg_temp = states('sensor.downstairs_temp_avg') %}
+          {% set setpoint = states('sensor.downstairs_ecobee_setpoint') %}
+          {% set action = state_attr('climate.dining_room', 'hvac_action') | default('idle', true) %}
+          {% if action == 'heating' %}
+            warming
+          {% elif action == 'cooling' %}
+            cooling
+          {% elif is_number(avg_temp) and is_number(setpoint) and (avg_temp | float(0)) >= (setpoint | float(0)) + 2 %}
+            too_warm
+          {% elif is_number(avg_temp) and is_number(setpoint) and (avg_temp | float(0)) <= (setpoint | float(0)) - 2 %}
+            too_cool
+          {% elif is_number(humidity) and (humidity | float(0)) >= 60 %}
+            humid
+          {% elif is_number(humidity) and (humidity | float(0)) <= 28 %}
+            dry
+          {% else %}
+            steady
+          {% endif %}
+        icon: >
+          {% set status = states('sensor.downstairs_climate_status') %}
+          {% if status == 'warming' %}mdi:radiator
+          {% elif status == 'cooling' %}mdi:snowflake
+          {% elif status == 'too_warm' %}mdi:thermometer-high
+          {% elif status == 'too_cool' %}mdi:thermometer-low
+          {% elif status == 'humid' %}mdi:water-percent
+          {% elif status == 'dry' %}mdi:water-off-outline
+          {% else %}mdi:home-thermometer-outline{% endif %}
+
+- sensor:
+      - name: "Main Floor Climate Insight"
+        unique_id: downstairs_climate_insight
+        state: >
+          {% set avg_temp = states('sensor.downstairs_temp_avg') %}
+          {% set humidity = states('sensor.downstairs_humidity_avg') %}
+          {% set outdoor = states('sensor.downstairs_outdoor_temp') %}
+          {% set setpoint = states('sensor.downstairs_ecobee_setpoint') %}
+          {% set profile = states('select.dining_room_current_mode') | replace('_', ' ') %}
+          {% set action = state_attr('climate.dining_room', 'hvac_action') | default('idle', true) | replace('_', ' ') %}
+          {% set open_window = is_state('binary_sensor.downstairs_open_window_eligible', 'on') %}
+          Main Floor averages {{ avg_temp }}°F and {{ humidity }}% humidity.
+          Dining Room Ecobee is {{ action }} in {{ profile }} with a setpoint of {{ setpoint }}°F.
+          Outdoor air is {{ outdoor }}°F.
+          {% if open_window %}Outdoor air looks favorable for opening windows and coasting.{% endif %}
+
+- sensor:
+      - name: "Main Floor Away Watch"
+        unique_id: downstairs_away_watch
+        state: >
+          {% set away = is_state('binary_sensor.downstairs_everyone_away', 'on') %}
+          {% set away_minutes = states('sensor.downstairs_away_minutes') | float(0) %}
+          {% set away_delay = states('input_number.downstairs_away_profile_delay_minutes') | float(45) %}
+          {% set avg_temp = states('sensor.downstairs_temp_avg') %}
+          {% set humidity = states('sensor.downstairs_humidity_avg') %}
+          {% set profile = states('select.dining_room_current_mode') %}
+          {% set season = states('sensor.downstairs_active_season') %}
+          {% if not away %}
+            home_occupied
+          {% elif away_minutes < away_delay %}
+            grace_period
+          {% elif is_number(avg_temp) and (avg_temp | float(0)) >= 78 %}
+            too_hot
+          {% elif is_number(avg_temp) and (avg_temp | float(0)) <= 60 %}
+            too_cold
+          {% elif is_number(humidity) and (humidity | float(0)) >= 65 %}
+            too_humid
+          {% elif profile == 'home' %}
+            profile_check
+          {% elif season == 'winter' and is_number(humidity) and (humidity | float(0)) <= 25 %}
+            too_dry
+          {% else %}
+            all_clear
+          {% endif %}
+        icon: >
+          {% set watch = states('sensor.downstairs_away_watch') %}
+          {% if watch == 'too_hot' %}mdi:thermometer-high
+          {% elif watch == 'too_cold' %}mdi:thermometer-low
+          {% elif watch == 'too_humid' %}mdi:water-percent-alert
+          {% elif watch == 'too_dry' %}mdi:water-off-outline
+          {% elif watch == 'profile_check' %}mdi:home-alert-outline
+          {% elif watch == 'all_clear' %}mdi:shield-home-outline
+          {% else %}mdi:home-export-outline{% endif %}
+
+- sensor:
+      - name: "Main Floor Away Watch Reason"
+        unique_id: downstairs_away_watch_reason
+        state: >
+          {% set watch = states('sensor.downstairs_away_watch') %}
+          {% set away_minutes = states('sensor.downstairs_away_minutes') | int(0) %}
+          {% set avg_temp = states('sensor.downstairs_temp_avg') %}
+          {% set humidity = states('sensor.downstairs_humidity_avg') %}
+          {% set profile = states('select.dining_room_current_mode') %}
+          {% if watch == 'home_occupied' %}
+            Someone is home, so the away watch is idle.
+          {% elif watch == 'grace_period' %}
+            Both phones are away, but only for {{ away_minutes }} minutes so the away grace period is still active.
+          {% elif watch == 'too_hot' %}
+            Both phones have been away for {{ away_minutes }} minutes and the Main Floor is running hot at {{ avg_temp }}°F.
+          {% elif watch == 'too_cold' %}
+            Both phones have been away for {{ away_minutes }} minutes and the Main Floor has drifted down to {{ avg_temp }}°F.
+          {% elif watch == 'too_humid' %}
+            Both phones have been away for {{ away_minutes }} minutes and Main Floor humidity is elevated at {{ humidity }}%.
+          {% elif watch == 'too_dry' %}
+            Both phones have been away for {{ away_minutes }} minutes and winter humidity has fallen to {{ humidity }}%.
+          {% elif watch == 'profile_check' %}
+            Both phones have been away for {{ away_minutes }} minutes, but the Dining Room Ecobee is still in the {{ profile }} comfort profile.
+          {% else %}
+            Both phones are away and the Main Floor looks stable right now.
+          {% endif %}
+
+- sensor:
+      - name: "Main Floor Away Minutes"
+        unique_id: downstairs_away_minutes
+        unit_of_measurement: "min"
+        state_class: measurement
+        state: >
+          {% if is_state('binary_sensor.downstairs_everyone_away', 'on') %}
+            {{ ((as_timestamp(now()) - as_timestamp(states.binary_sensor.downstairs_everyone_away.last_changed)) / 60) | round(0) }}
+          {% else %}
+            0
+          {% endif %}
+
+- binary_sensor:
+      - name: "Main Floor Someone Home"
+        unique_id: downstairs_someone_home
+        state: >
+          {{
+            is_state('device_tracker.trevor_iphone', 'home')
+            or is_state('device_tracker.unifi_default_42_15_78_4a_d9_f8', 'home')
+          }}
+        icon: >
+          {{ 'mdi:home-heart' if is_state('binary_sensor.downstairs_someone_home', 'on') else 'mdi:home-off-outline' }}
+
+- binary_sensor:
+      - name: "Main Floor Everyone Away"
+        unique_id: downstairs_everyone_away
+        state: >
+          {{
+            not is_state('device_tracker.trevor_iphone', 'home')
+            and not is_state('device_tracker.unifi_default_42_15_78_4a_d9_f8', 'home')
+          }}
+        icon: >
+          {{ 'mdi:home-export-outline' if is_state('binary_sensor.downstairs_everyone_away', 'on') else 'mdi:home-account' }}
+
+- sensor:
+      - name: "House Low Battery Summary"
+        unique_id: house_low_battery_summary
+        state: >
+          {% set batteries = {
+            'sensor.garage_entry_lock_battery': 'Garage door lock',
+            'sensor.back_patio_battery': 'Back Patio sensor',
+            'sensor.back_stairs_battery': 'Back Stairs sensor',
+            'sensor.basement_air_quality_battery': 'Basement Airthings',
+            'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+            'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+            'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+            'sensor.front_door_battery': 'Front Door sensor',
+            'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+            'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+            'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+            'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+            'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+            'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+            'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+            'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+            'sensor.wynn_room_battery': 'Wynn Room sensor'
+          } %}
+          {% set ns = namespace(count=0) %}
+          {% for entity, label in batteries.items() %}
+            {% set value = states(entity) %}
+            {% if is_number(value) and (value | float(100)) <= 20 %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count }}
+        icon: >
+          {{ 'mdi:battery-alert' if (states('sensor.house_low_battery_summary') | int(0)) > 0 else 'mdi:battery-check' }}
+        attributes:
+          threshold: 20
+          getting_low_threshold: 20
+          replace_soon_threshold: 10
+          critical_threshold: 5
+          monitored_batteries: 17
+          excluded: "Phones, tablets, battery type sensors, and voltage-only sensors."
+          severity: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(critical=false, replace_soon=false, getting_low=false) %}
+            {% for entity, label in batteries.items() %}
+              {% set value = states(entity) %}
+              {% if is_number(value) %}
+                {% set level = value | float(100) %}
+                {% if level <= 5 %}{% set ns.critical = true %}
+                {% elif level <= 10 %}{% set ns.replace_soon = true %}
+                {% elif level <= 20 %}{% set ns.getting_low = true %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {% if ns.critical %}critical
+            {% elif ns.replace_soon %}replace_soon
+            {% elif ns.getting_low %}getting_low
+            {% else %}clear{% endif %}
+          critical_batteries: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity, label in batteries.items() %}
+              {% set value = states(entity) %}
+              {% if is_number(value) and (value | float(100)) <= 5 %}
+                {% set ns.items = ns.items + [label ~ ' ' ~ (value | float(0) | round(0) | int) ~ '%'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'Clear' }}
+          replace_soon_batteries: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity, label in batteries.items() %}
+              {% set value = states(entity) %}
+              {% if is_number(value) and (value | float(100)) > 5 and (value | float(100)) <= 10 %}
+                {% set ns.items = ns.items + [label ~ ' ' ~ (value | float(0) | round(0) | int) ~ '%'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'Clear' }}
+          getting_low_batteries: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity, label in batteries.items() %}
+              {% set value = states(entity) %}
+              {% if is_number(value) and (value | float(100)) > 10 and (value | float(100)) <= 20 %}
+                {% set ns.items = ns.items + [label ~ ' ' ~ (value | float(0) | round(0) | int) ~ '%'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'Clear' }}
+          low_batteries: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity, label in batteries.items() %}
+              {% set value = states(entity) %}
+              {% if is_number(value) and (value | float(100)) <= 20 %}
+                {% set ns.items = ns.items + [label ~ ' ' ~ (value | float(0) | round(0) | int) ~ '%'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'Clear' }}
+          low_battery_entities: >
+            {% set batteries = [
+              'sensor.garage_entry_lock_battery',
+              'sensor.back_patio_battery',
+              'sensor.back_stairs_battery',
+              'sensor.basement_air_quality_battery',
+              'sensor.basement_ejector_leak_detection_battery',
+              'sensor.dishwasher_leak_detection_battery',
+              'sensor.electrical_room_leak_detection_battery',
+              'sensor.front_door_battery',
+              'sensor.island_sink_leak_detection_battery',
+              'sensor.kitchen_fridge_leak_detection_battery',
+              'sensor.kitchen_sink_leak_detection_battery',
+              'sensor.laundry_sink_leak_detection_battery',
+              'sensor.master_sensor_new_battery_2',
+              'sensor.mechanical_room_leak_detection_battery',
+              'sensor.mudroom_door_battery',
+              'sensor.washing_machine_leak_detection_battery',
+              'sensor.wynn_room_battery'
+            ] %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity in batteries %}
+              {% set value = states(entity) %}
+              {% if is_number(value) and (value | float(100)) <= 20 %}
+                {% set ns.items = ns.items + [entity] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'Clear' }}
+          unknown_batteries: >
+            {% set batteries = {
+              'sensor.garage_entry_lock_battery': 'Garage door lock',
+              'sensor.back_patio_battery': 'Back Patio sensor',
+              'sensor.back_stairs_battery': 'Back Stairs sensor',
+              'sensor.basement_air_quality_battery': 'Basement Airthings',
+              'sensor.basement_ejector_leak_detection_battery': 'Basement Ejector leak sensor',
+              'sensor.dishwasher_leak_detection_battery': 'Dishwasher leak sensor',
+              'sensor.electrical_room_leak_detection_battery': 'Electrical Room leak sensor',
+              'sensor.front_door_battery': 'Front Door sensor',
+              'sensor.island_sink_leak_detection_battery': 'Island Sink leak sensor',
+              'sensor.kitchen_fridge_leak_detection_battery': 'Kitchen Fridge leak sensor',
+              'sensor.kitchen_sink_leak_detection_battery': 'Kitchen Sink leak sensor',
+              'sensor.laundry_sink_leak_detection_battery': 'Laundry Sink leak sensor',
+              'sensor.master_sensor_new_battery_2': 'Primary Bedroom room sensor',
+              'sensor.mechanical_room_leak_detection_battery': 'Mechanical Room leak sensor',
+              'sensor.mudroom_door_battery': 'Mudroom Door sensor',
+              'sensor.washing_machine_leak_detection_battery': 'Washing Machine leak sensor',
+              'sensor.wynn_room_battery': 'Wynn Room sensor'
+            } %}
+            {% set ns = namespace(items=[]) %}
+            {% for entity, label in batteries.items() %}
+              {% if states(entity) in ['unknown', 'unavailable', 'none', ''] %}
+                {% set ns.items = ns.items + [label] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'None' }}
+
+- binary_sensor:
+      - name: "House Battery Getting Low Alert"
+        unique_id: house_low_battery_alert
+        device_class: battery
+        state: "{{ (states('sensor.house_low_battery_summary') | int(0)) > 0 }}"
+        delay_on:
+          hours: 6
+
+- binary_sensor:
+      - name: "House Battery Replace Soon Alert"
+        unique_id: house_battery_replace_soon_alert
+        device_class: battery
+        state: "{{ state_attr('sensor.house_low_battery_summary', 'severity') in ['replace_soon', 'critical'] }}"
+        delay_on:
+          hours: 1
+
+- binary_sensor:
+      - name: "House Battery Critical Alert"
+        unique_id: house_battery_critical_alert
+        device_class: battery
+        state: "{{ state_attr('sensor.house_low_battery_summary', 'severity') == 'critical' }}"
+        delay_on:
+          minutes: 10

@@ -1,0 +1,1046 @@
+# Household templates: notices
+- sensor:
+      - name: "House Notice Timeline"
+        unique_id: house_notice_timeline
+        icon: mdi:bell-outline
+        state: >
+          {% set env_entities = [
+            'binary_sensor.environment_kitchen_temp_high_alert',
+            'binary_sensor.environment_kitchen_temp_low_alert',
+            'binary_sensor.environment_kitchen_humidity_high_alert',
+            'binary_sensor.environment_kitchen_humidity_low_alert',
+            'binary_sensor.environment_dining_room_temp_high_alert',
+            'binary_sensor.environment_dining_room_temp_low_alert',
+            'binary_sensor.environment_dining_room_humidity_high_alert',
+            'binary_sensor.environment_dining_room_humidity_low_alert',
+            'binary_sensor.environment_primary_bedroom_temp_high_alert',
+            'binary_sensor.environment_primary_bedroom_temp_low_alert',
+            'binary_sensor.environment_primary_bedroom_humidity_high_alert',
+            'binary_sensor.environment_primary_bedroom_humidity_low_alert',
+            'binary_sensor.environment_basement_temp_high_alert',
+            'binary_sensor.environment_basement_temp_low_alert',
+            'binary_sensor.environment_garage_temp_high_alert',
+            'binary_sensor.environment_garage_temp_low_alert',
+            'binary_sensor.environment_garage_humidity_high_alert',
+            'binary_sensor.environment_attic_temp_high_alert',
+            'binary_sensor.environment_attic_humidity_high_alert',
+            'binary_sensor.environment_basement_radon_high_alert'
+          ] %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set ns = namespace(count=0, env_active=false) %}
+          {% for entity_id in env_entities %}
+            {% if is_state(entity_id, 'on') %}
+              {% set ns.env_active = true %}
+            {% endif %}
+          {% endfor %}
+          {% set espresso_due = state_attr('sensor.espresso_maintenance_status', 'next_due_date') %}
+          {% set garden_due = state_attr('sensor.garden_fertilizer_status', 'current_cycle') %}
+          {% set dehumidifier_due = state_attr('sensor.dehumidifier_air_filter_status', 'current_cycle') %}
+          {% set piano_due = states('sensor.piano_next_tuning_due') %}
+          {% set dryer_due = states('sensor.dryer_vent_next_cleaning_due') %}
+          {% set llc_due = states('sensor.bonticou_llc_de_franchise_tax_due_date') %}
+          {% set wy_llc_due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
+          {% set garbage_due = states('sensor.garbage_recycling_next_pickup') %}
+          {% set wine_filter_due = states('sensor.wine_cave_next_charcoal_filter_due') %}
+          {% set wine_cleaning_due = states('sensor.wine_cave_next_cleaning_due') %}
+          {% for active in [
+            is_state('binary_sensor.water_notification_alert_active', 'on'),
+            states('sensor.ting_notification_status') not in ['Quiet', 'unknown', 'unavailable', 'none', ''],
+            is_state('binary_sensor.house_unsecured_while_away', 'on'),
+            ns.env_active,
+            is_state('binary_sensor.house_low_battery_alert', 'on'),
+            is_state('binary_sensor.wine_cave_actionable_alert', 'on'),
+            is_state('binary_sensor.wine_cave_sensor_unavailable', 'on'),
+            is_state('binary_sensor.espresso_maintenance_due', 'on') and espresso_due not in ['unknown', 'unavailable', 'none', ''] and espresso_due <= today,
+            is_state('binary_sensor.garden_fertilizer_due', 'on') and garden_due not in ['unknown', 'unavailable', 'none', ''] and garden_due <= today,
+            is_state('binary_sensor.dehumidifier_air_filter_due', 'on') and dehumidifier_due not in ['unknown', 'unavailable', 'none', ''] and dehumidifier_due <= today,
+            is_state('binary_sensor.piano_tuning_due', 'on') and piano_due not in ['unknown', 'unavailable', 'none', ''] and piano_due <= today,
+            is_state('binary_sensor.dryer_vent_cleaning_due', 'on') and dryer_due not in ['unknown', 'unavailable', 'none', ''] and dryer_due <= today,
+            is_state('binary_sensor.passport_renewal_due', 'on') and states('input_datetime.passport_expiration_date') <= today,
+            is_state('binary_sensor.driver_license_renewal_due', 'on') and states('input_datetime.driver_license_expiration_date') <= today,
+            is_state('binary_sensor.casey_passport_renewal_due', 'on') and states('input_datetime.casey_passport_expiration_date') <= today,
+            is_state('binary_sensor.casey_driver_license_renewal_due', 'on') and states('input_datetime.casey_driver_license_expiration_date') <= today,
+            is_state('binary_sensor.nwp_parking_pass_due', 'on'),
+            is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
+            is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
+            is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
+            (is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') and wine_filter_due not in ['unknown', 'unavailable', 'none', ''] and wine_filter_due <= today)
+              or (is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') and wine_cleaning_due not in ['unknown', 'unavailable', 'none', ''] and wine_cleaning_due <= today),
+            is_state('input_boolean.wine_cave_rating_plate_captured', 'off')
+          ] %}
+            {% if active %}
+              {% set ns.count = ns.count + 1 %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.count ~ ' need attention' if ns.count > 0 else 'All quiet' }}
+        attributes:
+          attention_count: >
+            {% set env_entities = [
+              'binary_sensor.environment_kitchen_temp_high_alert',
+              'binary_sensor.environment_kitchen_temp_low_alert',
+              'binary_sensor.environment_kitchen_humidity_high_alert',
+              'binary_sensor.environment_kitchen_humidity_low_alert',
+              'binary_sensor.environment_dining_room_temp_high_alert',
+              'binary_sensor.environment_dining_room_temp_low_alert',
+              'binary_sensor.environment_dining_room_humidity_high_alert',
+              'binary_sensor.environment_dining_room_humidity_low_alert',
+              'binary_sensor.environment_primary_bedroom_temp_high_alert',
+              'binary_sensor.environment_primary_bedroom_temp_low_alert',
+              'binary_sensor.environment_primary_bedroom_humidity_high_alert',
+              'binary_sensor.environment_primary_bedroom_humidity_low_alert',
+              'binary_sensor.environment_basement_temp_high_alert',
+              'binary_sensor.environment_basement_temp_low_alert',
+              'binary_sensor.environment_garage_temp_high_alert',
+              'binary_sensor.environment_garage_temp_low_alert',
+              'binary_sensor.environment_garage_humidity_high_alert',
+              'binary_sensor.environment_attic_temp_high_alert',
+              'binary_sensor.environment_attic_humidity_high_alert',
+              'binary_sensor.environment_basement_radon_high_alert'
+            ] %}
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set ns = namespace(count=0, env_active=false) %}
+            {% for entity_id in env_entities %}
+              {% if is_state(entity_id, 'on') %}
+                {% set ns.env_active = true %}
+              {% endif %}
+            {% endfor %}
+            {% set espresso_due = state_attr('sensor.espresso_maintenance_status', 'next_due_date') %}
+            {% set garden_due = state_attr('sensor.garden_fertilizer_status', 'current_cycle') %}
+            {% set dehumidifier_due = state_attr('sensor.dehumidifier_air_filter_status', 'current_cycle') %}
+            {% set piano_due = states('sensor.piano_next_tuning_due') %}
+            {% set dryer_due = states('sensor.dryer_vent_next_cleaning_due') %}
+            {% set llc_due = states('sensor.bonticou_llc_de_franchise_tax_due_date') %}
+            {% set wy_llc_due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
+            {% set garbage_due = states('sensor.garbage_recycling_next_pickup') %}
+            {% set wine_filter_due = states('sensor.wine_cave_next_charcoal_filter_due') %}
+            {% set wine_cleaning_due = states('sensor.wine_cave_next_cleaning_due') %}
+            {% for active in [
+              is_state('binary_sensor.water_notification_alert_active', 'on'),
+              states('sensor.ting_notification_status') not in ['Quiet', 'unknown', 'unavailable', 'none', ''],
+              is_state('binary_sensor.house_unsecured_while_away', 'on'),
+              ns.env_active,
+              is_state('binary_sensor.house_low_battery_alert', 'on'),
+              is_state('binary_sensor.wine_cave_actionable_alert', 'on'),
+              is_state('binary_sensor.wine_cave_sensor_unavailable', 'on'),
+              is_state('binary_sensor.espresso_maintenance_due', 'on') and espresso_due not in ['unknown', 'unavailable', 'none', ''] and espresso_due <= today,
+              is_state('binary_sensor.garden_fertilizer_due', 'on') and garden_due not in ['unknown', 'unavailable', 'none', ''] and garden_due <= today,
+              is_state('binary_sensor.dehumidifier_air_filter_due', 'on') and dehumidifier_due not in ['unknown', 'unavailable', 'none', ''] and dehumidifier_due <= today,
+              is_state('binary_sensor.piano_tuning_due', 'on') and piano_due not in ['unknown', 'unavailable', 'none', ''] and piano_due <= today,
+              is_state('binary_sensor.dryer_vent_cleaning_due', 'on') and dryer_due not in ['unknown', 'unavailable', 'none', ''] and dryer_due <= today,
+              is_state('binary_sensor.passport_renewal_due', 'on') and states('input_datetime.passport_expiration_date') <= today,
+              is_state('binary_sensor.driver_license_renewal_due', 'on') and states('input_datetime.driver_license_expiration_date') <= today,
+              is_state('binary_sensor.casey_passport_renewal_due', 'on') and states('input_datetime.casey_passport_expiration_date') <= today,
+              is_state('binary_sensor.casey_driver_license_renewal_due', 'on') and states('input_datetime.casey_driver_license_expiration_date') <= today,
+              is_state('binary_sensor.nwp_parking_pass_due', 'on'),
+              is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
+              is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
+              is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
+              (is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') and wine_filter_due not in ['unknown', 'unavailable', 'none', ''] and wine_filter_due <= today)
+                or (is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') and wine_cleaning_due not in ['unknown', 'unavailable', 'none', ''] and wine_cleaning_due <= today),
+              is_state('input_boolean.wine_cave_rating_plate_captured', 'off')
+            ] %}
+              {% if active %}
+                {% set ns.count = ns.count + 1 %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.count }}
+          next_short: >
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set horizon = (now() + timedelta(days=365)).strftime('%Y-%m-%d') %}
+            {% set water_last = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {% set cafiza_last = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {% if water_last > 0 %}
+              {% set water_last_date = water_last | timestamp_custom('%Y-%m-%d', true) %}
+              {% set water_raw = strptime(water_last_date, '%Y-%m-%d') + timedelta(days=7) %}
+              {% set water_offset = 5 - water_raw.weekday() if water_raw.weekday() < 5 else -1 if water_raw.weekday() == 6 else 0 %}
+              {% set water_next = (water_raw + timedelta(days=water_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set water_next = '' %}
+            {% endif %}
+            {% if cafiza_last > 0 %}
+              {% set cafiza_raw = strptime(cafiza_last | timestamp_custom('%Y-%m-%d', true), '%Y-%m-%d') + timedelta(days=60) %}
+              {% set cafiza_offset = 5 - cafiza_raw.weekday() if cafiza_raw.weekday() < 5 else -1 if cafiza_raw.weekday() == 6 else 0 %}
+              {% set cafiza_next = (cafiza_raw + timedelta(days=cafiza_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set cafiza_next = '' %}
+            {% endif %}
+            {% set wine_filter = states('sensor.wine_cave_next_charcoal_filter_due') %}
+            {% set wine_clean = states('sensor.wine_cave_next_cleaning_due') %}
+            {% set robison_tune = now().year ~ '-03-25' %}
+            {% set robison_price = now().year ~ '-08-20' %}
+            {% set ns = namespace(dates=[]) %}
+            {% for date_value in [
+              water_next,
+              cafiza_next,
+              state_attr('sensor.garden_fertilizer_status', 'next_due_date'),
+              state_attr('sensor.dehumidifier_air_filter_status', 'next_due_date'),
+              states('sensor.piano_next_tuning_due'),
+              states('sensor.dryer_vent_next_cleaning_due'),
+              states('input_datetime.passport_expiration_date'),
+              states('input_datetime.driver_license_expiration_date'),
+              states('input_datetime.casey_passport_expiration_date'),
+              states('input_datetime.casey_driver_license_expiration_date'),
+              states('input_datetime.nwp_parking_pass_expiration_date'),
+              states('sensor.bonticou_llc_de_franchise_tax_due_date'),
+              states('sensor.casey_winston_llc_wy_annual_report_due_date'),
+              states('sensor.garbage_recycling_next_pickup'),
+              robison_tune if robison_tune >= today else (now().year + 1) ~ '-03-25',
+              robison_price if robison_price >= today else (now().year + 1) ~ '-08-20',
+              wine_filter,
+              wine_clean
+            ] %}
+              {% if date_value not in ['unknown', 'unavailable', 'none', ''] and date_value >= today and date_value <= horizon %}
+                {% set ns.dates = ns.dates + [date_value] %}
+              {% endif %}
+            {% endfor %}
+            {% if is_state('input_boolean.tax_reminders_enabled', 'on') %}
+              {% for tax_year in range(now().year, now().year + 3) %}
+                {% for tax_month in [1, 4, 9] %}
+                  {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax_month | int) + 1), '%Y-%m-%d') %}
+                  {% set last_day = first_next_month - timedelta(days=1) %}
+                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% if due >= today and due <= horizon %}
+                    {% set ns.dates = ns.dates + [due] %}
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            {% endif %}
+            {% set upcoming = ns.dates | sort %}
+            {% if upcoming | count > 0 %}
+              Next {{ as_timestamp(strptime(upcoming[0], '%Y-%m-%d')) | timestamp_custom('%b %d', true) }}
+            {% else %}
+              All quiet
+            {% endif %}
+          next_at: >
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set horizon = (now() + timedelta(days=365)).strftime('%Y-%m-%d') %}
+            {% set water_last = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {% set cafiza_last = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {% if water_last > 0 %}
+              {% set water_last_date = water_last | timestamp_custom('%Y-%m-%d', true) %}
+              {% set water_raw = strptime(water_last_date, '%Y-%m-%d') + timedelta(days=7) %}
+              {% set water_offset = 5 - water_raw.weekday() if water_raw.weekday() < 5 else -1 if water_raw.weekday() == 6 else 0 %}
+              {% set water_next = (water_raw + timedelta(days=water_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set water_next = '' %}
+            {% endif %}
+            {% if cafiza_last > 0 %}
+              {% set cafiza_raw = strptime(cafiza_last | timestamp_custom('%Y-%m-%d', true), '%Y-%m-%d') + timedelta(days=60) %}
+              {% set cafiza_offset = 5 - cafiza_raw.weekday() if cafiza_raw.weekday() < 5 else -1 if cafiza_raw.weekday() == 6 else 0 %}
+              {% set cafiza_next = (cafiza_raw + timedelta(days=cafiza_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set cafiza_next = '' %}
+            {% endif %}
+            {% set robison_tune = now().year ~ '-03-25' %}
+            {% set robison_price = now().year ~ '-08-20' %}
+            {% set ns = namespace(dates=[]) %}
+            {% for date_value in [
+              water_next,
+              cafiza_next,
+              state_attr('sensor.garden_fertilizer_status', 'next_due_date'),
+              state_attr('sensor.dehumidifier_air_filter_status', 'next_due_date'),
+              states('sensor.piano_next_tuning_due'),
+              states('sensor.dryer_vent_next_cleaning_due'),
+              states('input_datetime.passport_expiration_date'),
+              states('input_datetime.driver_license_expiration_date'),
+              states('input_datetime.casey_passport_expiration_date'),
+              states('input_datetime.casey_driver_license_expiration_date'),
+              states('input_datetime.nwp_parking_pass_expiration_date'),
+              states('sensor.bonticou_llc_de_franchise_tax_due_date'),
+              states('sensor.casey_winston_llc_wy_annual_report_due_date'),
+              states('sensor.garbage_recycling_next_pickup'),
+              robison_tune if robison_tune >= today else (now().year + 1) ~ '-03-25',
+              robison_price if robison_price >= today else (now().year + 1) ~ '-08-20',
+              states('sensor.wine_cave_next_charcoal_filter_due'),
+              states('sensor.wine_cave_next_cleaning_due')
+            ] %}
+              {% if date_value not in ['unknown', 'unavailable', 'none', ''] and date_value >= today and date_value <= horizon %}
+                {% set ns.dates = ns.dates + [date_value] %}
+              {% endif %}
+            {% endfor %}
+            {% if is_state('input_boolean.tax_reminders_enabled', 'on') %}
+              {% for tax_year in range(now().year, now().year + 3) %}
+                {% for tax_month in [1, 4, 9] %}
+                  {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax_month | int) + 1), '%Y-%m-%d') %}
+                  {% set last_day = first_next_month - timedelta(days=1) %}
+                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% if due >= today and due <= horizon %}
+                    {% set ns.dates = ns.dates + [due] %}
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            {% endif %}
+            {% set upcoming = ns.dates | sort %}
+            {{ upcoming[0] if upcoming | count > 0 else '' }}
+          items_json: >
+            {% set today = now().strftime('%Y-%m-%d') %}
+            {% set horizon = (now() + timedelta(days=365)).strftime('%Y-%m-%d') %}
+            {% set now_date = now().strftime('%Y-%m-%d') %}
+            {% set now_stamp = now().strftime('%Y-%m-%d %H:%M:%S') %}
+            {% set ns = namespace(items=[]) %}
+            {% if states('input_text.garden_planning_2027_done_at') in ['unknown', 'unavailable', 'none', ''] %}
+              {% set garden_planning_active = now_stamp >= '2027-04-09 09:00:00' %}
+              {% set ns.items = ns.items + [{
+                'id': 'garden-planning-2027',
+                'title': "Plan next season's garden",
+                'emoji': '🌱',
+                'icon': 'mdi:sprout',
+                'group': 'Garden',
+                'state': 'due' if garden_planning_active else 'upcoming',
+                'severity': 'watch' if garden_planning_active else 'info',
+                'date': '2027-04-09',
+                'due_prefix': 'Plan on',
+                'show_in_upcoming': true,
+                'narrative': "Begin planning the garden one month before Mother's Day on May 9, 2027.",
+                'details': {
+                  'summary_title': 'Garden planning',
+                  'summary': 'Choose what to grow, review seeds and supplies, and sketch the planting plan for the coming season.',
+                  'facts': [{'label': 'Planning date', 'value': 'April 9, 2027'}, {'label': "Mother’s Day", 'value': 'May 9, 2027'}],
+                  'after_action': 'Planning done completes this one-time task and removes it from the notification queue.',
+                  'tracking': 'No annual recurrence. Fertilizer notifications remain removed.'
+                },
+                'actions': [{'label': 'Planning done', 'service': 'script.garden_planning_2027_mark_done', 'inline': false}]
+              }] %}
+            {% endif %}
+            {% if is_state('binary_sensor.water_notification_alert_active', 'on') %}
+              {% set ns.items = ns.items + [{
+                'id': 'water-guard',
+                'title': 'Water guardrail',
+                'emoji': '💧',
+                'icon': 'mdi:water-alert-outline',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': 'critical' if is_state('input_boolean.water_leak_alert_active', 'on') else 'watch',
+                'date': state_attr('sensor.water_notification_status', 'latest_alert_at') | default(now_stamp, true),
+                'due_prefix': 'Active since',
+                'narrative': state_attr('sensor.water_notification_status', 'active_alerts') | default('Water guardrail is active.', true),
+                'url': '/calm-mobile/water',
+                'entity_id': 'sensor.water_notification_status'
+              }] %}
+            {% endif %}
+            {% if states('sensor.ting_notification_status') not in ['Quiet', 'unknown', 'unavailable', 'none', ''] %}
+              {% set ting_facts = [
+                'Active: ' ~ state_attr('sensor.ting_notification_status', 'active_alerts') | default('Ting watch active', true),
+                'Confirmed devices: ' ~ state_attr('sensor.ting_notification_status', 'confirmed_devices') | default('None', true),
+                'Unverified devices: ' ~ state_attr('sensor.ting_notification_status', 'unverified_devices') | default('None', true),
+                'Offline devices: ' ~ state_attr('sensor.ting_notification_status', 'offline_devices') | default('None', true),
+                'Freeze devices: ' ~ state_attr('sensor.ting_notification_status', 'freeze_devices') | default('None', true),
+                'Voltage: ' ~ state_attr('sensor.ting_notification_status', 'voltage_summary') | default('unknown', true),
+                'Voltage spread: ' ~ state_attr('sensor.ting_notification_status', 'voltage_spread') | default('unknown', true),
+                'Hazard status: ' ~ state_attr('sensor.ting_notification_status', 'hazard_status_summary') | default('unknown', true),
+                'Ting messages: ' ~ (state_attr('sensor.ting_notification_status', 'ting_messages') | default('none', true) if (state_attr('sensor.ting_notification_status', 'ting_messages') | default('', true)) | trim else 'none'),
+                'Freeze context: ' ~ state_attr('sensor.ting_notification_status', 'freeze_context') | default('unknown', true)
+              ] %}
+              {% set ns.items = ns.items + [{
+                'id': 'ting-watch',
+                'title': 'Ting watch',
+                'emoji': '⚡',
+                'icon': 'mdi:flash-alert-outline',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': 'critical' if is_state('binary_sensor.ting_confirmed_hazard_active', 'on') else 'watch',
+                'date': now_stamp,
+                'due_prefix': 'Active',
+                'narrative': state_attr('sensor.ting_notification_status', 'active_alerts') | default('Ting watch active.', true),
+                'url': '/calm-mobile/notices',
+                'entity_id': 'sensor.ting_notification_status',
+                'details': {
+                  'summary': 'Ting is reporting ' ~ (state_attr('sensor.ting_notification_status', 'active_alerts') | default('an electrical watch', true)) ~ '. Home Assistant is surfacing the alert and adding context only; it does not control electrical shutoff.',
+                  'facts': ting_facts,
+                  'after_action': 'Check the Ting app for diagnosis and guidance. There are no camera actions and no HA-side power controls in this watch.',
+                  'tracking': 'Confirmed Ting hazards always notify. Unverified, voltage, offline, and freeze watches follow the Ting watch notification toggle and repeat only at their throttle intervals.'
+                }
+              }] %}
+            {% endif %}
+            {% if is_state('binary_sensor.house_unsecured_while_away', 'on') %}
+              {% set entry_count = states('sensor.away_security_entry_point_issues') | int(0) %}
+              {% set entry_issue = state_attr('sensor.away_security_entry_point_issues', 'issue') | default('', true) %}
+              {% set garage_open = is_state('binary_sensor.away_security_garage_door_open', 'on') %}
+              {% set garage_open_count = state_attr('binary_sensor.away_security_garage_door_open', 'open_count') | int(0) %}
+              {% set garage_close_title = state_attr('binary_sensor.away_security_garage_door_open', 'close_action_title') | default('Close garage', true) %}
+              {% set lock_count = states('sensor.away_security_unlocked_entry_locks') | int(0) %}
+              {% set lights_count = states('sensor.away_security_active_lights') | int(0) %}
+              {% set facts = [
+                "Casey's garage door: " ~ states('cover.ratgdo32disco_c26634_door'),
+                "Your garage door: " ~ states('cover.ratgdo32_4536e8_door'),
+                'Garage entry lock: ' ~ states('lock.garage_entry_lock'),
+                'Mudroom door lock: ' ~ states('lock.mudroom_door_lock'),
+                'Lights on: ' ~ lights_count,
+                'Trevor presence: ' ~ states('device_tracker.trevor_iphone'),
+                'Casey presence: ' ~ states('device_tracker.unifi_default_42_15_78_4a_d9_f8'),
+                "Casey's vehicle detection: " ~ states('binary_sensor.ratgdo32disco_c26634_vehicle_detected'),
+                "Casey's vehicle distance: " ~ states('sensor.ratgdo32disco_c26634_vehicle_distance_actual_filtered'),
+                "Motion near your garage door: " ~ states('binary_sensor.ratgdo32_4536e8_motion'),
+                "Your garage door path: " ~ states('binary_sensor.ratgdo32_4536e8_obstruction')
+              ] %}
+              {% set ns.items = ns.items + [{
+                'id': 'away-security',
+                'title': 'Away security',
+                'emoji': '🚗' if garage_open and entry_count == garage_open_count and lights_count == 0 else '🏠',
+                'icon': 'mdi:garage-open-variant' if garage_open else 'mdi:shield-alert-outline',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': 'critical',
+                'date': now_stamp,
+                'due_prefix': 'Active',
+                'narrative': states('sensor.away_security_issue_summary'),
+                'url': '/calm-mobile/home',
+                'entity_id': 'binary_sensor.house_unsecured_while_away',
+                'details': {
+                  'summary': states('sensor.away_security_issue_summary') ~ '. Trevor and Casey are both away, so this stays active until the garage, locks, and lights are secure or the reminder is snoozed.',
+                  'facts': facts,
+                  'after_action': 'Close garage sends explicit commands only for open garage doors, only when the shared garage camera and door-path safety sensors are clear, then waits for each door to report closed. Lock doors locks only the currently unlocked entry locks. Sleep 30 min pauses away-security repeats without changing the home.',
+                  'tracking': 'Home Assistant watches both garage doors, nearby garage motion, door-path obstruction, entry locks, lights, and presence. Casey vehicle detection is shown for calibration only and does not trigger this alert.'
+                },
+                'actions': ([{'label': garage_close_title, 'service': 'script.away_security_close_open_garage_doors', 'inline': false}] if garage_open else [])
+                  + ([{'label': 'Lock doors' if lock_count > 1 else 'Lock door', 'service': 'script.away_security_lock_unlocked_entry_doors', 'confirm': true, 'inline': false}] if lock_count > 0 else [])
+                  + [{'label': 'Sleep 30 min', 'service': 'script.away_security_snooze_30', 'inline': false}]
+              }] %}
+            {% endif %}
+            {% set basement_humidity_raw = states('sensor.mechanical_room_humidity') %}
+            {% set basement_humidity_snooze = states('input_datetime.basement_humidity_snooze_until') %}
+            {% set basement_humidity_snoozed = basement_humidity_snooze not in ['unknown', 'unavailable', 'none', '']
+               and as_timestamp(basement_humidity_snooze, 0) > as_timestamp(now()) %}
+            {% set basement_humidity_active = is_number(basement_humidity_raw)
+               and (basement_humidity_raw | float(0)) >= 55
+               and not basement_humidity_snoozed %}
+            {% set env_entities = {
+              'Kitchen high temp': 'binary_sensor.environment_kitchen_temp_high_alert',
+              'Kitchen low temp': 'binary_sensor.environment_kitchen_temp_low_alert',
+              'Kitchen humidity high': 'binary_sensor.environment_kitchen_humidity_high_alert',
+              'Kitchen humidity low': 'binary_sensor.environment_kitchen_humidity_low_alert',
+              'Dining high temp': 'binary_sensor.environment_dining_room_temp_high_alert',
+              'Dining low temp': 'binary_sensor.environment_dining_room_temp_low_alert',
+              'Dining humidity high': 'binary_sensor.environment_dining_room_humidity_high_alert',
+              'Dining humidity low': 'binary_sensor.environment_dining_room_humidity_low_alert',
+              'Bedroom high temp': 'binary_sensor.environment_primary_bedroom_temp_high_alert',
+              'Bedroom low temp': 'binary_sensor.environment_primary_bedroom_temp_low_alert',
+              'Bedroom humidity high': 'binary_sensor.environment_primary_bedroom_humidity_high_alert',
+              'Bedroom humidity low': 'binary_sensor.environment_primary_bedroom_humidity_low_alert',
+              'Basement high temp': 'binary_sensor.environment_basement_temp_high_alert',
+              'Basement low temp': 'binary_sensor.environment_basement_temp_low_alert',
+              'Garage high temp': 'binary_sensor.environment_garage_temp_high_alert',
+              'Garage low temp': 'binary_sensor.environment_garage_temp_low_alert',
+              'Garage humidity high': 'binary_sensor.environment_garage_humidity_high_alert',
+              'Attic high temp': 'binary_sensor.environment_attic_temp_high_alert',
+              'Attic humidity high': 'binary_sensor.environment_attic_humidity_high_alert',
+              'Basement radon': 'binary_sensor.environment_basement_radon_high_alert'
+            } %}
+            {% set env = namespace(labels=[]) %}
+            {% for label, entity_id in env_entities.items() %}
+              {% if is_state(entity_id, 'on') %}
+                {% set env.labels = env.labels + [label] %}
+              {% endif %}
+            {% endfor %}
+            {% if basement_humidity_active %}
+              {% set env.labels = env.labels + ['Basement humidity high'] %}
+            {% endif %}
+            {% if env.labels | count > 0 %}
+              {% set env_facts = env.labels %}
+              {% if is_number(basement_humidity_raw) %}
+                {% set env_facts = env_facts + ['Basement humidity: ' ~ (basement_humidity_raw | float(0) | round(0)) ~ '%'] %}
+              {% endif %}
+              {% set env_facts = env_facts + ['Basement humidity snooze: hides repeat humidity pushes for 24 hours'] if basement_humidity_active else env_facts %}
+              {% set ns.items = ns.items + [{
+                'id': 'environment-guard',
+                'title': 'Environment watch',
+                'emoji': '🌡️',
+                'icon': 'mdi:home-thermometer-outline',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': 'watch',
+                'date': now_stamp,
+                'due_prefix': 'Active',
+                'narrative': env.labels | join(', '),
+                'url': '/calm-mobile/home',
+                'entity_id': 'input_boolean.environment_alerts_enabled',
+                'details': {
+                  'summary': env.labels | join(', '),
+                  'facts': env_facts,
+                  'after_action': 'Snooze basement 24h clears the active basement humidity push and pauses repeat basement humidity notifications until tomorrow. It does not disable environment monitoring.',
+                  'tracking': 'Home Assistant keeps watching the basement climate sensor and will surface the issue again after the snooze if humidity is still high.'
+                },
+                'actions': [{'label': 'Snooze basement 24h', 'service': 'script.basement_humidity_snooze_24h', 'inline': false}] if basement_humidity_active else []
+              }] %}
+            {% endif %}
+            {% if is_state('binary_sensor.house_low_battery_alert', 'on') %}
+              {% set ns.items = ns.items + [{
+                'id': 'house-batteries',
+                'title': 'House batteries',
+                'emoji': '🪫',
+                'icon': 'mdi:battery-alert',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': state_attr('sensor.house_low_battery_summary', 'severity') | default('watch', true),
+                'date': now_stamp,
+                'due_prefix': 'Active',
+                'narrative': state_attr('sensor.house_low_battery_summary', 'replace_soon_batteries') | default(states('sensor.house_low_battery_summary') ~ ' batteries need attention', true),
+                'url': '/calm-mobile/home',
+                'entity_id': 'sensor.house_low_battery_summary'
+              }] %}
+            {% endif %}
+            {% if is_state('binary_sensor.wine_cave_actionable_alert', 'on') or is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') %}
+              {% set ns.items = ns.items + [{
+                'id': 'wine-cave-guard',
+                'title': 'Wine cave sensor unavailable' if is_state('binary_sensor.wine_cave_sensor_unavailable', 'on') else 'Wine cave needs attention',
+                'emoji': '🍷',
+                'icon': 'mdi:glass-wine',
+                'group': 'Guardrails',
+                'state': 'active',
+                'severity': 'critical' if is_state('binary_sensor.wine_cave_actionable_alert', 'on') else 'watch',
+                'date': now_stamp,
+                'due_prefix': 'Active',
+                'narrative': state_attr('sensor.wine_cave_status', 'detail') | default('Check wine cave conditions.', true),
+                'url': '/calm-mobile/wine',
+                'entity_id': 'sensor.wine_cave_status'
+              }] %}
+            {% endif %}
+            {% set garbage_pickup = states('sensor.garbage_recycling_next_pickup') %}
+            {% if is_state('input_boolean.garbage_recycling_reminders_enabled', 'on')
+               and garbage_pickup not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set garbage_active = is_state('binary_sensor.garbage_recycling_takeout_due', 'on') %}
+              {% set garbage_stream = state_attr('sensor.garbage_recycling_next_pickup', 'recycling') | default('', true) %}
+              {% set garbage_recycling_label = state_attr('sensor.garbage_recycling_next_pickup', 'recycling_label') | default(garbage_stream, true) %}
+              {% set garbage_exception = state_attr('sensor.garbage_recycling_next_pickup', 'exception') | default('', true) %}
+              {% set garbage_scheduled = state_attr('sensor.garbage_recycling_next_pickup', 'scheduled_thursday') | default('', true) %}
+              {% set garbage_title = 'Garbage + paper recycling' if garbage_stream == 'paper recycling' else 'Garbage + non-paper recycling' %}
+              {% set garbage_emoji = '♻️' %}
+              {% set garbage_icon = 'mdi:recycle' %}
+              {% set ns.items = ns.items + [{
+                'id': 'garbage-recycling-' ~ garbage_pickup,
+                'title': garbage_title,
+                'emoji': garbage_emoji,
+                'icon': garbage_icon,
+                'group': 'House care',
+                'state': 'due' if garbage_active else 'upcoming',
+                'severity': 'watch' if garbage_active else 'info',
+                'date': garbage_pickup,
+                'due_prefix': 'Pickup',
+                'badge': 'pickup' if garbage_active else '',
+                'badge_class': 'due' if garbage_active else '',
+                'show_in_upcoming': true,
+                'basis_date': garbage_scheduled if garbage_exception | length > 0 else '',
+                'basis_prefix': 'normal Thursday',
+                'narrative': ('Put out garbage and ' ~ garbage_recycling_label ~ '.') ~ (' ' ~ garbage_exception ~ '.' if garbage_exception | length > 0 else ''),
+                'entity_id': 'sensor.garbage_recycling_status',
+                'details': {
+                  'summary_title': 'What to do',
+                  'summary': 'Put out household garbage plus ' ~ garbage_recycling_label ~ ' for the next North Castle Zone 4 pickup.',
+                  'facts_title': 'Source',
+                  'facts': [
+                    {
+                      'label': 'Schedule',
+                      'value': '2026 North Castle Waste and Alternate Week Recycling Schedule',
+                      'url': state_attr('sensor.garbage_recycling_schedule', 'official_schedule_url')
+                    }
+                  ] | reject('eq', '') | list,
+                  'after_action': 'After you tap Taken out, Home Assistant stamps this pickup date as handled, clears the push notification, and removes this cycle from Needs Attention.',
+                  'tracking': 'Future weekly garbage and alternate recycling pickups stay on the timeline from the 2026 Zone 4 schedule.',
+                  'timeline_title': 'Timing',
+                  'timeline': [
+                    'After 4:00 PM the day before: bins may go to the curb.',
+                    'By 7:00 AM pickup day: garbage and the listed recycling stream should be out.',
+                    'Within 12 hours after collection: bring containers back from the curb.'
+                  ]
+                },
+                'actions': ([{'label': 'Taken out', 'service': 'script.garbage_recycling_mark_taken_out', 'data': {'pickup_date': garbage_pickup}, 'inline': false}] if garbage_active else [])
+              }] %}
+            {% endif %}
+            {% set water_last = as_timestamp(states('input_datetime.espresso_last_water_backflush'), 0) %}
+            {% set cafiza_last = as_timestamp(states('input_datetime.espresso_last_cafiza_clean'), 0) %}
+            {% if water_last > 0 %}
+              {% set water_last_date = water_last | timestamp_custom('%Y-%m-%d', true) %}
+              {% set water_raw = strptime(water_last_date, '%Y-%m-%d') + timedelta(days=7) %}
+              {% set water_offset = 5 - water_raw.weekday() if water_raw.weekday() < 5 else -1 if water_raw.weekday() == 6 else 0 %}
+              {% set water_due = (water_raw + timedelta(days=water_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set water_due = '' %}
+            {% endif %}
+            {% if cafiza_last > 0 %}
+              {% set cafiza_raw = strptime(cafiza_last | timestamp_custom('%Y-%m-%d', true), '%Y-%m-%d') + timedelta(days=60) %}
+              {% set cafiza_offset = 5 - cafiza_raw.weekday() if cafiza_raw.weekday() < 5 else -1 if cafiza_raw.weekday() == 6 else 0 %}
+              {% set cafiza_due = (cafiza_raw + timedelta(days=cafiza_offset)).strftime('%Y-%m-%d') %}
+            {% else %}
+              {% set cafiza_due = '' %}
+            {% endif %}
+            {% set espresso_dates = ([water_due, cafiza_due] | reject('eq', '') | list | sort) %}
+            {% if is_state('input_boolean.espresso_maintenance_enabled', 'on') and espresso_dates | count > 0 %}
+              {% set espresso_actions = [] %}
+              {% if is_state('binary_sensor.espresso_water_backflush_due', 'on') and is_state('binary_sensor.espresso_cafiza_clean_due', 'off') %}
+                {% set espresso_actions = espresso_actions + [{'label': 'Water done', 'service': 'script.espresso_mark_water_backflush_done'}] %}
+              {% endif %}
+              {% if is_state('binary_sensor.espresso_cafiza_clean_due', 'on') %}
+                {% set espresso_actions = espresso_actions + [{'label': 'Cafiza done', 'service': 'script.espresso_mark_cafiza_clean_done'}] %}
+              {% endif %}
+              {% if espresso_actions | count > 0 %}
+                {% set espresso_actions = espresso_actions + [{'label': 'Snooze', 'service': 'script.espresso_snooze_maintenance'}] %}
+              {% endif %}
+              {% set ns.items = ns.items + [{
+                'id': 'espresso-maintenance',
+                'title': 'Profitec GO cleaning',
+                'emoji': '☕',
+                'icon': 'mdi:coffee-maker-outline',
+                'group': 'Home care',
+                'state': 'due' if is_state('binary_sensor.espresso_maintenance_due', 'on') else 'upcoming',
+                'severity': 'watch' if is_state('binary_sensor.espresso_maintenance_due', 'on') else 'info',
+                'date': espresso_dates[0],
+                'due_prefix': 'Due',
+                'basis_date': states('input_datetime.espresso_last_water_backflush')[:10],
+                'basis_prefix': 'last water backflush',
+                'narrative': states('sensor.espresso_maintenance_status'),
+                'url': '/calm-mobile/home',
+                'entity_id': 'sensor.espresso_maintenance_status',
+                'actions': espresso_actions
+              }] %}
+            {% endif %}
+            {% set dehumidifier_filter_active = is_state('binary_sensor.dehumidifier_air_filter_due', 'on') %}
+            {% set dehumidifier_filter_due = state_attr('sensor.dehumidifier_air_filter_status', 'current_cycle') if dehumidifier_filter_active else state_attr('sensor.dehumidifier_air_filter_status', 'next_due_date') %}
+            {% if is_state('input_boolean.dehumidifier_air_filter_notifications_enabled', 'on') and dehumidifier_filter_due not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set dehumidifier_filter_last_done = state_attr('sensor.dehumidifier_air_filter_status', 'last_done_at') | default('', true) %}
+              {% set ns.items = ns.items + [{
+                'id': 'dehumidifier-air-filter-' ~ dehumidifier_filter_due,
+                'title': 'Clean dehumidifier air filter',
+                'emoji': '🧽',
+                'icon': 'mdi:air-filter',
+                'group': 'Home care',
+                'state': 'due' if dehumidifier_filter_active else 'upcoming',
+                'severity': 'watch' if dehumidifier_filter_active else 'info',
+                'date': dehumidifier_filter_due,
+                'due_prefix': 'Due',
+                'basis_date': dehumidifier_filter_last_done,
+                'basis_prefix': 'last done',
+                'narrative': 'Clean dehumidifier air filter, then mark it done.',
+                'url': '/calm-mobile/notices',
+                'entity_id': 'sensor.dehumidifier_air_filter_status',
+                'show_in_upcoming': true,
+                'actions': ([
+                  {'label': 'Done', 'service': 'script.dehumidifier_air_filter_mark_done', 'inline': false},
+                  {'label': 'Snooze', 'service': 'script.dehumidifier_air_filter_snooze', 'inline': false}
+                ] if dehumidifier_filter_active else [])
+              }] %}
+            {% endif %}
+            {% if is_state('input_boolean.piano_care_enabled', 'on') and states('sensor.piano_next_tuning_due') not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set ns.items = ns.items + [{
+                'id': 'piano-tuning',
+                'title': 'Steinway tuning',
+                'emoji': '🎹',
+                'icon': 'mdi:piano',
+                'group': 'Home care',
+                'state': 'due' if is_state('binary_sensor.piano_tuning_due', 'on') else 'upcoming',
+                'severity': 'watch' if is_state('binary_sensor.piano_tuning_due', 'on') else 'info',
+                'date': states('sensor.piano_next_tuning_due'),
+                'due_prefix': 'Due',
+                'basis_date': states('input_datetime.piano_last_tuned'),
+                'basis_prefix': 'based on',
+                'basis_suffix': 'tuning',
+                'narrative': 'Annual check based on the last tuning record.',
+                'url': '/calm-mobile/home',
+                'entity_id': 'sensor.piano_care_status',
+                'actions': [
+                  {'label': 'Done', 'service': 'script.piano_mark_tuning_done'},
+                  {'label': 'Scheduled', 'service': 'script.piano_snooze_tuning'}
+                ]
+              }] %}
+            {% endif %}
+            {% if is_state('input_boolean.dryer_vent_maintenance_enabled', 'on') and states('sensor.dryer_vent_next_cleaning_due') not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set ns.items = ns.items + [{
+                'id': 'dryer-vent-cleaning',
+                'title': 'Dryer vent cleaning',
+                'emoji': '🧺',
+                'icon': 'mdi:tumble-dryer',
+                'group': 'Home care',
+                'state': 'due' if is_state('binary_sensor.dryer_vent_cleaning_due', 'on') else 'upcoming',
+                'severity': 'watch' if is_state('binary_sensor.dryer_vent_cleaning_due', 'on') else 'info',
+                'date': states('sensor.dryer_vent_next_cleaning_due'),
+                'due_prefix': 'Due',
+                'basis_date': states('input_datetime.dryer_vent_last_cleaned'),
+                'basis_prefix': 'last cleaned',
+                'narrative': states('sensor.dryer_vent_maintenance_status'),
+                'url': '/calm-mobile/home',
+                'entity_id': 'sensor.dryer_vent_maintenance_status',
+                'actions': [
+                  {'label': 'Done', 'service': 'script.dryer_vent_mark_cleaning_done'},
+                  {'label': 'Snooze 30d', 'service': 'script.dryer_vent_snooze_cleaning'}
+                ]
+              }] %}
+            {% endif %}
+            {% set docs = [
+              {
+                'id': 'trevor-passport',
+                'title': 'Trevor passport',
+                'emoji': '🇺🇸',
+                'reminder_date': states('sensor.passport_renewal_opens'),
+                'expires': states('input_datetime.passport_expiration_date'),
+                'state_entity': 'binary_sensor.passport_renewal_due',
+                'status_entity': 'sensor.passport_renewal_status',
+                'applied_service': 'script.passport_mark_renewal_applied',
+                'snooze_service': 'script.passport_snooze_renewal',
+                'done_label': 'Applied'
+              },
+              {
+                'id': 'trevor-license',
+                'title': 'Trevor driver license',
+                'emoji': '🇺🇸',
+                'reminder_date': states('sensor.driver_license_renewal_opens'),
+                'expires': states('input_datetime.driver_license_expiration_date'),
+                'state_entity': 'binary_sensor.driver_license_renewal_due',
+                'status_entity': 'sensor.driver_license_renewal_status',
+                'applied_service': 'script.driver_license_mark_renewed',
+                'snooze_service': 'script.driver_license_snooze_renewal',
+                'done_label': 'Renewed'
+              },
+              {
+                'id': 'casey-passport',
+                'title': 'Casey passport',
+                'emoji': '🇺🇸',
+                'reminder_date': states('sensor.casey_passport_renewal_opens'),
+                'expires': states('input_datetime.casey_passport_expiration_date'),
+                'state_entity': 'binary_sensor.casey_passport_renewal_due',
+                'status_entity': 'sensor.casey_passport_renewal_status',
+                'applied_service': 'script.casey_passport_mark_renewal_applied',
+                'snooze_service': 'script.casey_passport_snooze_renewal',
+                'done_label': 'Applied'
+              },
+              {
+                'id': 'casey-license',
+                'title': 'Casey driver license',
+                'emoji': '🇺🇸',
+                'reminder_date': states('sensor.casey_driver_license_renewal_opens'),
+                'expires': states('input_datetime.casey_driver_license_expiration_date'),
+                'state_entity': 'binary_sensor.casey_driver_license_renewal_due',
+                'status_entity': 'sensor.casey_driver_license_renewal_status',
+                'applied_service': 'script.casey_driver_license_mark_renewed',
+                'snooze_service': 'script.casey_driver_license_snooze_renewal',
+                'done_label': 'Renewed'
+              }
+            ] %}
+            {% for doc in docs %}
+              {% if doc.expires not in ['unknown', 'unavailable', 'none', ''] %}
+                {% set ns.items = ns.items + [{
+                  'id': doc.id,
+                  'title': doc.title,
+                  'emoji': doc.emoji,
+                  'icon': 'mdi:passport',
+                  'group': 'Personal admin',
+                  'state': 'due' if is_state(doc.state_entity, 'on') else 'upcoming',
+                  'severity': 'watch' if is_state(doc.state_entity, 'on') else 'info',
+                  'date': doc.expires,
+                  'due_prefix': 'Due',
+                  'badge': 'due',
+                  'badge_class': 'due',
+                  'show_in_upcoming': true,
+                  'basis_date': doc.reminder_date,
+                  'basis_prefix': 'reminders open',
+                  'narrative': states(doc.status_entity),
+                  'url': '/calm-mobile/notices',
+                  'entity_id': doc.status_entity,
+                  'actions': [
+                    {'label': doc.done_label, 'service': doc.applied_service},
+                    {'label': 'Snooze 7d', 'service': doc.snooze_service, 'data': {'days': 7}},
+                    {'label': 'Snooze 2w', 'service': doc.snooze_service, 'data': {'days': 14}},
+                    {'label': 'Snooze 30d', 'service': doc.snooze_service, 'data': {'days': 30}}
+                  ]
+                }] %}
+              {% endif %}
+            {% endfor %}
+            {% set nwp_expires = states('input_datetime.nwp_parking_pass_expiration_date') %}
+            {% if is_state('input_boolean.nwp_parking_pass_reminders_enabled', 'on')
+               and nwp_expires not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set nwp_reminder = states('sensor.nwp_parking_pass_reminder_opens') %}
+              {% set nwp_replaced = states('input_datetime.nwp_parking_pass_replaced_at') %}
+              {% set nwp_replaced_cycle = states('input_text.nwp_parking_pass_replaced_expiration_date') %}
+              {% set nwp_replaced_current_cycle = nwp_replaced_cycle == nwp_expires
+                 and nwp_replaced not in ['unknown', 'unavailable', 'none', '']
+                 and nwp_reminder not in ['unknown', 'unavailable', 'none', '']
+                 and nwp_replaced[:10] >= nwp_reminder %}
+              {% set nwp_active = is_state('binary_sensor.nwp_parking_pass_due', 'on') %}
+              {% if not nwp_replaced_current_cycle and (nwp_active or (nwp_expires >= today and nwp_expires <= horizon)) %}
+                {% set nwp_days_until = ((strptime(nwp_expires, '%Y-%m-%d')).date() - now().date()).days %}
+                {% set ns.items = ns.items + [{
+                  'id': 'nwp-parking-pass-' ~ nwp_expires,
+                  'title': 'NWP parking pass',
+                  'emoji': '🅿️',
+                  'icon': 'mdi:parking',
+                  'group': 'Personal admin',
+                  'state': 'active' if nwp_active else 'upcoming',
+                  'severity': 'watch' if nwp_active else 'info',
+                  'date': nwp_expires,
+                  'due_prefix': 'Expires',
+                  'badge': 'expires tomorrow' if nwp_days_until == 1 else 'expires today' if nwp_days_until == 0 else 'expired' if nwp_days_until < 0 else 'apply now' if nwp_active else '',
+                  'badge_class': 'due' if nwp_active else '',
+                  'show_in_upcoming': true,
+                  'basis_date': nwp_reminder,
+                  'basis_prefix': 'reminder opens',
+                  'narrative': states('sensor.nwp_parking_pass_status'),
+                  'url': '/calm-mobile/notices',
+                  'entity_id': 'sensor.nwp_parking_pass_status',
+                  'details': {
+                    'summary': 'Apply in advance for the next NWP parking pass. The current pass expires on ' ~ strptime(nwp_expires, '%Y-%m-%d').strftime('%B %d, %Y') ~ '.',
+                    'facts': [
+                      'Pass: NWP parking pass',
+                      'Expiration: ' ~ strptime(nwp_expires, '%Y-%m-%d').strftime('%B %d, %Y'),
+                      'Apply starting: ' ~ (strptime(nwp_reminder, '%Y-%m-%d').strftime('%B %d, %Y') if nwp_reminder not in ['unknown', 'unavailable', 'none', ''] else 'unknown'),
+                      'Current status: ' ~ states('sensor.nwp_parking_pass_status')
+                    ],
+                    'after_action': 'After you choose the 1-month or 3-month replacement, Home Assistant stamps this pass cycle as handled, advances the expiration to the last day of that pass window, and clears the push notification.',
+                    'tracking': 'Application reminders start five days before expiration at 7:30 AM and repeat each morning until replaced or snoozed. Only mark Replaced once the replacement is confirmed. Upcoming keeps the actual expiration date. Needs Attention follows the open, unsnoozed application window; after each push, the next reminder is held until 7:30 AM the next day.'
+                  },
+                  'actions': ([{'label': 'Replaced (1-mo)', 'service': 'script.nwp_parking_pass_mark_replaced', 'data': {'months': 1}, 'confirm': true, 'inline': false},
+                    {'label': 'Replaced (3-mo)', 'service': 'script.nwp_parking_pass_mark_replaced', 'data': {'months': 3}, 'confirm': true, 'inline': false},
+                    {'label': 'Snooze 1d', 'service': 'script.nwp_parking_pass_snooze', 'data': {'days': 1}, 'inline': false}] if nwp_active else [])
+                }] %}
+              {% endif %}
+            {% endif %}
+            {% set north_castle_tax_url = 'https://northcastle.municipaltaxpayments.com/' %}
+            {% set delaware_llc_tax_url = 'https://icis.corp.delaware.gov/ecorp/logintax.aspx?FilingType=FranchiseTax' %}
+            {% set wyoming_annual_report_url = 'https://wyobiz.wyo.gov/Business/AnnualReport.aspx' %}
+            {% set tax_items = [
+              {'id': 'school-tax-jan', 'title': 'School tax January', 'emoji': '📚', 'paid': states('input_datetime.school_tax_january_last_paid_at'), 'tax_type': 'school', 'bill_month': 1, 'url': north_castle_tax_url},
+              {'id': 'town-tax-apr', 'title': 'Town tax April', 'emoji': '🏛️', 'paid': states('input_datetime.town_tax_last_paid_at'), 'tax_type': 'town', 'bill_month': 4, 'url': north_castle_tax_url},
+              {'id': 'school-tax-sep', 'title': 'School tax September', 'emoji': '📚', 'paid': states('input_datetime.school_tax_september_last_paid_at'), 'tax_type': 'school', 'bill_month': 9, 'url': north_castle_tax_url}
+            ] %}
+            {% if is_state('input_boolean.tax_reminders_enabled', 'on') %}
+              {% for tax_year in range(now().year, now().year + 3) %}
+                {% for tax in tax_items %}
+                  {% set bill = '%04d-%02d-01' | format(tax_year, tax.bill_month | int) %}
+                  {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax.bill_month | int) + 1), '%Y-%m-%d') %}
+                  {% set last_day = first_next_month - timedelta(days=1) %}
+                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% set paid = tax.paid not in ['unknown', 'unavailable', 'none', ''] and tax.paid[:10] >= bill %}
+                  {% set active = today >= bill %}
+                  {% if not paid and (active or (due >= today and due <= horizon)) %}
+                    {% set ns.items = ns.items + [{
+                      'id': tax.id ~ '-' ~ tax_year,
+                      'title': tax.title ~ ' ' ~ tax_year,
+                      'emoji': tax.emoji,
+                      'icon': 'mdi:bank-outline',
+                      'group': 'Property',
+                      'state': 'due' if active else 'upcoming',
+                      'severity': 'watch' if active else 'info',
+                      'date': due,
+                      'due_prefix': 'Due',
+                      'badge': 'due',
+                      'badge_class': 'due',
+                      'show_in_upcoming': true,
+                      'basis_date': bill,
+                      'basis_prefix': 'bill opens',
+                      'narrative': 'Property tax reminder remains open until marked paid.',
+                      'url': tax.url,
+                      'entity_id': 'input_boolean.tax_reminders_enabled',
+                      'actions': ([{'label': 'Paid', 'service': 'script.property_tax_mark_paid', 'confirm': true, 'data': {'tax_type': tax.tax_type, 'bill_month': tax.bill_month, 'due_date': due}}] if active else [])
+                    }] %}
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            {% endif %}
+            {% set llc_due = states('sensor.bonticou_llc_de_franchise_tax_due_date') %}
+            {% if is_state('input_boolean.business_admin_reminders_enabled', 'on')
+               and llc_due not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set llc_paid = states('input_datetime.bonticou_llc_de_franchise_tax_last_paid_at') %}
+              {% set llc_paid_cycle = states('input_text.bonticou_llc_de_franchise_tax_paid_cycle') %}
+              {% set llc_due_year = llc_due[:4] %}
+              {% set llc_year_start = llc_due_year ~ '-01-01' %}
+              {% set llc_notice_start = llc_due_year ~ '-05-01' %}
+              {% set llc_active = today >= llc_notice_start %}
+              {% set llc_paid_for_due_year = llc_paid_cycle == llc_due_year
+                 or llc_paid not in ['unknown', 'unavailable', 'none', '']
+                 and llc_paid[:10] >= llc_year_start %}
+              {% if not llc_paid_for_due_year and (llc_active or (llc_due >= today and llc_due <= horizon)) %}
+                {% set ns.items = ns.items + [{
+                  'id': 'bonticou-de-franchise-tax-' ~ llc_due_year,
+                  'title': 'Bonticou - DE franchise tax',
+                  'emoji': '🏛️',
+                  'icon': 'mdi:briefcase-check-outline',
+                  'group': 'Business admin',
+                  'state': 'due' if llc_active else 'upcoming',
+                  'severity': 'watch' if llc_active else 'info',
+                  'date': llc_due,
+                  'due_prefix': 'Due',
+                  'badge': 'due',
+                  'badge_class': 'due',
+                  'show_in_upcoming': true,
+                  'basis_date': llc_notice_start,
+                  'basis_prefix': 'reminders start',
+                  'narrative': 'Annual Delaware LLC tax. Pay before June 1 to keep the entity in good standing.',
+                  'url': delaware_llc_tax_url,
+                  'entity_id': 'sensor.bonticou_llc_de_franchise_tax_status',
+                  'details': {
+                    'summary': 'Bonticou LLC has an annual Delaware franchise tax deadline on June 1. Pay it or schedule it before then, then mark it paid so the reminder clears.',
+                    'facts': [
+                      'Entity: Bonticou LLC',
+                      {'label': 'DE file no.', 'value': '6672495', 'copy_value': '6672495'},
+                      'Jurisdiction: Delaware',
+                      'Deadline: June 1',
+                      'Current status: ' ~ states('sensor.bonticou_llc_de_franchise_tax_status')
+                    ],
+                    'after_action': 'After you mark it paid, Home Assistant stamps this year as handled, clears the push notification, and starts tracking the next annual cycle.',
+                    'tracking': 'This notice is a house reminder only; the payment confirmation should still be kept with the LLC records.'
+                  },
+                  'actions': [
+                    {'label': 'Paid', 'service': 'script.bonticou_llc_de_franchise_tax_mark_paid', 'confirm': true, 'inline': false}
+                  ]
+                }] %}
+              {% endif %}
+            {% endif %}
+            {% set wy_llc_due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
+            {% if is_state('input_boolean.business_admin_reminders_enabled', 'on')
+               and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set wy_llc_due_year = wy_llc_due[:4] %}
+              {% set wy_llc_notice_start = ((wy_llc_due_year | int) - 1) ~ '-12-01' %}
+              {% set wy_llc_active = today >= wy_llc_notice_start %}
+              {% if wy_llc_active or (wy_llc_due >= today and wy_llc_due <= horizon) %}
+                {% set ns.items = ns.items + [{
+                  'id': 'casey-winston-wy-annual-report-' ~ wy_llc_due_year,
+                  'title': 'Casey Winston - WY annual report',
+                  'emoji': '🏔️',
+                  'icon': 'mdi:file-document-check-outline',
+                  'group': 'Business admin',
+                  'state': 'due' if wy_llc_active else 'upcoming',
+                  'severity': 'watch' if wy_llc_active else 'info',
+                  'date': wy_llc_due,
+                  'due_prefix': 'Due',
+                  'badge': 'due',
+                  'badge_class': 'due',
+                  'show_in_upcoming': true,
+                  'basis_date': wy_llc_notice_start,
+                  'basis_prefix': 'reminders start',
+                  'narrative': 'File the Wyoming annual report and pay the $60.00 license tax by January 1.',
+                  'url': wyoming_annual_report_url,
+                  'entity_id': 'sensor.casey_winston_llc_wy_annual_report_status',
+                  'details': {
+                    'summary': 'Casey Winston LLC has a Wyoming annual report and $60.00 license tax due every January 1, starting in 2027.',
+                    'facts': [
+                      'Entity: Casey Winston LLC',
+                      'Jurisdiction: Wyoming',
+                      'Deadline: January 1',
+                      'License tax: $60.00',
+                      'Current status: ' ~ states('sensor.casey_winston_llc_wy_annual_report_status')
+                    ],
+                    'after_action': 'After you mark it paid, Home Assistant stamps this exact annual cycle as handled, clears the push notification, and starts tracking the next January 1 deadline.',
+                    'tracking': 'This notice is a house reminder only; keep the filed annual report and payment confirmation with the LLC records.'
+                  },
+                  'actions': ([
+                    {'label': 'Paid', 'service': 'script.casey_winston_llc_wy_annual_report_mark_paid', 'confirm': true, 'inline': false}
+                  ] if wy_llc_active else [])
+                }] %}
+              {% endif %}
+            {% endif %}
+            {% set robison_tune = now().year ~ '-03-25' %}
+            {% set robison_price = now().year ~ '-08-20' %}
+            {% set robison_follow = now().year ~ '-09-05' %}
+            {% set robison_price_last_done = states('input_datetime.robison_oil_price_check_last_done') %}
+            {% set robison_price_done = robison_price_last_done not in ['unknown', 'unavailable', 'none', ''] and robison_price_last_done[:10] >= robison_price %}
+            {% set ns.items = ns.items + [
+              {
+                'id': 'robison-oil-tune',
+                'title': 'Robison Oil tune-up',
+                'emoji': '🛢️',
+                'icon': 'mdi:oil',
+                'group': 'Home care',
+                'state': 'upcoming',
+                'severity': 'info',
+                'date': robison_tune if robison_tune >= today else (now().year + 1) ~ '-03-25',
+                'due_prefix': 'Check',
+                'narrative': 'Annual boiler tune-up reminder.',
+                'url': '/calm-mobile/home',
+                'entity_id': 'input_datetime.robison_oil_price_check_last_done'
+              },
+              {
+                'id': 'robison-oil-price',
+                'title': 'Robison Oil price check',
+                'emoji': '💸',
+                'icon': 'mdi:cash-sync',
+                'group': 'Home care',
+                'state': 'upcoming' if not robison_price_done else 'quiet',
+                'severity': 'info',
+                'date': robison_price if robison_price >= today else (now().year + 1) ~ '-08-20',
+                'due_prefix': 'Check',
+                'basis_date': robison_follow if robison_follow >= today else (now().year + 1) ~ '-09-05',
+                'basis_prefix': 'follow up',
+                'narrative': 'Compare annual heating oil plan pricing and mark done when reviewed.',
+                'url': '/calm-mobile/home',
+                'entity_id': 'input_datetime.robison_oil_price_check_last_done',
+                'actions': [
+                  {'label': 'Done', 'service': 'script.robison_oil_mark_price_check_done'}
+                ]
+              }
+            ] %}
+            {% if is_state('input_boolean.wine_cave_maintenance_enabled', 'on') %}
+              {% for wine_item in [
+                {'id': 'wine-charcoal', 'title': 'Wine cave charcoal filter', 'emoji': '', 'icon': 'mdi:air-filter', 'date': states('sensor.wine_cave_next_charcoal_filter_due'), 'entity': 'binary_sensor.wine_cave_charcoal_filter_due', 'basis': states('input_datetime.wine_cave_last_charcoal_filter_check'), 'basis_suffix': 'last filter check', 'done': 'script.wine_cave_mark_charcoal_filter_replaced', 'snooze': 'script.wine_cave_snooze_charcoal_filter'},
+                {'id': 'wine-cleaning', 'title': 'Wine cave cabinet cleaning', 'emoji': '🧼', 'icon': 'mdi:spray-bottle', 'date': states('sensor.wine_cave_next_cleaning_due'), 'entity': 'binary_sensor.wine_cave_cabinet_cleaning_due', 'basis': states('input_datetime.wine_cave_last_cabinet_cleaning'), 'basis_suffix': 'last cleaning', 'done': 'script.wine_cave_mark_cabinet_cleaning_done', 'snooze': 'script.wine_cave_snooze_cabinet_cleaning'}
+              ] %}
+                {% if wine_item.date not in ['unknown', 'unavailable', 'none', ''] %}
+                  {% set ns.items = ns.items + [{
+                    'id': wine_item.id,
+                    'title': wine_item.title,
+                    'emoji': wine_item.emoji,
+                    'icon': wine_item.icon,
+                    'group': 'Wine cave',
+                    'state': 'due' if is_state(wine_item.entity, 'on') else 'upcoming',
+                    'severity': 'watch' if is_state(wine_item.entity, 'on') else 'info',
+                    'date': wine_item.date,
+                    'due_prefix': 'Due',
+                    'basis_date': wine_item.basis,
+                    'basis_prefix': 'based on',
+                    'basis_suffix': wine_item.basis_suffix,
+                    'narrative': states('sensor.wine_cave_maintenance_status'),
+                    'url': '/calm-mobile/wine',
+                    'entity_id': 'sensor.wine_cave_maintenance_status',
+                    'actions': [
+                      {'label': 'Done', 'service': wine_item.done},
+                      {'label': 'Snooze 30d', 'service': wine_item.snooze}
+                    ]
+                  }] %}
+                {% endif %}
+              {% endfor %}
+              {% if is_state('input_boolean.wine_cave_rating_plate_captured', 'off') %}
+                {% set ns.items = ns.items + [{
+                  'id': 'wine-rating-plate',
+                  'title': 'Wine cave serial number',
+                  'emoji': '🏷️',
+                  'icon': 'mdi:tag-outline',
+                  'group': 'Wine cave',
+                  'state': 'due',
+                  'severity': 'info',
+                  'date': today,
+                  'due_prefix': 'Open',
+                  'narrative': 'Capture the rating plate so the appliance record has exact support identity.',
+                  'url': '/calm-mobile/wine',
+                  'entity_id': 'input_boolean.wine_cave_rating_plate_captured',
+                  'details': {
+                    'summary': 'This is still an open task. Take a clear photo of the rating plate or write down the model and serial number, then mark it captured so the appliance record knows support identity is complete.',
+                    'facts': [
+                      'Where to look: rating plate or serial label on the wine cave.',
+                      'Why it matters: service, warranty, and parts calls need exact identity.',
+                      'Current state: not captured yet.'
+                    ],
+                    'after_action': 'After you mark it captured, this reminder clears and the wine cave record stops asking for serial-number follow-up.',
+                    'tracking': 'Home Assistant will keep the task open until you explicitly mark the plate captured.'
+                  },
+                  'actions': [
+                    {'label': 'Mark captured', 'service': 'script.wine_cave_mark_rating_plate_captured', 'confirm': true, 'inline': false}
+                  ]
+                }] %}
+              {% endif %}
+              {% if states('input_datetime.wine_cave_parts_labor_warranty_review') not in ['unknown', 'unavailable', 'none', ''] %}
+                {% set ns.items = ns.items + [{
+                  'id': 'wine-warranty',
+                  'title': 'Wine cave warranty review',
+                  'emoji': '📄',
+                  'icon': 'mdi:file-document-check-outline',
+                  'group': 'Wine cave',
+                  'state': 'upcoming',
+                  'severity': 'info',
+                  'date': states('input_datetime.wine_cave_parts_labor_warranty_review'),
+                  'due_prefix': 'Review',
+                  'narrative': 'Parts and labor warranty review date tracked from the appliance record.',
+                  'url': '/calm-mobile/wine',
+                  'entity_id': 'sensor.wine_cave_appliance_context'
+                }] %}
+              {% endif %}
+            {% endif %}
+            {{ ns.items | to_json }}

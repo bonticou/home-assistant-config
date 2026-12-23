@@ -118,7 +118,7 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(result['result']['protocolVersion'], '2025-06-18')
         self.assertIsNone(client.handle({'method': 'notifications/initialized'}))
         tools = client.handle({'id': 2, 'method': 'tools/list'})['result']['tools']
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 14)
         redacted = admin.redact({'access_token': 'secret', 'log': 'Authorization: Bearer abc.xyz'})
         self.assertNotIn('secret', json.dumps(redacted))
         self.assertNotIn('abc.xyz', json.dumps(redacted))
