@@ -1,5 +1,10 @@
 # Wyoming filing record and desk-note divergence
 
+**Subsequent follow-through:** Trevor authorized the living-record setup later
+in this conversation. The [implementation and verified results](2026-12-23-living-record-reminders.md)
+now supersede the unresolved deployment status below; the original diagnosis is
+preserved as history.
+
 ## Symptom and evidence
 
 Trevor asked why Notes from the desk still shows the Wyoming annual report as

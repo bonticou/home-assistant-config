@@ -19,8 +19,8 @@ card.hass = {states:{
  'input_datetime.piano_last_tuned':{state:'2026-09-11'},
  'sensor.piano_next_tuning_due':{state:'2027-09-11'}
 }};
-assert.match(card.shadowRoot.innerHTML,/House notes/);
-assert.match(card.shadowRoot.innerHTML,/juggling little fireballs/);
+assert.match(card.shadowRoot.innerHTML,/Notes from the desk/);
+assert.equal(card.shadowRoot.innerHTML.includes('With Eames'),true);
 assert.match(card.shadowRoot.innerHTML,/Needs attention/);
 assert.match(card.shadowRoot.innerHTML,/Coming up/);
 assert.match(card.shadowRoot.innerHTML,/Further ahead/);
@@ -43,3 +43,11 @@ card.hass={...card._hass,states:{...card._hass.states,'sensor.unrelated':{state:
 assert.equal(renders,0);
 card.hass={...card._hass,states:{...card._hass.states,'input_datetime.piano_last_tuned':{state:'2026-11-01'}}};
 assert.equal(renders,1);
+
+const annual = {id:'casey-winston-wy-annual-report',title:'Wyoming report',sync_state:'verified',helper_entity:'input_text.wy_cycle',helper_value:'2027',due_entity:'sensor.wy_due',next_due:'2028-01-01',completion_entity:'input_datetime.wy_paid',completion_value:'2026-12-15 00:00:00'};
+card._hass.states['input_text.wy_cycle']={state:'2027'};
+card._hass.states['sensor.wy_due']={state:'2028-01-01'};
+card._hass.states['input_datetime.wy_paid']={state:'2026-12-15 00:00:00'};
+assert.equal(card.recordNeedsAttention(annual),false);
+card._hass.states['input_datetime.wy_paid']={state:'2026-12-23 00:00:00'};
+assert.equal(card.recordNeedsAttention(annual),true);

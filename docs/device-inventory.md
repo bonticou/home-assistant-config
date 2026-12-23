@@ -559,3 +559,7 @@ in this inventory. No light was toggled to verify coverage.
 `helpers/templates/80-house-records.yaml`. The live source-bound piano projection
 and reminder readback were verified during House notes implementation. It is a
 display projection, not another physical device or a new device census.
+
+### Living record reminder helper · December 23, 2026
+
+`input_text.property_tax_last_notified_dates` preserves daily send stamps for the three property-tax installments across reloads/restarts. It is an HA helper, not a physical device. Source-backed cycle status remains in the owning House record.

@@ -222,6 +222,17 @@ before changing chart values again.
 
 # Notification Style
 
+Trevor's December 23, 2026 direction: Notes from the desk is a **living record**
+connected to House Manager and his conversations with Eames. A confirmed update
+belongs in its owning record once; linked HA reminders must reflect that update
+without another affirmative completion tap. House Manager retains household
+facts, Estate retains entity compliance, and HA retains operational sensor and
+device behavior. Preserve the exact cycle, source date and attribution. An
+owner-reported completion stops duplicate demands while documentary evidence
+can remain pending. Do not invent a payment date or treat local installation as
+proof of Eames native adoption. Follow `docs/house-records-handoff.md` for the
+implemented mappings, delivery readback and remaining coverage.
+
 Notifications should feel personal, warm, and immediately scannable.
 
 When creating or changing notification automations, follow

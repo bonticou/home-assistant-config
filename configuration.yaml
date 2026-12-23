@@ -24,7 +24,7 @@ lovelace:
   resources:
     - url: /local/calm-mobile-scrollbars.js?v=6
       type: module
-    - url: /local/house-notices-card.js?v=54
+    - url: /local/house-notices-card.js?v=55
       type: module
     - url: /local/radon-air-quality-card.js?v=14
       type: module
@@ -889,6 +889,7 @@ input_datetime:
     has_date: true
     has_time: true
 input_text:
+  property_tax_last_notified_dates: !include helpers/property_tax_last_notified_dates.yaml
   dishwasher_notification_cycle: !include helpers/dishwasher_notification_cycle.yaml
   garden_planning_2027_done_at:
     name: Garden Planning 2027 Done At

@@ -23,10 +23,11 @@ def schema(properties=None, required=None):
 DOMAIN = prop(enum=['automation', 'script'], default='automation')
 RELOAD = prop('array', items=prop(enum=['automation', 'script', 'template', 'scene', 'group']), default=[])
 DEFINITIONS = [
+ ('records_frontend', 'Read the fixed Notes resource and notification helper; optional hash-guarded cache version update and input-text reload. No arbitrary URL/service/entity.', schema({'version': prop('integer', minimum=1, maximum=999999), 'expected_url': prop(), 'expected_js_sha256': prop(), 'reload_helper': prop('boolean'), 'expected_helper_sha256': prop()})),
  ('records_actions', 'Read up to 50 unfiled durable House action stamps; no helper changes.', schema()),
  ('records_ack', 'Acknowledge existing House action events with verified canonical receipt hashes.', schema({'receipts': prop('object')}, ['receipts'])),
- ('records_sync', 'Reconcile one source-bound House record using approved maintenance adapters; journal and verify exact dates.', schema({'record': prop('object')}, ['record'])),
- ('records_status', 'Read and reconcile the linked House records against current reminder dates.', schema()),
+ ('records_sync', 'Reconcile one source-bound House/Estate record using fixed reminder adapters; journal and verify exact cycles/dates.', schema({'record': prop('object')}, ['record'])),
+ ('records_status', 'Reconcile linked records with reminder dates and read the bounded managed timeline summary.', schema()),
  ('health', 'Check Core API connectivity and interrupted deployment recovery status.', schema()),
  ('automations', 'Find live automations and their trace item IDs. Filter by name or entity ID.',
   schema({'query': prop()})),
@@ -51,7 +52,7 @@ DEFINITIONS = [
   schema({'deployment_id': prop(), 'reload_domains': RELOAD}, ['deployment_id'])),
 ]
 TOOLS = [{'name': 'ha_admin_' + name, 'description': desc, 'inputSchema': spec,
-          'annotations': {'readOnlyHint': name not in {'deploy_prepare', 'deploy_apply', 'deploy_rollback', 'records_sync', 'records_status', 'records_ack'},
+          'annotations': {'readOnlyHint': name not in {'deploy_prepare', 'deploy_apply', 'deploy_rollback', 'records_sync', 'records_status', 'records_ack', 'records_frontend'},
                           'destructiveHint': name in {'deploy_apply', 'deploy_rollback'},
                           'openWorldHint': False}}
          for name, desc, spec in DEFINITIONS]

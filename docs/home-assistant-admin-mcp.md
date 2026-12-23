@@ -1,5 +1,19 @@
 # Home Assistant administrative MCP
 
+## Record projection finalization · December 23, 2026
+
+`records_frontend` reads only the fixed Notes module resource and the dedicated
+property-tax notification helper. Optional version/reload requests require the
+observed resource URL and exact reviewed frontend/helper file hashes. It uses
+HA's supported resource WebSocket API and `input_text.reload`; it cannot accept
+an arbitrary resource URL, entity or service, and never edits raw `.storage`.
+The current app is 0.2.7. A previously loaded tool catalog can use the documented
+CLI (`--call records_frontend --args-file <private request>`) until its normal
+refresh. `records_status` now also returns only IDs, dates and states from the
+managed timeline families, so data verification remains possible when Safari's
+HTTP path stalls. Native Eames adoption and actual browser rendering are separate
+checks. See [the living-record contract](house-records-handoff.md).
+
 ## Required lighting onboarding workflow
 
 For every new or replaced household light, follow the canonical

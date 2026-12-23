@@ -25,13 +25,13 @@
     {
       "category": "uncategorized",
       "db_rows": null,
-      "entities": 476,
+      "entities": 477,
       "high_stateful_need": 0,
       "live_attr_bytes": null,
       "low_stateful_need": 0,
       "medium_stateful_need": 0,
-      "recorded_candidates": 414,
-      "unknown_stateful_need": 414
+      "recorded_candidates": 415,
+      "unknown_stateful_need": 415
     },
     {
       "category": "derived_summary_or_dashboard_state",
@@ -214,13 +214,13 @@
     {
       "db_rows": null,
       "domain": "input_text",
-      "entities": 31,
+      "entities": 32,
       "high_stateful_need": 5,
       "live_attr_bytes": null,
       "low_stateful_need": 4,
       "medium_stateful_need": 0,
-      "recorded_candidates": 31,
-      "unknown_stateful_need": 22
+      "recorded_candidates": 32,
+      "unknown_stateful_need": 23
     },
     {
       "db_rows": null,
@@ -24611,6 +24611,31 @@
       "entity_id": "input_text.nwp_parking_pass_replaced_expiration_date",
       "exclude_match": "",
       "friendly_name": "NWP Parking Pass Replaced Expiration Date",
+      "hidden_by": "",
+      "live_age_seconds": null,
+      "live_attr_bytes": null,
+      "live_last_reported": null,
+      "platform": "input_text",
+      "reason": "No specific Recorder policy has been assigned yet.",
+      "recommendation": "review",
+      "recorder_status": "recorded_candidate",
+      "retention_days": 30,
+      "role": "control",
+      "stateful_need": "unknown",
+      "unit": ""
+    },
+    {
+      "area": "",
+      "availability": "not_enriched",
+      "category": "uncategorized",
+      "db": null,
+      "device_class": "",
+      "disabled_by": "",
+      "domain": "input_text",
+      "entity_category": "",
+      "entity_id": "input_text.property_tax_last_notified_dates",
+      "exclude_match": "",
+      "friendly_name": "Property Tax Last Notified Dates",
       "hidden_by": "",
       "live_age_seconds": null,
       "live_attr_bytes": null,
@@ -66375,7 +66400,7 @@
       "unit": ""
     }
   ],
-  "generated_at": "2026-12-23T17:06:33+00:00",
+  "generated_at": "2026-12-23T19:52:20+00:00",
   "integrations": [
     {
       "db_rows": null,
@@ -66522,14 +66547,14 @@
     },
     {
       "db_rows": null,
-      "entities": 31,
+      "entities": 32,
       "high_stateful_need": 5,
       "live_attr_bytes": null,
       "low_stateful_need": 4,
       "medium_stateful_need": 0,
       "platform": "input_text",
-      "recorded_candidates": 31,
-      "unknown_stateful_need": 22
+      "recorded_candidates": 32,
+      "unknown_stateful_need": 23
     },
     {
       "db_rows": null,
@@ -67110,29 +67135,29 @@
       "operational_state_history": 422,
       "physical_timeseries": 97,
       "signal_quality_diagnostic": 2,
-      "uncategorized": 414
+      "uncategorized": 415
     },
     "db": {
       "available": false
     },
     "disabled_count": 357,
-    "entity_count": 2635,
+    "entity_count": 2636,
     "excluded_by_config_count": 664,
     "recommendation_counts": {
       "keep": 433,
       "keep_or_shorten_by_dashboard_need": 97,
-      "review": 414,
+      "review": 415,
       "review_current_only": 158,
       "review_selectively": 494,
       "review_short_or_current_only": 18
     },
-    "recorded_candidate_count": 1614,
+    "recorded_candidate_count": 1615,
     "retention_days": 30,
     "stateful_need_counts": {
       "high": 530,
       "low": 176,
       "medium": 494,
-      "unknown": 414
+      "unknown": 415
     }
   }
 }

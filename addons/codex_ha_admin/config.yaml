@@ -1,5 +1,5 @@
 name: Codex HA Admin
-version: "0.2.1"
+version: "0.2.7"
 slug: codex_ha_admin
 description: Scoped diagnostics and verified configuration deployment over a local Unix socket.
 arch: [amd64, aarch64]

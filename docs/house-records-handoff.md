@@ -1,24 +1,42 @@
 # Notes from the desk and the Eames handoff
 
 House Manager owns source documents, attributed owner answers and service facts.
+Estate/Insurance owns entity filing and payment status.
 Home Assistant owns the implemented reminder dates and home behavior. Notes from the desk
 is a compact projection of those records, with a verified or pending outcome.
 
-## Coverage gap: Estate compliance
+## A living record
 
-The current hook covers House Manager filings, not every record Eames maintains.
-Estate/Insurance owns LLC filing and payment status. Its completed Wyoming 2027
-cycle has no adapter into HA's separate paid-cycle helper; live Notes from the
-desk still showed that cycle open on December 23. See the
-[diagnosis](audit-history/2026-12-23-wyoming-record-reminder-divergence.md).
-The verified successor deadline is January 1, 2028. This is an unresolved
-integration gap, not a new payment requirement. A future reconciliation must
-preserve the explicit completed cycle, source date and attribution; the ordinary
-Paid action records the current time and is not a source-date import.
+Trevor confirmed this model December 23: updates in his Eames conversation are
+saved in the owning record and reflected in linked reminders without a second
+HA completion tap. The [Wyoming diagnosis](audit-history/2026-12-23-wyoming-record-reminder-divergence.md)
+identified the old gap. Its completed 2027 cycle is now reconciled using the
+December 15 source date, with the January 1, 2028 successor checked live.
+
+| Record owner / family | Implemented follow-through |
+| --- | --- |
+| House · piano / dryer vent | Reviewed service date and existing annual cadence; fixed helper targets |
+| Estate · Wyoming report / Delaware tax | Explicit completed due-year, original completion date when known, checked successor; no current-cycle Paid replay |
+| Estate · New York statement | Source-backed 2027 completion updates only its dated helper |
+| House · property taxes | Exact installment status, action window and checked deadline from the maintained export in the same property-tax record; matching paid installments suppress both row and push |
+| Reviewed dated tasks | Fixed 2027 Northwest review and garden-planning completion targets; no renewal, cancellation or financial action |
+| House / Estate · other records | Reviewed display projections; changed linked source without a revised projection becomes visibly pending |
+
+An attributed owner report can stop duplicate annual demands while remaining
+marked as awaiting evidence. A date is never invented when the report supplies
+none. Document-backed, date-only completion uses midnight only as HA storage
+precision and is explicitly labeled date-only. Missing/unavailable helpers,
+conflicting dates, older cycles and unexpected successors require review.
+
+Unmapped legacy reminders (including personal document expirations, parking,
+some Robison/wine tasks) retain their existing behavior. They are not silently
+certified as source-linked. Live safety/environment states and directly observed
+routine care remain HA-owned. Adding a mapping requires reviewed source meaning
+and an explicit bounded target, rather than arbitrary service fields.
 
 ## Filing to reminder
 
-The existing local `runtime/project_records/intake.py` completion path in Ames
+The existing local `runtime/project_records/intake.py` House/Estate completion path in Ames
 commits the canonical filing, releases its worker lock, then invokes
 `house_sync.py`. Repeating completion also resumes an interrupted reminder sync.
 HA failure does not undo a completed filing. Stop and the existing exact-scope
@@ -33,15 +51,19 @@ Unavailable helpers, contradictory cadence, unexpected derived dates and failed
 delivery remain pending or need review. A corrected earlier date needs deliberate
 reconciliation rather than silently overriding the stale-date guard.
 
-The receiver supports only `piano_tuning`, `dryer_vent_cleaning`, and a display-only
-`record` type. The first two map to fixed maintenance date helpers and existing
-365-day due calculations. Records cannot supply arbitrary entities, actions,
+The receiver supports `piano_tuning`, `dryer_vent_cleaning`, `annual_cycle`,
+`dated_completion`, `tax_cycle`, and a display-only `record` type. Maintenance
+uses fixed helpers and existing 365-day due calculations. Annual completions
+are derived directly from Estate's structured register; filing-service invoices
+and registered-agent renewals are kept separate. Tax-cycle exports live inside
+House's authoritative property-tax record, preserving checked dates and exact
+installments. Records cannot supply arbitrary entities, actions,
 URLs, paths or financial operations. A paid receipt does not authorize payment,
 and payment does not establish permit issuance or warranty activation.
 
 For other records, the filing task may supply up to three reviewed `house_notes`
 projections in its normal completion request. Each names a `record_path` included
-in that same verified canonical manifest. The helper binds the projection to its
+in that same verified canonical manifest in its owning House/Estate project. The helper binds the projection to its
 source hash and computes the revision. Example shape:
 
 ```json
@@ -65,6 +87,22 @@ extracted from a vendor document. If a later filing changes a linked canonical
 record without providing a revised projection, its old summary is replaced with
 a visible request for reconciliation. An unmapped filing reports `not_mapped`;
 it must not be described as a reminder update.
+
+For maintenance of already filed records, the foreground commands
+`house_sync.py --reconcile-estate` and `house_sync.py --reconcile-taxes` read the
+same canonical snapshots and reuse their revisions. These are review hooks,
+not mailbox discovery or a new Mac schedule. Normal Eames conversation answers
+must first be attributed and reconciled into the owning record; an unreconciled
+answer alone cannot claim HA delivery. The legacy `house_reminder_sync` result
+key remains compatible and distinguishes delivered waiting records from completed
+work. No live native Eames-initiated run of these new adapters has been witnessed.
+
+Property-tax pushes use a restored three-slot day-stamp helper and a queued
+sender. A successful send is stamped afterward; malformed/unavailable stamp
+state stops that send rather than bypassing deduplication. Existing reminder
+cadence is preserved. Matching source-backed installments use their actual checked
+date and payment status; future unmatched cycles retain the existing estimate
+until a new bill/source is reconciled.
 
 ## Home Assistant actions back to House
 
@@ -98,9 +136,12 @@ own Ames journal. The card compares verified maintenance records with the live
 helper and due sensor so a later manual change cannot keep showing “checked.”
 This is a check of specific records, not a continuous connection heartbeat.
 
-The admin app adds four bounded operations over its existing authenticated SSH
+The admin app provides bounded operations over its existing authenticated SSH
 and local Unix socket: `records_sync`, `records_status`, `records_actions`, and
-`records_ack`. There is no new listener, credential, permission, generic API
+`records_ack`, plus `records_frontend` for the fixed Notes resource and notification
+helper. That finalization operation requires the exact deployed file hashes and
+observed resource URL before changing its cache version or reloading input text.
+It uses supported HA APIs and never edits raw `.storage`. There is no new listener, credential, permission, generic API
 proxy or device caller. The documented CLI exposes these operations immediately;
 a previously loaded MCP tool catalog may require its normal reload to list them.
 

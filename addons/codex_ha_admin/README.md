@@ -26,8 +26,11 @@ host networking, disabled protection mode, or an exposed listening port.
 - Allowlisted YAML/frontend file reads with exact source hashes.
 - Home Assistant's actual configuration check.
 - Prepare, apply, and rollback deployment plans.
-- Source-bound House record projections and fixed piano/dryer-vent date adapters.
+- Source-bound House/Estate projections, fixed maintenance and completed-cycle adapters,
+  and exact property-tax installment status/deadlines.
 - Bounded action-journal export and canonical receipt acknowledgments.
+- Fixed Notes resource version/readback and notification-helper reload, guarded
+  by the reviewed file hashes; no arbitrary resource URL or service target.
 
 The records operations are documented in `docs/house-records-handoff.md`.
 There are no arbitrary shell commands, arbitrary API endpoints, general device actions,

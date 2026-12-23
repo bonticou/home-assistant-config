@@ -1,0 +1,4 @@
+# Restored day stamps for the three installments; no initial value resets them.
+name: Property Tax Last Notified Dates
+max: 255
+icon: mdi:calendar-check-outline

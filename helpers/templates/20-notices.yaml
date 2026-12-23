@@ -809,7 +809,11 @@
                   {% set last_day = first_next_month - timedelta(days=1) %}
                   {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
                   {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
-                  {% set paid = tax.paid not in ['unknown', 'unavailable', 'none', ''] and tax.paid[:10] >= bill %}
+                  {% set linked = state_attr('sensor.house_records', 'records') | default([], true) | selectattr('id', 'eq', tax.id ~ '-' ~ tax_year) | selectattr('kind', 'eq', 'tax_cycle') | selectattr('sync_state', 'in', ['recorded', 'waiting']) | list %}
+                  {% set source = linked[0] if linked else {} %}
+                  {% set due = source.due_on if linked else due %}
+                  {% set bill = source.opens_on if linked else bill %}
+                  {% set paid = source.cycle_state in ['paid', 'reported_paid'] if linked else (tax.paid not in ['unknown', 'unavailable', 'none', ''] and tax.paid[:10] >= bill) %}
                   {% set active = today >= bill %}
                   {% if not paid and (active or (due >= today and due <= horizon)) %}
                     {% set ns.items = ns.items + [{
@@ -827,10 +831,11 @@
                       'show_in_upcoming': true,
                       'basis_date': bill,
                       'basis_prefix': 'bill opens',
-                      'narrative': 'Property tax reminder remains open until marked paid.',
+                      'narrative': source.summary if linked else 'Property tax reminder remains open until marked paid.',
+                      'details': {'summary': source.summary, 'facts': source.facts, 'after_action': 'Tell Eames when this installment is paid. Its owning record and this reminder are reconciled together.', 'tracking': 'A payment confirmation closes only this installment.'} if linked else {},
                       'url': tax.url,
                       'entity_id': 'input_boolean.tax_reminders_enabled',
-                      'actions': ([{'label': 'Paid', 'service': 'script.property_tax_mark_paid', 'confirm': true, 'data': {'tax_type': tax.tax_type, 'bill_month': tax.bill_month, 'due_date': due}}] if active else [])
+                      'actions': ([{'label': 'Paid', 'service': 'script.property_tax_mark_paid', 'confirm': true, 'data': {'tax_type': tax.tax_type, 'bill_month': tax.bill_month, 'due_date': due}}] if active and not linked else [])
                     }] %}
                   {% endif %}
                 {% endfor %}

@@ -5,13 +5,18 @@
         device_class: date
         icon: mdi:school-outline
         state: >
-          {% set first_next_month = strptime(now().year ~ '-02-01', '%Y-%m-%d') %}
-          {% set last_day = first_next_month - timedelta(days=1) %}
-          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% set linked = state_attr('sensor.house_records', 'records') | default([], true) | selectattr('id', 'eq', 'school-tax-jan-' ~ now().year) | selectattr('kind', 'eq', 'tax_cycle') | selectattr('sync_state', 'in', ['recorded', 'waiting']) | list %}
+          {% if linked %}
+            {{ linked[0].due_on }}
+          {% else %}
+            {% set first_next_month = strptime(now().year ~ '-02-01', '%Y-%m-%d') %}
+            {% set last_day = first_next_month - timedelta(days=1) %}
+            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% endif %}
         attributes:
           bill_date: "{{ now().year }}-01-01"
-          rule: "Last weekday of January"
+          rule: "Linked source deadline; otherwise last-weekday estimate"
 
 - sensor:
       - name: "Town Tax Due Date"
@@ -19,13 +24,18 @@
         device_class: date
         icon: mdi:bank-outline
         state: >
-          {% set first_next_month = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
-          {% set last_day = first_next_month - timedelta(days=1) %}
-          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% set linked = state_attr('sensor.house_records', 'records') | default([], true) | selectattr('id', 'eq', 'town-tax-apr-' ~ now().year) | selectattr('kind', 'eq', 'tax_cycle') | selectattr('sync_state', 'in', ['recorded', 'waiting']) | list %}
+          {% if linked %}
+            {{ linked[0].due_on }}
+          {% else %}
+            {% set first_next_month = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
+            {% set last_day = first_next_month - timedelta(days=1) %}
+            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% endif %}
         attributes:
           bill_date: "{{ now().year }}-04-01"
-          rule: "Last weekday of April"
+          rule: "Linked source deadline; otherwise last-weekday estimate"
 
 - sensor:
       - name: "School Tax September Due Date"
@@ -33,13 +43,18 @@
         device_class: date
         icon: mdi:school-outline
         state: >
-          {% set first_next_month = strptime(now().year ~ '-10-01', '%Y-%m-%d') %}
-          {% set last_day = first_next_month - timedelta(days=1) %}
-          {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-          {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% set linked = state_attr('sensor.house_records', 'records') | default([], true) | selectattr('id', 'eq', 'school-tax-sep-' ~ now().year) | selectattr('kind', 'eq', 'tax_cycle') | selectattr('sync_state', 'in', ['recorded', 'waiting']) | list %}
+          {% if linked %}
+            {{ linked[0].due_on }}
+          {% else %}
+            {% set first_next_month = strptime(now().year ~ '-10-01', '%Y-%m-%d') %}
+            {% set last_day = first_next_month - timedelta(days=1) %}
+            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+          {% endif %}
         attributes:
           bill_date: "{{ now().year }}-09-01"
-          rule: "Last weekday of September"
+          rule: "Linked source deadline; otherwise last-weekday estimate"
 
 - sensor:
       - name: "Bonticou LLC DE Franchise Tax Due Date"

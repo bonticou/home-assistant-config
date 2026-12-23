@@ -46,6 +46,37 @@ class AdminTests(unittest.TestCase):
         (self.config / 'dashboards').symlink_to(self.root)
         with self.assertRaises(ValueError): admin.safe_path('dashboards/test.yaml')
 
+    def test_record_frontend_has_fixed_targets_and_checks_hashes_before_mutation(self):
+        module=self.config/'www/house-notices-card.js';module.parent.mkdir();module.write_text('reviewed module')
+        helper=self.config/'helpers/property_tax_last_notified_dates.yaml';helper.parent.mkdir();helper.write_text('max: 255\n')
+        resources=[{'id':'notes','url':'/local/house-notices-card.js?v=50','type':'module'},
+                   {'id':'other','url':'/local/other.js?v=1','type':'module'}]
+        messages=[]
+        def websocket(message):
+            messages.append(message)
+            if message['type'].endswith('/update'):
+                resources[0]['url']=message['url'];return resources[0]
+            return [dict(r) for r in resources]
+        def api(path,method='GET',body=None,**kwargs):
+            if method=='GET':return {'entity_id':'input_text.property_tax_last_notified_dates','state':'unknown','attributes':{'max':255}}
+            self.assertEqual(path,'core/api/services/input_text/reload')
+            return {}
+        args={'version':51,'expected_url':resources[0]['url'],'expected_js_sha256':admin.digest(module.read_bytes()),
+              'reload_helper':True,'expected_helper_sha256':admin.digest(helper.read_bytes())}
+        with patch.object(admin,'websocket_command',side_effect=websocket), patch.object(admin,'api',side_effect=api):
+            with self.assertRaises(ValueError):admin.records_frontend(dict(args,expected_js_sha256='bad'))
+            self.assertFalse(any(m['type'].endswith('/update') for m in messages))
+            result=admin.records_frontend(args)
+            self.assertEqual(result['resource_url'],'/local/house-notices-card.js?v=51')
+            self.assertEqual(resources[1]['url'],'/local/other.js?v=1')
+            module.unlink()
+            with self.assertRaises(ValueError):
+                admin.records_frontend({'version':52,'expected_url':resources[0]['url']})
+            helper.unlink()
+            with self.assertRaises(ValueError):
+                admin.records_frontend({'reload_helper':True})
+            with self.assertRaises(ValueError):admin.records_frontend({'url':'https://untrusted.invalid/code.js'})
+
     def test_prepare_does_not_write_and_checks_drift_and_yaml(self):
         plan = self.plan()
         self.assertEqual(self.file.read_bytes(), self.before)
@@ -118,7 +149,7 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(result['result']['protocolVersion'], '2025-06-18')
         self.assertIsNone(client.handle({'method': 'notifications/initialized'}))
         tools = client.handle({'id': 2, 'method': 'tools/list'})['result']['tools']
-        self.assertEqual(len(tools), 14)
+        self.assertEqual(len(tools), 15)
         redacted = admin.redact({'access_token': 'secret', 'log': 'Authorization: Bearer abc.xyz'})
         self.assertNotIn('secret', json.dumps(redacted))
         self.assertNotIn('abc.xyz', json.dumps(redacted))

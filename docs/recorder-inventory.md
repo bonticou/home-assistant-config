@@ -7,8 +7,8 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 | Thing | Count |
 | --- | --- |
 | Configured retention | 30 days |
-| Entities reviewed | 2635 |
-| Recorder candidates | 1614 |
+| Entities reviewed | 2636 |
+| Recorder candidates | 1615 |
 | Excluded by Recorder config | 664 |
 | Disabled in registry | 357 |
 | Low stateful-need candidates | 176 |
@@ -40,8 +40,10 @@ copy; row counts and frequency remain unmeasured.
 
 The event-driven `sensor.house_records` contains a bounded current-record view.
 Its durable revision and delivery evidence live outside Recorder. It updates on
-filing or explicit reconciliation, not a new polling timer. Recording policy is
-unchanged; database row counts remain unmeasured.
+House/Estate filing or explicit reconciliation, not a new polling timer. It now
+includes annual filing cycles and source-backed property-tax installments. A
+restored text helper stores three daily property-tax send stamps. Recording
+policy is unchanged; database row counts remain unmeasured.
 
 ## Current Recorder Config
 
@@ -63,7 +65,7 @@ unchanged; database row counts remain unmeasured.
 | signal_quality_diagnostic | 2 | 2 | 0 | 0 |  |  |
 | event_or_safety_history | 433 | 0 | 0 | 433 |  |  |
 | operational_state_history | 422 | 0 | 422 | 0 |  |  |
-| uncategorized | 414 | 0 | 0 | 0 |  |  |
+| uncategorized | 415 | 0 | 0 | 0 |  |  |
 | physical_timeseries | 97 | 0 | 0 | 97 |  |  |
 | infrastructure_or_camera_misc | 72 | 0 | 72 | 0 |  |  |
 
@@ -80,7 +82,7 @@ unchanged; database row counts remain unmeasured.
 | device_tracker | 74 | 0 | 74 | 0 | 0 |  |
 | input_boolean | 46 | 2 | 0 | 8 | 36 |  |
 | light | 42 | 0 | 3 | 2 | 37 |  |
-| input_text | 31 | 4 | 0 | 5 | 22 |  |
+| input_text | 32 | 4 | 0 | 5 | 23 |  |
 | valve | 30 | 0 | 0 | 30 | 0 |  |
 | media_player | 27 | 0 | 27 | 0 | 0 |  |
 | input_number | 22 | 0 | 0 | 4 | 18 |  |

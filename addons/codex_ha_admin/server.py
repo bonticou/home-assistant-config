@@ -169,6 +169,68 @@ def reload_domains(domains):
     return results
 
 
+def records_frontend(args):
+    """Finish this record UI deployment through fixed, supported HA APIs.
+
+    No supplied URL, service, entity or storage path can be executed. Optional
+    mutations require exact deployed file hashes and the observed resource URL.
+    """
+    if set(args) - {'version', 'expected_url', 'expected_js_sha256', 'reload_helper', 'expected_helper_sha256'}:
+        raise ValueError('Unsupported record frontend fields')
+    base = '/local/house-notices-card.js'
+    resources = websocket_command({'type':'lovelace/resources/list'})
+    matches = [r for r in resources if r.get('url', '').split('?', 1)[0] == base]
+    if len(matches) != 1 or matches[0].get('type') != 'module':
+        raise ValueError('Expected one existing Notes module resource')
+    old = matches[0]
+    version = args.get('version')
+    if version is not None:
+        if type(version) is not int or not 1 <= version <= 999999:
+            raise ValueError('Invalid resource version')
+        if args.get('expected_url') != old['url']:
+            raise ValueError('Notes resource changed; read back before updating')
+        if (not re.fullmatch(r'[a-f0-9]{64}', str(args.get('expected_js_sha256', '')))
+                or digest(read_bytes(safe_path('www/house-notices-card.js'))) != args['expected_js_sha256']):
+            raise ValueError('Notes module differs from the reviewed deployment')
+    if 'reload_helper' in args and type(args['reload_helper']) is not bool:
+        raise ValueError('Invalid helper reload flag')
+    if args.get('reload_helper'):
+        if (not re.fullmatch(r'[a-f0-9]{64}', str(args.get('expected_helper_sha256', '')))
+                or digest(read_bytes(safe_path('helpers/property_tax_last_notified_dates.yaml'))) != args['expected_helper_sha256']):
+            raise ValueError('Notification helper differs from the reviewed deployment')
+    result = {'resource_url':old['url'], 'resource_changed':False}
+    if version is not None or args.get('reload_helper'):
+        config_check()
+        journal = DATA.parent / 'record-frontend' / (uuid.uuid4().hex + '.json')
+        intent = {'before_url':old['url'], 'arguments':args, 'state':'pending'}
+        atomic_write(journal, json.dumps(intent).encode(), 0o600)
+        if args.get('reload_helper'):
+            api('core/api/services/input_text/reload', 'POST', {}, timeout=90)
+            result['helper_reload'] = 'completed'
+        if version is not None:
+            new_url = base + '?v=' + str(version)
+            if old['url'] != new_url:
+                websocket_command({'type':'lovelace/resources/update', 'resource_id':old['id'],
+                                   'url':new_url, 'res_type':'module'})
+            observed = websocket_command({'type':'lovelace/resources/list'})
+            if not any(r.get('id') == old['id'] and r.get('url') == new_url for r in observed):
+                raise ValueError('Notes resource update needs reconciliation')
+            result.update(resource_url=new_url, resource_changed=old['url'] != new_url)
+    try:
+        helper = api('core/api/states/input_text.property_tax_last_notified_dates')
+    except ValueError as exc:
+        if 'HTTP 404' not in str(exc):
+            raise
+        helper = {'entity_id':'input_text.property_tax_last_notified_dates', 'state':'not_loaded'}
+    if args.get('reload_helper') and helper.get('attributes', {}).get('max') != 255:
+        raise ValueError('Notification helper load is not verified')
+    result['notification_helper'] = {k:helper.get(k) for k in ('entity_id', 'state', 'attributes')}
+    if version is not None or args.get('reload_helper'):
+        intent.update(state='verified', result=result)
+        atomic_write(journal, json.dumps(intent).encode(), 0o600)
+    return result
+
+
 def pending_recovery():
     if not DATA.exists():
         return []
@@ -303,6 +365,8 @@ def rollback(plan_id, domains):
 
 
 def dispatch(operation, args):
+    if operation == 'records_frontend':
+        return records_frontend(args)
     if operation == 'health':
         core = api('core/info')['data']
         api_config = api('core/api/config')
