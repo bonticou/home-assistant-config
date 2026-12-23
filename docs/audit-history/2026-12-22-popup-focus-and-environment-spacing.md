@@ -56,3 +56,19 @@ lights and security controls were not exercised.
 Recovery: use the guarded deployment rollback only after checking later drift,
 then advance affected resource versions again. Preserve concurrent thermostat
 changes and the user's current display decisions.
+
+## Vacation status line spacing follow-up
+
+Trevor requested the same small gap above Vacation as above Indoor conditions.
+The Casey/status-button stack explicitly suppressed its inter-card gap, while
+the Home systems stack retained the standard gap. Changed only that status
+stack's gap from 0 to 8 px, preserving the compact line itself and its actions.
+This follows the shared visual guide's consistent rhythm and grouping rules.
+
+Both local and deployment dashboard YAML parsed successfully. Deployment
+`4a725ca727bc4e65bb5028f00dac391e` applied the single-line change from the exact
+live baseline with valid configuration, no reload and no restart. Independent
+live readback matched the prepared hash. Safari inspection compared both status
+lines in the narrow layout and confirmed the matching small gap. Normal zoom
+was restored and the temporary review window closed. Physical iPhone rendering
+was not checked; unrelated repository and live changes were preserved.

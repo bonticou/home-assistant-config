@@ -915,7 +915,7 @@ views:
       - type: vertical-stack
         card_mod:
           style: |
-            :host { --vertical-stack-card-gap: 0px; }
+            :host { --vertical-stack-card-gap: 8px; }
         cards:
           - type: custom:mushroom-chips-card
             alignment: left
