@@ -280,3 +280,26 @@ scarce-emphasis rules while retaining Trevor's requested date containers.
 All three renderings and carousel navigation were checked in Safari, including
 the longer metadata lines; JavaScript syntax and markup checks passed. No live
 date styling was changed and no physical phone verification was performed.
+
+## Month-band calendar dates selected and deployed
+
+Trevor selected option 3, Month band. Applied the selected 42-by-46 px treatment
+to the existing shared date markers in Coming up and Further ahead: a muted
+warm month strip above a larger sans-serif day, a fine border and 2 px corners.
+Kept the existing row spacing and typography, widening only the date column
+from 37 to 42 px. The shared visual guide's consistent alignment and scarce
+emphasis principles inform the design; the dimensions are the approved preview's
+implementation choices. Dates, ordering, source bindings and actions are unchanged.
+
+Reconciled against the newer living-record frontend before editing. Deployment
+`4867dde894744557bd38a0cfcc5812d9` changed only the frontend date treatment and
+its resource reference. JavaScript syntax, YAML parsing and whitespace checks
+passed; live configuration validation and independent hash readbacks passed.
+No reload or restart was required. Updated the active Notes resource to v56
+through the supported, hash-guarded admin operation.
+
+Fresh live Safari confirmed the month/day styling in Coming up and Further ahead
+at two narrow layouts, including roughly 384 CSS px, single- and double-digit
+days, month changes and long metadata wrapping. Opening and closing an existing
+dated item's details still worked. Restored normal zoom and closed only the
+temporary review window. Physical iPhone verification remains unperformed.

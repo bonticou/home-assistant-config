@@ -921,11 +921,12 @@ class HouseNoticesCard extends HTMLElement {
         .section-count { font-size:11px; }
         .rows { padding:0; }
         .row.compact { display:grid; grid-template-columns:minmax(0,1fr) 14px; gap:12px; padding:14px 0; width:100%; border:0; border-bottom:1px solid rgba(148,163,184,.1); border-radius:0; background:none; text-align:left; color:var(--primary-text-color); min-height:66px; }
-        .row.compact.dated { grid-template-columns:37px minmax(0,1fr) 14px; gap:13px; }
+        .row.compact.dated { grid-template-columns:42px minmax(0,1fr) 14px; gap:13px; }
         .row.compact .title { display:block; font-size:16px; font-weight:450; line-height:1.4; }
         .row.compact .meta { display:block; color:var(--notice-muted); font-size:13px; line-height:1.5; margin-top:4px; }
-        .date-mark { align-self:start; font-size:20px; line-height:1.15; font-variant-numeric:tabular-nums; color:var(--secondary-text-color); }
-        .date-mark small { display:block; font-size:9px; letter-spacing:.07em; margin-top:4px; }
+        .date-mark { align-self:start; display:flex; flex-direction:column; width:42px; height:46px; box-sizing:border-box; border:1px solid #3a4651; border-radius:2px; overflow:hidden; font-variant-numeric:tabular-nums; color:var(--primary-text-color); }
+        .date-mark small { display:block; width:100%; font-size:9px; line-height:15px; font-weight:500; letter-spacing:.09em; text-align:center; background:#252a2d; color:#d7c29d; border-bottom:1px solid #3a4651; }
+        .date-day { display:grid; place-items:center; flex:1; width:100%; font-size:21px; line-height:23px; font-weight:400; letter-spacing:-.035em; }
         .calendar-link { display:flex; justify-content:space-between; gap:12px; width:100%; min-height:48px; padding:14px 0; background:none; border:0; border-top:1px solid var(--notice-line); color:var(--primary-text-color); font-size:14px; text-align:left; margin:0 0 18px; }
         .calendar-link>span:last-child { color:var(--notice-muted); font-size:12px; }
         .plain-link { background:none; border:0; color:var(--secondary-text-color); min-height:44px; padding:8px 0; font-size:14px; text-align:left; }
@@ -1090,7 +1091,7 @@ class HouseNoticesCard extends HTMLElement {
   renderItem(item, opts = {}) {
     const date = this.parseDate(item.date);
     const dated = opts.upcoming && date;
-    const mark = dated ? `<span class="date-mark">${date.getDate()}<small>${this.escape(new Intl.DateTimeFormat(undefined, {month:"short"}).format(date).toUpperCase())}</small></span>` : "";
+    const mark = dated ? `<span class="date-mark"><small>${this.escape(new Intl.DateTimeFormat(undefined, {month:"short"}).format(date).toUpperCase())}</small><span class="date-day">${date.getDate()}</span></span>` : "";
     const context = item.record_summary || (opts.attention && item.state === "active" ? item.narrative : this.metaLine(item, opts));
     return `<button class="row compact ${dated ? "dated" : ""}" data-detail-for="${this.escapeAttr(item.id)}">${mark}<span class="copy"><span class="title">${this.escape(item.title.replace(/Primary Bedroom|Bedroom/g,"Master"))}</span><span class="meta">${this.escape((context || "").replace(/Primary Bedroom|Bedroom/g,"Master"))}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
   }
