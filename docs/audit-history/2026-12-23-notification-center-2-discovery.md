@@ -162,3 +162,61 @@ calendars stay distinguishable. Use real iPhone rendering/touch verification.
 Read-only research complete for this initial design brief. No live files,
 helpers, automations, reminder dates, payments, records facts or schedules changed.
 The next artifact should be a source-aware prototype, not a cosmetic reskin.
+
+## Continued design — conversation as an entry point
+
+Trevor endorsed continued discovery/prototyping and explained that many updates
+arrive by texting Eames or sending a record. Treat that as a primary interaction,
+not an add-on upload button. Preserve these two symmetric paths:
+
+- From a reminder: open its context, Tell Eames, supply a short update or source.
+- From the existing Eames conversation: send a record naturally; reconcile it to
+  the existing item/cycle, file it, then update the derived reminder without a
+  second user completion tap.
+
+A contextual handoff needs stable item/cycle identity, canonical owner/reference,
+source revision and last verified context, user's exact words and source attachment
+references. Carry minimal relevant context, not whole household records. Preserve
+source bytes, provenance, review requirements and current task identity. Don't
+ask Trevor to choose a repository or remember which project owns a bill.
+
+Proposed user-visible progression: draft / sent / needs clarification / recorded.
+A delivery acknowledgment alone must not produce recorded, paid or complete.
+A saved record can still leave a step waiting: alarm payment versus issuance,
+water-heater packet delivery versus manufacturer activation, installed carpet
+versus inspection/payment posting. Keep acknowledgment information within item
+history; avoid a new noisy global receipt feed. A generic 'Tell Eames something'
+entry should accept a new issue without forcing a premature category selection.
+Simple recurring chores retain direct canonical completion where appropriate.
+
+Read current Eames capability register, intake contract and Dot bridge. Official
+[computer/app guidance](https://learn.chatgpt.com/docs/dots/computers-and-apps)
+and [task/context guidance](https://learn.chatgpt.com/docs/dots/tasks-and-memory)
+confirm separation of messaging, connected-computer access and selected task
+context. Neither those pages nor checked project evidence establishes a supported
+HA phone deep link carrying an item/attachment to Eames, or a returned completion
+acknowledgment to HA. No direct outbound messaging or attachment API was qualified
+here. No test message sent, no new transport, recurring job or automatic intake
+activated. The first bridge qualification must use one explicit real item and
+verify exact destination/context, source receipt, canonical filing, HA readback,
+replay/idempotency and offline recovery. A copy/share draft is an interim option,
+not equivalent to a verified one-tap conversation route.
+
+Created an in-conversation interactive design study with an abbreviated attention
+view, waiting examples, look-ahead view, contextual record/history, and Tell Eames
+draft composer. It uses recorded examples, not live states. The draft can be
+previewed/copied only; it never sends, marks done, uploads or mutates the house.
+The theme retains navy, warm restrained accents and existing serif/sans roles.
+Butterick's [headings](https://practicaltypography.com/headings.html) and
+[spacing](https://practicaltypography.com/space-above-and-below.html) were read:
+use fewer heading levels and grouping space rather than repeated card borders,
+pills and emoji discs. This informs structure; it is not expert endorsement of
+these exact measurements. Existing project font roles remain controlling.
+
+Validation: literal fragment readback, inline JS syntax, eight example identities,
+no network/HA mutation calls and standalone wrapper generation passed. In-app
+browser creation failed with 'Browser is not available: iab'; visual rendering,
+phone-width layout and touch interaction remain unverified. No claim of rendered
+QA or working Eames integration. Preview server stopped after the failed check.
+The prototype lives in this conversation's visualization directory and is not a
+new live dashboard, canonical record store or deployed asset.
