@@ -1,0 +1,164 @@
+# Notification Center 2.0 — discovery and proposed direction
+
+## Request and recommendation
+
+Trevor supplied four phone screenshots and asked for a deep understanding of the
+page's purpose, sources and House Manager relationship before redesign. This is
+a discovery/design brief, not approval or implementation of revised reminder
+rules, sync, payments, vendor contact or a new dashboard.
+
+Recommendation: make the page a concise household action view. Answer what needs
+attention now, what can be handled soon, what is waiting on someone else, and
+where the supporting record lives. Preserve a full future timeline behind an
+intentional expansion. Separate operational warnings from maintenance/admin work
+without forcing users into different apps to understand the next action.
+
+## Evidence and scope
+
+Read current project/shared instructions, operations map, visual guide, notice
+surface rules, July due-boundary audit, action-stamp ledger, current local code,
+and live admin readbacks of configuration.yaml, scripts.yaml and the notice card.
+Read House Manager's instructions, STATUS, README, command center, follow-up review,
+watchlist, piano record, garbage handoff and selected property-tax evidence.
+House Manager route is local-records with no specialist thread ID; this was direct
+source review, not a separate specialist opinion. No mailbox discovery performed.
+
+Live hashes at review:
+
+- configuration.yaml: c3dc74eb95415303c8c52782a932c5d456b35a067c5c40ac20bd09e119ec0437
+- scripts.yaml: e93518910633b3b5396700e63194495135438c2cb86d9e9b631241d30b46e895
+- www/house-notices-card.js: 86b74bd8c89bea61aa5ea41fda77220361bbc57509a0fb63672bc614213c0f98
+
+These are file readbacks, not a fresh entity-state/trace audit. Screenshots supply
+observed phone output. No full financial/legal deadline revalidation, live outbox
+count, receiver acknowledgment, or rendered 2.0 prototype was performed.
+
+## Current architecture
+
+HA sensor inputs, date helpers and Jinja rules assemble house_notice_timeline.
+The card reads its items, sorts by date, filters attention and a 365-day Upcoming
+window, and renders actions pointing to canonical scripts. It also reads the
+14-day house_notice_history event feed. That feed excludes routine completion
+and snooze receipts unless explicitly opted in; empty Recent is not evidence
+that the house had no events or that every notification was delivered.
+
+| Family | Current source | Appropriate owner / treatment |
+| --- | --- | --- |
+| Water, Ting, away security, environment, batteries, wine conditions | HA sensors and alert logic | HA owns current operational condition; selected sustained issues may become reviewed House Manager follow-ups |
+| Coffee, filters, cleaning | HA last-done helpers and recurrence; manuals/care evidence | Operational completion in HA; durable equipment/service context in House Manager |
+| Piano, dryer vent, Robison, wine warranty | Imported/documented facts plus HA date calculations | House Manager owns source/service facts; HA is a derived reminder view |
+| Garbage | Source-backed route/calendar handoff | Preserve actual exception dates and source coverage; don't extend a dated calendar by assumption |
+| Property taxes | HA annual formulas/helpers; separate House Manager bill/portal records | House Manager owns documented bill/payment evidence; Tax retains tax treatment |
+| LLC filings, passports, parking, renewals | HA helpers and individual deadline rules | Keep actual domain owner per item; don't move all personal/business facts into House Manager |
+| Recent | Recorded HA notice events | Useful history, not the canonical service ledger or complete delivery proof |
+
+House Manager already has selected active/waiting items and a sparse weekly
+review. Its command center is a view over category records, not another task DB.
+Do not clone all workstreams or historical next_action fields into HA, nor add a
+duplicate review schedule. Existing records intake remains independently scoped.
+
+## Findings ranked by effect on 2.0
+
+1. **Confirmed source divergence:** screenshot shows School tax January 2027 due
+   January 29. Live YAML calculates the last weekday, moving a Sunday backward.
+   House Manager's property-tax record preserves the printed January 31 date and
+   a December 20 portal check giving February 1. This is a conflict between a
+   computed HA date and source-backed recorded evidence, not a newly performed
+   portal/legal verification. Real deadline and an earlier personal target must
+   be separate fields. No deadline was changed during discovery.
+2. **Confirmed action-window mismatch:** live card's isAttentionItem accepts
+   active items or due items with date today/past. Row/expanded completion actions
+   use that same gate. The current project rule and operations map instead call
+   for open action windows, even before deadline. The July audit deliberately
+   installed the older behavior; the detail-surface guide still documents it.
+   Reconcile policy deliberately rather than blindly undoing the prior fix.
+3. **Completion is not proven reconciliation:** general ledger writes pending
+   events; documentation explicitly leaves later House Manager sync separate.
+   Eight generic stamp calls exist in live scripts. Property tax has a different
+   path: helper changes first, logging uses continue_on_error, then notification
+   clears. Thus a cleared reminder does not establish a saved canonical record.
+   Local tax logger searches older hyphenated House Manager paths (or an explicit
+   directory/environment override), falling back to an outbox. Runtime override,
+   live files, pending events and ingestion acknowledgments remain unverified.
+4. **Environment explanation lacks specificity:** live item aggregates room
+   labels and repeats them in details; its static after-action/tracking copy is
+   basement-humidity-specific even when only low temperatures are active. Its
+   date is now_stamp, not a durable episode start. Low-temperature templates use
+   a fixed below-60F condition for 45 minutes with 15-minute clearing delay;
+   those templates themselves do not account for occupancy/vacation targets.
+   This does not establish a false alert without current mode/setpoint evidence.
+   The Kitchen alert reads main_floor_temperature, whereas the redesigned room
+   view uses the dedicated kitchen source. Reconcile labels/source intent first.
+   User-visible Bedroom should become Master; keep entity IDs stable.
+5. **Some timeline entries are calendar hints, not tracked tasks:** Robison tune-up
+   is always upcoming and rolls its March date forward after passing; it points
+   at the price-check helper. Do not visually imply overdue/completed service
+   tracking that isn't present. Review the underlying lifecycle before redesign.
+6. **Visual cost exceeds information:** large emoji discs, pills on every row,
+   repeated dates/descriptions, nested expansion followed by another Details
+   action, generic Home destinations, and an empty Recent panel consume space.
+   Expanding Upcoming exposes the whole year at equal prominence. The user's
+   screenshots support this composition finding; no new phone QA was claimed.
+
+## Proposed product structure
+
+- **Now:** actionable operational exceptions with a specific location, measured
+  condition, duration and useful next action. Severity before calendar sorting.
+- **Next:** open work and near-term dates, grouped This week / This month. An
+  action's readiness and deadline remain separate. Keep a quiet year-view link.
+- **Waiting:** selected House Manager follow-ups with who/what is awaited and the
+  next evidence/check trigger. Paid, submitted, posted, installed and accepted
+  remain distinct; no generic Done that collapses those meanings.
+- **History:** a compact secondary entry for meaningful changes. No empty card
+  occupying the main view; routine receipts belong within the relevant item.
+
+These are proposed sections, not four equal boxed cards. Use understated rows,
+aligned dates, small selective icons/dots, short concrete titles and one line of
+useful context. A row opens its designed detail directly; mutation remains on a
+clearly labeled control with confirmation where appropriate. Preserve existing
+Baskerville/sans roles, Master naming and neutral/underline keyboard focus.
+Apply shared visual guide principles of information-first structure, scarce
+emphasis and grouping through space; retain previous checked source guidance.
+No new font selection or extra navigation tile is needed to solve this.
+
+## Proposed House Manager contract
+
+A selected reminder carries stable item ID, owning record/reference, source
+revision and verified-at date, cycle ID, real deadline, optional personal target,
+action-opens date, lifecycle state, next action and evidence requirements. UI
+copy is derived from these facts. Selected HA guardrails remain HA-owned.
+
+Source to HA: publish only reviewed, authorized reminder facts into the HA-owned
+implementation. Do not make House Manager generate HA code or mirror inventories.
+HA to source: durable completion event with event ID/cycle/action/actor/time and
+any evidence reference; acknowledge only after canonical reconciliation. Retry
+must be idempotent. An offline or failed receiver must not lose an action or
+claim it was filed. Owner-reported payment is not independently verified posting.
+Review is required before a sensor incident becomes a canonical project/task.
+This is a proposed bridge, not an already working automatic integration.
+
+## Implementation sequence and acceptance
+
+1. Build a bounded per-item ownership/lifecycle map and reconcile the identified
+   deadline, source and policy mismatches before altering rules.
+2. Prototype the main view plus one live exception, one recurring care item and
+   one source-backed deadline/waiting item. Include quiet, actionable, overdue,
+   snoozed, waiting, missing-source and offline states using labeled sample data.
+3. Implement presentation against the agreed data contract; migrate reminders
+   in small groups, preserving canonical actions, durable cycles and push rules.
+4. Qualify any record bridge separately; no background schedule is implied.
+
+Regression checks: future action window appears without changing due date;
+current-cycle completion does not hide next cycle; duplicate taps/replayed events
+are idempotent; record-write failure is visible and retryable; submission doesn't
+become posting; stale/unavailable readings don't become healthy; observed episode
+start remains stable; snooze doesn't disable safety monitoring; long titles,
+Master labels and accessible focus work on phone; expanded year remains available;
+existing tax/House Manager reviews aren't duplicated; valid and expired source
+calendars stay distinguishable. Use real iPhone rendering/touch verification.
+
+## Disposition
+
+Read-only research complete for this initial design brief. No live files,
+helpers, automations, reminder dates, payments, records facts or schedules changed.
+The next artifact should be a source-aware prototype, not a cosmetic reskin.
