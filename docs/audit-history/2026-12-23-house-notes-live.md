@@ -162,3 +162,22 @@ JavaScript syntax validation passed. Deployment
 no reload and no restart. Updated the active Resources entry to version 52 and
 visually verified the wave in both live Safari views. Closed only the review tab
 and restored the user's original tab. Record and reminder behavior is unchanged.
+
+## Heading placement follow-up
+
+Trevor reported that House notes was not in the same position as the Home
+greeting. The earlier change matched typography but retained the notice card's
+extra top margin and horizontal inset. Matched Home's 44 px title row, centered
+alignment and combined 8 px top / 4 px side inset, including the smaller-screen
+padding override. This applies the shared guide's consistent alignment rule;
+the dimensions come from the existing Home layout. Trevor also accepted keeping
+the name House notes after considering Estate manager and House journal.
+
+JavaScript syntax and whitespace checks passed. Deployment
+`3b6e150c6897480d968635f71cf56027` applied with valid configuration, no reload or
+restart, and matching independent live file hashes. Updated the active Resources
+entry to version 53. Compared both live headings by switching tabs in a narrow
+Safari window at two zoom levels; their baseline and left inset now match.
+This was browser verification, not a physical iPhone check. Restored normal
+zoom and closed the temporary review window, preserving the user's original
+window and tabs. Reminder behavior and the selected Hello artwork are unchanged.

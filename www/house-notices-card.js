@@ -889,7 +889,15 @@ class HouseNoticesCard extends HTMLElement {
           }
         }
         .wrap { gap: 0; padding: 6px 8px 24px; }
-        .page-head { margin: 10px 0 14px; }
+        /* Home uses a 44px row inside an 8px top / 4px side inset.
+           The wrap supplies the first 6px of that top inset. */
+        .page-head {
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 2px 0;
+          margin: 0 -4px 14px;
+        }
         /* Match the Home greeting's home_somm_heading typography. */
         .page-title {
           font: italic 400 clamp(27px, 8.6vw, 34px)/1.08 Baskerville, Georgia, serif;
@@ -945,7 +953,7 @@ class HouseNoticesCard extends HTMLElement {
 
         .sheet-close:focus,.sheet-close:focus-visible { outline:none; box-shadow:none; border-color:transparent; background:rgba(148,163,184,.12); }
         button:focus-visible { outline:none; background:rgba(148,163,184,.12); text-decoration:underline; text-underline-offset:4px; }
-        @media(max-width:360px) { .wrap{padding-inline:3px}.row.compact .title{font-size:15px}.row.compact .meta{font-size:12px} }
+        @media(max-width:360px) { .wrap{padding-inline:3px}.page-head{margin-inline:1px}.row.compact .title{font-size:15px}.row.compact .meta{font-size:12px} }
       </style>
       <div class="wrap">
         ${this.showTitle && this._page === "home" ? `
