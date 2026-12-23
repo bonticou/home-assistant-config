@@ -1,3 +1,5 @@
+import "./camera-viewer-card.js?v=4";
+
 const day = 86_400_000;
 
 function latestMotion(rows, start) {

@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-22 Unified camera viewer](2026-12-22-camera-viewer.md): six matching camera sheets with real Protect event clips, muted live playback, fullscreen and swipe navigation; live Safari verified.
+
 - [2026-12-22 Vacation lighting plan](2026-12-22-vacation-lighting-design-review.md): Night plan with quiet icons, bounded daily room/timing variation, overnight glow and houseguest pause; deployed and verified.
 
 - [2026-12-22 Home systems icons](2026-12-22-home-systems-icons.md): approved low demitasse cup, 10% larger system icons, more text spacing and renamed heading; deployed and verified in Safari.
