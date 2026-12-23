@@ -144,7 +144,6 @@ class EnvironmentOverviewCard extends HTMLElement {
     if(!this.config||!this._hass)return;
     const root=this.shadowRoot.querySelector('.overview');
     const focused=this.shadowRoot.activeElement?.dataset;
-    const disclosure=root.querySelector('details')?.open;
     const temps=this.rooms.filter(r=>r.group==='living').map(r=>this.state(r.temperature)).filter(v=>v!==null);
     const incomplete=this.rooms.filter(r=>r.group==='living').some(r=>this.state(r.temperature)===null);
     const range=temps.length?`${Math.round(Math.min(...temps))}–${Math.round(Math.max(...temps))}°F`:'Unavailable';
@@ -154,9 +153,7 @@ class EnvironmentOverviewCard extends HTMLElement {
     const wine=this.rooms.find(r=>r.id==='wine'),radon=this.rooms.find(r=>r.radon);
     root.innerHTML=`<div class="summary"><p>Living spaces ${range}${incomplete?' · Partial readings':''}<span class="summary-rule"></span></p><div>Outside ${outside==='—'?'unavailable':outside+'F'}${wine?` · Cellar ${this.state(wine.temperature)===null?'unavailable':this.format(wine.temperature)+'F'}`:''}${radon?` · Radon ${this.format(radon.radon,'radon',1)} pCi/L`:''}</div></div>
       <section class="group"><h3>Temperature & humidity</h3><div class="column-labels"><span>Living spaces</span><span>24h</span><span>°F</span><span>RH</span><span></span></div>${this.rooms.filter(r=>r.group==='living').map(r=>this.row(r)).join('')}
-      <div class="column-labels utility"><span>Utility spaces</span><span></span><span></span><span></span><span></span></div>${this.rooms.filter(r=>r.group==='utility').map(r=>this.row(r)).join('')}</section>
-      ${this.rooms.some(r=>r.group==='air')?`<section class="group"><h3>Air quality</h3>${this.rooms.filter(r=>r.group==='air').map(r=>this.row(r)).join('')}</section>`:''}
-      <details ${disclosure?'open':''}><summary><span>Local sensor readings<small>Under sinks and near appliances</small></span><span class="detail-count">${this.locals.length} locations <span class="chevron">›</span></span></summary><p class="placement">Local conditions at the sensor; not whole-room averages.</p>${this.locals.map(r=>`<button class="local-row" data-room="${envEscape(r.id)}"><span>${envEscape(r.name)}</span><span>${this.format(r.temperature)} <span class="muted">· ${this.format(r.humidity,'humidity')}</span></span><span class="chevron">›</span></button>`).join('')}</details>`;
+      <div class="column-labels utility"><span>Utility spaces</span><span></span><span></span><span></span><span></span></div>${this.rooms.filter(r=>r.group==='utility').map(r=>this.row(r)).join('')}</section>`;
     if(this.room)this.renderDetail();
     if(focused?.room&&!this.dialog.open)root.querySelector(`[data-room="${CSS.escape(focused.room)}"]`)?.focus({preventScroll:true});
   }

@@ -118,3 +118,17 @@ Earlier staged deployments in this same task: `cff26da3d1bd4da0865c5a4615c8def7`
 `3ef9d3631dee46b7b53e967d46919a63`.
 Unrelated pre-existing worktree edits are preserved; only this feature's hunks
 belong in its commit.
+
+## Overview footer removal
+
+Trevor crossed out the Air & cellar and Local sensor readings footer in his phone
+screenshot. Removed both overview footer sections, leaving the list ending at
+Basement. Existing room-detail local readings remain available in their context.
+This applies the shared visual guide's information grouping and scarce-emphasis
+rules: no empty heading or extra disclosure after the primary room list.
+
+Reviewed deployment `cce2b69ebb8e4112aad94ac019fb2788` applied with HA validation
+passing and no reload/restart. Independent frontend readback matched SHA-256
+`8db985d764fbe153d382a9ea5c8cfcdb4ec003f1e1df2884e8d5701e4483c9dc`.
+JS syntax and all five existing history/data tests passed. Updated phone rendering
+has not been verified; an already-open client may need a refresh to load the JS.
