@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 23: Delaware tax cycle and owner-action reconciliation](2026-12-23-delaware-cycle-reconciliation.md)
+
 - [2026-12-23 Living record reminders](2026-12-23-living-record-reminders.md): House/Estate source-bound follow-through, exact annual cycles and property-tax installments; deployed and data-verified, native Eames handoff and fresh-browser QA remain open.
 
 - [2026-12-23 Wyoming record/reminder divergence](2026-12-23-wyoming-record-reminder-divergence.md): Estate confirms the 2027 cycle completed, but the live desk note still asks to file/pay; missing Estate-to-HA adapter diagnosed, no live changes.

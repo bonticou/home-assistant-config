@@ -23,10 +23,19 @@ December 15 source date, with the January 1, 2028 successor checked live.
 | House / Estate · other records | Reviewed display projections; changed linked source without a revised projection becomes visibly pending |
 
 An attributed owner report can stop duplicate annual demands while remaining
-marked as awaiting evidence. A date is never invented when the report supplies
+marked as awaiting evidence in its owning record. Once reminder delivery is
+verified, that documentary gap stays On file rather than reopening the owner's
+queue. Missing delivery or live helper drift remains actionable. A date is never invented when the report supplies
 none. Document-backed, date-only completion uses midnight only as HA storage
 precision and is explicitly labeled date-only. Missing/unavailable helpers,
 conflicting dates, older cycles and unexpected successors require review.
+
+Delaware's tax year and HA's due-year helper are distinct: tax year 2026 is due
+June 1, 2027. The prior cycle retains Trevor's qualified payment recollection;
+its missing receipt is internal Estate follow-through, not an overdue demand.
+The [dated reconciliation](audit-history/2026-12-23-delaware-cycle-reconciliation.md)
+records source coverage and its limits. No payment date or official standing
+is inferred from the owner's recollection or from a missing receipt.
 
 Unmapped legacy reminders (including personal document expirations, parking,
 some Robison/wine tasks) retain their existing behavior. They are not silently

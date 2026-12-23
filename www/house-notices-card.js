@@ -1104,12 +1104,20 @@ class HouseNoticesCard extends HTMLElement {
   recordNotice(record) {
     const helper = record.helper_entity && this._hass?.states?.[record.helper_entity]?.state;
     const due = record.due_entity && this._hass?.states?.[record.due_entity]?.state;
-    const drifted = record.sync_state === "verified" && ((record.helper_entity && helper !== record.helper_value) || (record.due_entity && due !== record.next_due) || Boolean(record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
-    const status = drifted ? "Reminder changed · needs checking" : ({verified:"Record saved · reminder checked",pending:"Record saved · reminder pending",needs_review:"Needs review",waiting:"Waiting on confirmation",recorded:"Record saved"}[record.sync_state] || "Status needs checking");
-    return {id:`record:${record.id}`,title:record.title || "House record",state:"quiet",badge:status,record_summary:status,group:"With Eames",narrative:record.summary || "",details:{summary:record.summary || "",summary_title:"On record",facts:(record.facts || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date))),facts_title:"Details",after_action:drifted || ["pending","needs_review"].includes(record.sync_state) ? "This record needs a reminder check. Ask Eames to reconcile it in your usual conversation." : record.sync_state === "waiting" ? "Send the confirmation to Eames when it arrives so he can file it with this record." : record.kind === "record" ? "This information is on file with House Manager." : `Next annual check: ${this.formatDate(record.next_due)}.`,tracking:record.verified_at ? `Last reminder check: ${this.formatDate(record.verified_at)}. ${drifted ? "The live reminder differs from this saved record." : "Send Eames a new receipt or correction in your usual conversation."}` : "",timeline:(record.timeline || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date)))}};
+    const drifted = (record.sync_state === "verified" || (record.sync_state === "waiting" && record.completion_basis === "owner_reported" && Boolean(record.verified_at))) && ((record.helper_entity && helper !== record.helper_value) || (record.due_entity && due !== record.next_due) || Boolean(record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
+    const reported = record.sync_state === "waiting" && record.completion_basis === "owner_reported" && Boolean(record.verified_at);
+    const status = drifted ? "Reminder changed · needs checking" : reported ? "Completion reported" : ({verified:"Record saved · reminder checked",pending:"Record saved · reminder pending",needs_review:"Needs review",waiting:"Waiting on confirmation",recorded:"Record saved"}[record.sync_state] || "Status needs checking");
+    return {id:`record:${record.id}`,title:record.title || "House record",state:"quiet",badge:status,record_summary:status,group:"With Eames",source_label:record.source_label || "Owning record",narrative:record.summary || "",details:{summary:record.summary || "",summary_title:"On record",facts:(record.facts || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date))),facts_title:"Details",after_action:drifted || ["pending","needs_review"].includes(record.sync_state) ? "This record needs a reminder check. Ask Eames to reconcile it in your usual conversation." : reported ? "Your completion report is on file. Supporting evidence stays with the owning record; no further completion tap is needed." : record.sync_state === "waiting" ? "Send the confirmation to Eames when it arrives so he can file it with this record." : record.kind === "record" ? "This information is on file with its owning record." : `Next annual check: ${this.formatDate(record.next_due)}.`,tracking:record.verified_at ? `Last reminder check: ${this.formatDate(record.verified_at)}. ${drifted ? "The live reminder differs from this saved record." : reported ? "Supporting evidence remains an internal record follow-up." : "Send Eames a new receipt or correction in your usual conversation."}` : "",timeline:(record.timeline || []).map(line=>line.replace(/\b\d{4}-\d{2}-\d{2}\b/g,date=>this.formatDate(date)))}};
   }
 
   recordNeedsAttention(record) {
+    // The reminder is reconciled even when its documentary evidence is pending.
+    // Owner-reported completion is retained with its uncertainty on file.
+    const reported = record.sync_state === "waiting" && record.completion_basis === "owner_reported" && Boolean(record.verified_at);
+    if (reported) return Boolean(
+      (record.helper_entity && this._hass?.states?.[record.helper_entity]?.state !== record.helper_value) ||
+      (record.due_entity && this._hass?.states?.[record.due_entity]?.state !== record.next_due) ||
+      (record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
     if (["pending", "needs_review", "waiting"].includes(record.sync_state)) return true;
     return record.sync_state === "verified" && (
       (record.helper_entity && this._hass?.states?.[record.helper_entity]?.state !== record.helper_value) ||
@@ -1201,7 +1209,7 @@ class HouseNoticesCard extends HTMLElement {
                 <div class="sheet-title">${this.escape(item.title)}</div>
                 <div class="pill ${this.escapeAttr(stateClass)}">${this.escape(stateLabel)}</div>
               </div>
-              <div class="sheet-subtitle">${this.escape(item.id.startsWith("record:") ? "House Manager" : `${item.group || "House"} · ${this.metaLine(item) || "Current notice"}`)}</div>
+              <div class="sheet-subtitle">${this.escape(item.id.startsWith("record:") ? (item.source_label || "Owning record") : `${item.group || "House"} · ${this.metaLine(item) || "Current notice"}`)}</div>
             </div>
             <button class="sheet-close" data-close-detail aria-label="Close details"><ha-icon icon="mdi:close"></ha-icon></button>
           </div>

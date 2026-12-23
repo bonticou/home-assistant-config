@@ -51,3 +51,25 @@ card._hass.states['input_datetime.wy_paid']={state:'2026-12-15 00:00:00'};
 assert.equal(card.recordNeedsAttention(annual),false);
 card._hass.states['input_datetime.wy_paid']={state:'2026-12-23 00:00:00'};
 assert.equal(card.recordNeedsAttention(annual),true);
+
+// Documentary uncertainty must not turn a reconciled owner report into an
+// open bill. Failed delivery and subsequent live drift still need attention.
+const reported = {id:'bonticou-de-franchise-tax',kind:'annual_cycle',title:'Delaware tax',
+  source_label:'Estate · entity-compliance register',completion_basis:'owner_reported',sync_state:'waiting',verified_at:'2026-12-23T20:00:00Z',
+  helper_entity:'input_text.de_cycle',helper_value:'2026',due_entity:'sensor.de_due',next_due:'2027-06-01',
+  summary:'Prior payment recalled; next tax year 2026 is due June 1, 2027.'};
+card._hass.states['input_text.de_cycle']={state:'2026'};
+card._hass.states['sensor.de_due']={state:'2027-06-01'};
+assert.equal(card.recordNeedsAttention(reported),false);
+assert.equal(card.recordNotice(reported).badge,'Completion reported');
+assert.doesNotMatch(card.recordNotice(reported).details.after_action,/Send the confirmation|Ask Eames/);
+card._hass.states['sensor.house_records'].attributes.records=[reported];
+assert.doesNotMatch(card.renderRecords([reported]),/Still open|Waiting on confirmation/);
+assert.match(card.renderRecords([reported]),/On file/);
+assert.equal(card.recordNeedsAttention({...reported,verified_at:undefined}),true);
+assert.equal(card.recordNeedsAttention({...reported,sync_state:'pending'}),true);
+card._hass.states['input_text.de_cycle']={state:'2025'};
+assert.equal(card.recordNeedsAttention(reported),true);
+assert.match(card.recordNotice(reported).badge,/Reminder changed/);
+
+assert.match(card.renderDetailSheet(card.recordNotice(reported)),/Estate · entity-compliance register/);
