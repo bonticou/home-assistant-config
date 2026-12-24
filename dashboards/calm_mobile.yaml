@@ -1723,7 +1723,6 @@ views:
                     [[[
                       const stateMap = hass?.states || {};
                       const count = Number(entity?.state ?? 0);
-                      const issue = entity?.attributes?.issue || entity?.attributes?.label || '';
                       const guestStay = stateMap['input_boolean.away_motion_security_guest_stay']?.state === 'on';
                       const housekeeperWindow = stateMap['binary_sensor.away_motion_security_housekeeper_window']?.state === 'on';
                       const motionUntil = stateMap['input_datetime.away_motion_security_snooze_until']?.state;
@@ -1731,19 +1730,16 @@ views:
                         ? new Date(motionUntil.replace(' ', 'T'))
                         : null;
                       const motionPaused = motionUntilDate && motionUntilDate.getTime() > Date.now();
-                      const motionTime = motionPaused
-                        ? motionUntilDate.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                        : '';
                       const meta = guestStay
-                        ? 'Motion paused for house guests'
+                        ? 'Motion paused'
                         : housekeeperWindow
-                          ? 'Housekeeper until 3:00 PM'
+                          ? 'Motion paused'
                           : motionPaused
-                        ? `Motion paused until ${motionTime}`
+                        ? 'Motion paused'
                         : count === 0
                           ? 'All secure'
                           : count === 1
-                            ? issue
+                            ? '1 issue'
                             : `${count} issues`;
                       return `<div class="tile-copy"><div class="tile-label">Security</div><div class="tile-meta">${meta}</div></div>`;
                     ]]]
@@ -1916,7 +1912,8 @@ views:
                     ]]]
                   text: >-
                     [[[
-                      const meta = entity?.attributes?.display_label || 'Waiting for readings';
+                      const detail = entity?.attributes?.display_label || 'Waiting for readings';
+                      const meta = { 'Sensor unavailable': 'Unavailable', 'Waiting for readings': 'No readings', 'Needs attention': 'Check cellar' }[detail] || detail;
                       return `<div class="tile-copy"><div class="tile-label">Wine cellar</div><div class="tile-meta">${meta}</div></div>`;
                     ]]]
                 tap_action:
@@ -1998,7 +1995,9 @@ views:
                     ]]]
                   text: >-
                     [[[
-                      return `<div class="tile-copy"><div class="tile-label">Generator</div><div class="tile-meta">${variables.generator_label}</div></div>`;
+                      const detail = variables.generator_label;
+                      const meta = { 'Monitoring unavailable': 'Unavailable', 'Status unavailable': 'Unavailable', 'Needs attention': 'Attention', 'Maintenance due': 'Service due' }[detail] || detail;
+                      return `<div class="tile-copy"><div class="tile-label">Generator</div><div class="tile-meta">${meta}</div></div>`;
                     ]]]
                 tap_action:
                   action: fire-dom-event
@@ -2029,7 +2028,7 @@ views:
                     [[[
                       const season = entity?.state;
                       const active = hass.states['binary_sensor.irrigation_active']?.state;
-                      const label = season === 'Winterized' ? 'Winterized' : season !== 'In season' ? 'Status unavailable' : active === 'on' ? 'Watering reported' : active === 'off' ? 'Idle' : 'Status unavailable';
+                      const label = season === 'Winterized' ? 'Winterized' : season !== 'In season' ? 'Unavailable' : active === 'on' ? 'Active' : active === 'off' ? 'Idle' : 'Unavailable';
                       return `<div class="tile-copy"><div class="tile-label">Irrigation</div><div class="tile-meta">${label}</div></div>`;
                     ]]]
                 tap_action:

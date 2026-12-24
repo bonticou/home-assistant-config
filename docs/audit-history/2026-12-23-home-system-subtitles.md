@@ -1,5 +1,8 @@
 # Home systems subtitles stay on one line — December 23, 2026
 
+Current rule: use brief status wording that fits naturally. Single-line
+truncation is only a fallback; complete explanations belong in Details.
+
 Trevor supplied a phone screenshot of the Security/Water pills and directed:
 “None of the subtitles in this pill should go to two lines.” This applies to
 all six Home systems tiles.
@@ -35,3 +38,28 @@ the long Security status ending with an ellipsis. Its full pause-until string
 remains in accessibility output. Physical iPhone rendering remains unverified.
 Existing unrelated repository/live edits were preserved. Review current drift
 before using the deployment backup for recovery.
+
+## Correction: shorten the wording
+
+Trevor rejected the initial truncation-only result: “No they go on to long.”
+Shortened the actual tile wording while retaining full source states and detail
+surfaces. All three motion-pause reasons now show **Motion paused**, with the
+specific pause reason/time still in the existing Security detail. A single
+entry-point problem shows **1 issue** rather than a long location description.
+
+Wine uses **Unavailable**, **No readings**, or **Check cellar** where needed.
+Generator uses **Unavailable**, **Attention**, or **Service due**. Irrigation
+uses **Active** or **Unavailable** for its formerly long variants. Already-short
+Water, Espresso and normal-state labels remain unchanged. Generator's full
+internal status still drives its severity colors; no alert or action changed.
+
+Sixteen focused subtitle fixtures passed. Repository/deployment YAML parsing
+and structural comparison prove only four presentation templates changed.
+Scoped deployment `fa224fb3d36e41698c9bdd371d1b8f86` passed real HA config
+validation and exact readback, without reload or restart. Dashboard SHA256:
+`5121bdcebc9d03118b5f826966edf3aa2fd9bb58e9d4db2ae3cdbd009066e472`.
+
+Fresh Safari verified the current six concise normal-state subtitles. Security
+was All secure at review; paused, problem and unavailable variants were checked
+with fixtures, without changing live security state. Physical iPhone rendering
+remains unverified. Earlier deployment and feedback evidence above are retained.
