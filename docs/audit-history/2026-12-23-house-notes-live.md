@@ -303,3 +303,31 @@ at two narrow layouts, including roughly 384 CSS px, single- and double-digit
 days, month changes and long metadata wrapping. Opening and closing an existing
 dated item's details still worked. Restored normal zoom and closed only the
 temporary review window. Physical iPhone verification remains unperformed.
+
+## Larger Eames and centered Notes sheets
+
+Trevor asked for a larger Eames in the entry row and for Notes popups to sit
+centered or about a third down the page. Increased the entry image from 48-by-64
+to 72-by-88 px, making the contained character about 50% larger. Reduced the
+surrounding margins so the row retains its previous total vertical footprint;
+the text stays centered beside him. The existing artwork is unchanged.
+
+The shared detail renderer now centers sheets vertically on mobile, matching
+the existing desktop placement. Safe-area margins and the viewport height limit
+remain, with the body scrolling for longer or expanded content. This applies
+across Notes detail sheets. The shared visual guide's meaningful spacing,
+alignment and actual-medium checks inform these changes; the specific dimensions
+are implementation choices, not an expert-prescribed scale.
+
+Deployment `3924b73274ee46be8360f8646db669bf` contains only these presentation
+changes and the resource version reference. The earlier Eames-only prepared plan
+was not applied. JavaScript syntax, YAML parsing, whitespace, live configuration
+validation and independent file-hash readbacks passed. The active Notes resource
+was updated through the supported hash-guarded API and read back as v61. No Core
+restart, domain reload or reminder/device action occurred.
+
+Fresh live Safari verified the larger entry artwork at roughly 384 CSS px and
+the school-tax sheet centered at two narrow widths. Expanded More details,
+scrolled its body with the header/close control remaining visible, and closed
+the sheet. Normal zoom was restored and only the temporary review window closed.
+Physical iPhone safe-area and touch behavior remain unverified.

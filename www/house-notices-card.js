@@ -578,22 +578,18 @@ class HouseNoticesCard extends HTMLElement {
           inset: 0;
           z-index: 30;
           display: flex;
-          align-items: flex-end;
+          align-items: center;
           justify-content: center;
-          padding: 18px 14px 0;
+          padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
           background: rgba(2, 6, 23, 0.58);
           backdrop-filter: blur(18px);
           -webkit-backdrop-filter: blur(18px);
         }
         .detail-sheet {
-          position: absolute;
-          top: max(12px, env(safe-area-inset-top));
-          right: 14px;
-          bottom: auto;
-          left: 14px;
-          width: auto;
+          position: relative;
+          width: 100%;
           max-width: 560px;
-          max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+          max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
           margin: 0 auto;
           display: flex;
           flex-direction: column;
@@ -925,9 +921,9 @@ class HouseNoticesCard extends HTMLElement {
           color: var(--primary-text-color, #f8fafc);
           margin: 0;
         }
-        .eames-entry { width:100%; display:grid; grid-template-columns:48px minmax(0,1fr) 14px; gap:14px; align-items:center; padding:0; margin:8px 0 23px; background:none; border:0; text-align:left; color:var(--primary-text-color); }
+        .eames-entry { width:100%; display:grid; grid-template-columns:72px minmax(0,1fr) 14px; gap:14px; align-items:center; padding:0; margin:0 0 7px; background:none; border:0; text-align:left; color:var(--primary-text-color); }
         .eames-entry,.calendar-link,.plain-link { border-radius:0; }
-        .eames-entry img { width:48px; height:64px; object-fit:contain; }
+        .eames-entry img { width:72px; height:88px; object-fit:contain; }
         .eames-entry strong { display:block; font-size:16px; font-weight:500; }
         .eames-entry small { display:block; font-size:13px; color:var(--notice-muted); margin-top:4px; line-height:1.5; }
         .eames-entry>span:last-child { font-size:22px; color:var(--notice-muted); }

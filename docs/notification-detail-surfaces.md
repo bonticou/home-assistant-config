@@ -25,6 +25,10 @@ has been verified when it has not. Full provenance remains in the owning record.
 This is the default for all Notes detail popups, including saved records,
 maintenance, deadlines, routine care and live safety notices.
 
+Trevor's placement correction: center these sheets vertically on phones as well
+as larger screens. Keep safe-area margins and a viewport-bounded height; expanded
+content scrolls inside the body while the title and close control stay reachable.
+
 ## Core rule
 
 Do not send reminder, task, or workflow "Details" actions to HA `more-info`
