@@ -230,3 +230,28 @@ can embed chat backed by a custom server-side agent, but that documentation does
 not establish access to the existing Eames, his conversation or connected context.
 No new backend, connection, message, launch-setting change or HA deployment was
 performed during this documentation check.
+
+### Launcher decision and minimal icon — December 23, 2026
+
+Trevor requested a simple link and clarified its destination as **his usual
+Eames conversation**, rather than this local HA task. He then requested a version
+using a minimal icon derived from Eames. The new inline preview compares a quiet
+54px icon button with a labeled 50px pill. The proposed monochrome vector keeps
+the pepper contour, curved stem, eyes and smile; the original artwork is preserved.
+Neither icon layout has been selected or deployed.
+
+The same shared visual-guide principles apply: scarce emphasis, consistent line
+weight, one readable control label and whitespace between content and the
+launcher. These simplification and sizing choices are assistant design judgments.
+The preview's tap reveals only the intended destination; the actual requested
+launcher should directly open Eames, without an intermediate confirmation sheet
+or an embedded assistant. The preview passed static validation and SVG parsing;
+320px and 736px browser inspections checked the two layouts and destination/return
+interaction. The narrow labeled control retained more than 41px clearance from
+content, with no horizontal overflow. No console errors were observed.
+
+The available native chat listing did not expose the usual Dot conversation link,
+and computer use denied inspection of the desktop ChatGPT/Codex app. No alternate
+access to that restricted app was attempted. Requested the direct Eames link from
+Trevor; it remains required before wiring or deployment. The public Dots page is
+not substituted for a verified personal-conversation destination.
