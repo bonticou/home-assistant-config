@@ -288,7 +288,8 @@ class ChestnutRidgeWeatherCard extends HTMLElement {
       : highest?.amount === 0 && valid.length === 6
         ? "Dry over the next six hours" : `${term} forecast`;
     this.shadowRoot.querySelector(".rain-chart h3").textContent = hasChance
-      ? `Hourly chance of ${term.toLowerCase()}` : `Hourly ${term.toLowerCase()} (${unit})`;
+      ? `Hourly chance of ${term.toLowerCase()}`
+      : `Hourly ${term.toLowerCase()}, ${unit === "in" ? "inches" : "millimeters"}`;
     if (!valid.some(row => row.time === this.selectedHour)) this.selectedHour = highest?.time;
     this.shadowRoot.querySelector(".bars").innerHTML = valid.length ? this.rainHours.map(row => {
       const time = this.hourLabel(row.time);

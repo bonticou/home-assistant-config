@@ -744,6 +744,13 @@ amount and missing-data formatting. Safari at 390 and 320 CSS pixels verified
 the live forecast, selectable hours, reachable daily rows and dismissal.
 Casey's chevron and history disclosure were verified at 390 CSS pixels.
 
+December 24, 2026. Trevor chose “Hourly rain, inches” for the expanded chart.
+The heading spells out the unit alongside the measured quantity and keeps its
+existing placement above the bars, following the shared guide's grouping rule.
+Deployment `5b242ca5e7954a72bcc169a95e471094` passed HA validation and exact
+file readback. Updated the registered weather module to `v=2` and verified
+the new heading in the expanded live chart in Safari.
+
 ### Casey status typography and padding
 
 Trevor flagged the heavy Away label and the timestamp against the edge.
