@@ -84,3 +84,19 @@ pixels. A narrow-width title/time wrap was corrected; Slim measures about 83 CSS
 pixels high at 320, with a 44-pixel completion target and no horizontal overflow.
 The compact detail opening and dismissal also worked locally. These are previews;
 the deployed Quiet banner remains in place pending Trevor's next selection.
+
+## Slim selection and icon study
+
+Trevor selected **1 — Slim**, requested icon mockups, and directed that line 2
+contain only the former line 3 text in line 2's existing color. The revised
+banner therefore reads “Garbage + recycling” followed by “Glass, cans & plastic”
+in warm pale yellow. Timing remains in the detail sheet. Four small unframed
+line-icon alternatives are shown: Recycling loop, Simple bin, Paired bins and
+Bottle + can. An icon has not been selected and no further live change was made.
+
+Retained the existing navy palette and font roles; reused the linked spacing
+and restrained-emphasis guidance. Fragment syntax passed. All icon designs were
+visually inspected at phone width; final 320-pixel inspection confirms two text
+lines, a 62-pixel banner, the exact existing line-2 color (239, 205, 150), a
+44-pixel completion target and no horizontal overflow. Detail opening and
+dismissal worked locally. Physical iPhone rendering remains unverified.
