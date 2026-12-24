@@ -12,10 +12,10 @@ A real live-dashboard click in the preceding revision opened Messages addressed
 to Eames on the Mac; the revised iPhone result still needs owner observation.
 No owner desktop sign-in is required.
 
-**Latest exploration:** Trevor is considering a smaller header control in place
-of the top-right three-dot dashboard menu, now also exploring "Ask Eames" in
-text. Four text-based previews supplement the earlier icon options; the centered
-v73 pill remains the deployed design.
+**Latest exploration:** Trevor chose option 3, **Chat + name**, as the basis for
+further styling at the top right. Four subtle button/outline treatments are
+previewed for selection. This is not a deployment request; the centered v73 pill
+remains live.
 
 ## Implementation and design
 
@@ -225,6 +225,32 @@ carousel transitions rendered; the 280px-wide narrow product surface retained
 label 9px between target and plaque at the narrow size. The 390px-wide product
 surface had no internal overflow. These are conversation-only previews, with no
 private destination or live HA changes.
+
+## Chat + name button finishes — December 24
+
+Trevor selected the third text concept, the smiling bubble beside **Eames**,
+and requested different subtle button/outline styles. This fixes the content and
+placement for the next comparison; it does not choose a finish or authorize
+deploying a preview.
+
+The new conversation comparison keeps the same icon/name in four treatments:
+**Fine outline** (transparent capsule with a thin neutral edge), **Frosted glass**
+(softly raised translucent-looking capsule), **Soft inset** (a rounded rectangular
+recess), and **Icon halo** (a small circle around the icon beside plain text).
+The source is `.tmp/ask-eames-mocks/eames-button-styles.html`; earlier comparisons
+are preserved. No private recipient, native-app launch or live HA mutation is
+part of this preview.
+
+The shared visual guide's restrained emphasis and stable alignment informed one
+outline or material cue per treatment, consistent typography and the same header
+position. The 18px icon and 12.5px label sit in a 32px visual treatment within a
+44px-high effective target; these are design judgments. An optional host control
+adjusts outline strength without changing the composition.
+
+Static validation passed. Browser inspection at 320px and 736px verified all four
+carousel transitions, readable labels, no plaque overlap or horizontal overflow,
+and unchanged page context. At the narrow width, Icon halo's target measured
+80×44px with 16px clearance from the plaque. No finish is selected yet.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve

@@ -436,3 +436,8 @@ selects a direction. The preview does not launch Messages or contain a recipient
 He then asked for more ideas including "Ask Eames" in text. Four further header
 options are previewed: Quiet text, Glass label, Chat + name and Little signature.
 Text is now part of the exploration; no replacement has been selected or deployed.
+
+Trevor chose option 3, Chat + name, as the basis for further exploration and asked
+for a subtle button or outline. Fine outline, Frosted glass, Soft inset and Icon
+halo now compare finishes around that same bubble-and-Eames content. The finish
+is awaiting selection; no header replacement has been deployed.
