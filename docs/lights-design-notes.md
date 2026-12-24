@@ -1,7 +1,9 @@
 # Lights page design exploration
 
-Current live design is **Room focus in Current midnight**. Trevor selected it
-for HA mobile Lights and the change was deployed and verified in Safari.
+Current live design is **soft room cards with a compact scene strip** and an
+unruled Schedules & settings disclosure. Trevor approved the refined preview
+and requested live deployment; implementation and verification are recorded
+under “Live rollout of the approved refinement” below.
 
 ## December 20, 2026 — initial concepts
 
@@ -1220,3 +1222,46 @@ starts collapsed and keeps the icon, label, chevron and existing destinations.
 This follows the shared guide's selective-emphasis rule and Trevor's explicit
 correction. Static validation and Safari review of both states passed; this is
 a preview-only correction, with no live deployment.
+
+### Live rollout of the approved refinement
+
+Trevor: “Looks good. Make this the live lights page.” Applied the approved
+`lights-quiet-settings.html` treatment to `www/lights-room-focus-card.js`:
+italic house heading, four-part scene strip, soft room surfaces, restrained
+gold dimmers, retained off icons and unruled Schedules & settings disclosure.
+The Vacation stripe reads the same existing phase sensor as Home, appears only
+while Vacation is enabled, and opens the existing Vacation popup. Unknown
+phase data remains explicit instead of implying an active routine.
+
+The three settings rows reuse the exact configured popup actions. Their
+destinations and controls remain owned by the existing dashboard YAML. A
+nonmatching settings configuration falls back to its original embedded card.
+All configured rooms, group and individual controls, explicit power buttons,
+special chandelier routing, unavailable distinctions and initial Kitchen
+expansion are retained. No dashboard YAML, automations, scripts, helpers or
+physical light states were changed by this rollout.
+
+The live card matched the repository baseline before editing. Admin deployment
+`e8d1252b36f34f69b64951dae4ac80fa` passed HA validation and independent exact
+readback, with no reload or Core restart. Before SHA-256:
+`5ed68c314461a8b059c30c0c1a54cd36c35cb34f526965bdcdb60c29f9c64867`;
+after: `324f655b3d0d5215e6b5a375be331f86f34e4be912a1ae12b4c7b7c0966b0848`.
+The supported Resources UI updated `/local/lights-room-focus-card.js?v=4` to
+`/local/lights-room-focus-card.js?v=5` and showed the saved registration.
+
+JavaScript syntax, whitespace checks and all five focused Node tests passed:
+popup routing without device calls, unknown-settings fallback, Vacation state
+truthfulness, on/off/unavailable summaries and preserved light service routing.
+Device inventory coverage passed with 183 active references. Live Safari at
+phone-like width verified the scene strip, typography, collapsed and expanded
+settings, all three real popups, room disclosure, individual brightness/power/
+details controls, off icons and on/unavailable summaries. No physical lighting
+action was used for QA. Physical iPhone presentation remains unverified.
+
+Safari briefly lost its LAN connection during resource verification; existing
+Home and Resources sessions also showed reconnecting while admin health stayed
+available. The browser connection recovered without a task-initiated restart,
+after which the resource update and live visual checks completed. No network or
+security settings were changed. The shared guide and source-to-design reasoning
+above continue to apply. Rollback uses the guarded deployment backup followed
+by a fresh frontend resource version for the restored bytes.
