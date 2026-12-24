@@ -143,11 +143,6 @@ const styles = `
     .toolbar:has(> .calm-plaque) ha-tab-group-tab:has(> .calm-nav-symbol):focus-visible {
       --wa-focus-ring: none;
     }
-    .toolbar:has(> .calm-plaque) ha-tab-group-tab:focus-visible > .calm-nav-label {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 3px;
-    }
     .toolbar:has(> .calm-plaque) ha-tab-group-tab:is([active], [aria-selected="true"]) .calm-nav-symbol {
       color: var(--calm-nav-accent);
       background: #251f1d;
@@ -156,6 +151,10 @@ const styles = `
     .toolbar:has(> .calm-plaque) ha-tab-group-tab:is([active], [aria-selected="true"]) .calm-nav-label {
       color: var(--calm-nav-accent);
       font-weight: 650;
+    }
+    /* Keep keyboard focus inside the icon; a retained focus state must not underline the label. */
+    .toolbar:has(> .calm-plaque) ha-tab-group-tab:focus-visible > .calm-nav-symbol {
+      background: rgba(203, 213, 225, 0.16);
     }
   }
 `;
