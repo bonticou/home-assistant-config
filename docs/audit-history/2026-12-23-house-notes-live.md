@@ -331,3 +331,32 @@ the school-tax sheet centered at two narrow widths. Expanded More details,
 scrolled its body with the header/close control remaining visible, and closed
 the sheet. Normal zoom was restored and only the temporary review window closed.
 Physical iPhone safe-area and touch behavior remain unverified.
+
+
+## Matching Eames placement and concise records introduction
+
+Trevor requested an italic With Eames heading, less surrounding space, and the
+same character position and size as the parent Notes page. He selected the copy:
+“A record of what’s settled and what’s next.” The records view now reuses the
+parent page's header footprint and 72-by-88 px image grid, with the image on the
+left. The heading uses the existing Baskerville italic role. Reduced the intro's
+upper margin while retaining separation before the record groups. This follows
+the shared visual guide's consistent alignment, economical emphasis and
+heading/content grouping; dimensions are implementation choices.
+
+Applied deployment `2a93ac35d9f34084a3848c0d2c86b8f5` for the initial heading
+adjustment, then `979bbe64b5d14c9e9eb6d9e32c63f5b6` for the selected copy and
+shared placement. The intervening copy-only plan was not applied. JavaScript
+syntax, YAML parsing, live config validation and independent live hash readbacks
+passed. The active storage-managed resource was updated and read back as v62.
+No reload, restart, notification send or device action occurred.
+
+Fresh live Safari at roughly 384 CSS px confirmed the italic heading, short copy,
+and identical character bounds on the parent and records pages. Normal zoom was
+restored and only the review window closed. Physical iPhone verification remains
+unperformed. The Message/Call request has been researched but no shortcut buttons
+have been installed: official ChatGPT Dot documentation supports the iOS Open
+your dot shortcut in Messaging and Call modes; actual named shortcuts and phone
+launch behavior still need setup/verification. Sources:
+[Dot channels](https://learn.chatgpt.com/docs/dots/channels) and
+[Apple shortcut URLs](https://support.apple.com/en-ie/guide/shortcuts/apd624386f42/10.0/ios/27).
