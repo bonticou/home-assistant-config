@@ -1171,3 +1171,21 @@ navigation and opening/closing settings were exercised. The final change only
 hides redundant Off text beside an off room. The in-app browser was unavailable;
 physical iPhone presentation is unverified. Preview actions are local only. No
 live light, scene, schedule, dashboard configuration or frontend file changed.
+
+### Preserve the useful light-state cues
+
+Trevor corrected the concepts for losing good existing elements, specifically
+the off-light icons. The updated conversation preview
+`lights-page-refinements-restored-cues.html` restores the original
+`mdi:lightbulb-off-outline` beside each off room's chevron in all three variants.
+On counts, brightness and availability remain visible. An unavailable room is
+not represented as off; when available lights are off but another light is
+unavailable, both conditions remain legible. Visual refinement must preserve
+these useful distinctions and their familiar placement.
+
+The existing `www/lights-room-focus-card.js` supplied the placement and state
+semantics. Static fragment validation passed. Native Safari verified all three
+variants, including narrow rendering and local simulated on/off transitions;
+the partially unavailable state retained its warning and appropriate off icon.
+No live HA state or configuration changed. The preview remains illustrative,
+with six sample rooms rather than a full functional dashboard replica.
