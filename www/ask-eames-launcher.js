@@ -16,7 +16,7 @@ if (!customElements.get(tag)) {
         :host {
           position: fixed;
           right: max(18px, env(safe-area-inset-right, 0px));
-          bottom: max(20px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+          bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
           z-index: 3;
           font-family: var(--primary-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
           -webkit-tap-highlight-color: transparent;
@@ -56,6 +56,9 @@ if (!customElements.get(tag)) {
       `;
       const link = document.createElement("a");
       link.setAttribute("aria-label", "Ask Eames in Messages");
+      // Companion iOS sends new-window links to its system URL opener.
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       const image = document.createElement("img");
       image.src = artwork;
       image.alt = "";
@@ -83,7 +86,7 @@ export function mountAskEames(root) {
   if (!root.querySelector("[data-calm-eames-spacing]")) {
     const spacing = document.createElement("style");
     spacing.dataset.calmEamesSpacing = "";
-    spacing.textContent = "#view { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }";
+    spacing.textContent = "#view { padding-bottom: calc(168px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))); }";
     root.append(spacing);
   }
 }

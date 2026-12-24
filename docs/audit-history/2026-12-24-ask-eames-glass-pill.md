@@ -4,9 +4,12 @@ Trevor selected **Glass pill**, approved it on every primary dashboard page,
 and requested a direct link to his existing iMessage chat with Eames. His
 supplied recipient is stored in the ignored, separately deployed
 `www/ask-eames-target.js`; it is not recorded here. The rejected monochrome
-character is not used. **Complete:** the shared resource is active at v71 and
-the pill was verified in live Safari on all six pages. No owner desktop sign-in
-is required. Physical iPhone conversation handoff remains untested.
+character is not used. **Latest correction:** Trevor confirmed the pill is
+visible but reported that tapping it did not open Eames. The link now uses the
+Companion app's external-opening path, and the pill sits higher for thumb reach.
+Resource v72 is active. A real live-dashboard click opened Messages addressed
+to Eames on the Mac; the revised iPhone result still needs owner observation.
+No owner desktop sign-in is required.
 
 ## Implementation and design
 
@@ -108,6 +111,44 @@ Supervisor reported Core running again at 08:36:56 ET. The existing admin API th
 completed the resource update and readback above, followed by live Safari checks.
 The earlier sign-in dependency is closed; no owner desktop action is outstanding.
 The recurring stall's underlying cause remains outside this feature's scope.
+
+## Tap handoff and thumb placement correction — December 24
+
+Trevor's phone report supersedes any implication that the original recipient
+inspection proved the actual handoff. He also requested a higher position,
+"where thumb would be." The original anchor had no external target.
+
+The [Companion iOS WebKit delegate](https://github.com/home-assistant/iOS/blob/main/Sources/App/Frontend/WebView/WebViewController/WebViewController%2BWebKitDelegates.swift#L34)
+sends new-window links through `openURLInBrowser`; its
+[URL-opening tests](https://github.com/home-assistant/iOS/blob/main/Tests/App/Utilities/OpenURLInBrowserTests.swift)
+confirm that non-web links go to the system. The anchor now uses `_blank` with
+`noopener noreferrer`, retaining the exact recipient-only `sms:` destination.
+This is the supported correction for the leading embedded-navigation hypothesis;
+the phone's exact failure was not reproduced locally. No private bridge,
+prefilled message, sending operation or account change was added.
+
+The pill's bottom offset is now 84px plus the larger native/CSS safe-area inset,
+with matching extra scroll space. At 390×844 the real-browser fixture measured
+84px below the pill, an unchanged 52px target, an 18px right inset, no horizontal
+overflow, exactly one launcher and 48px between the last content and pill after
+scrolling. These placement measurements are implementation judgments under the
+already consulted shared visual guide, not expert-prescribed dimensions.
+
+Reviewed deployment `82a5e9c078ae442ab8f63291e1323626` applied the launcher and
+its v3 import. HA validation passed with no domain reload or restart. The guarded
+Notes resource update advanced v71 to v72 and independent readback confirmed it.
+Live file hashes matched:
+
+- Launcher: `c4e404037473ab79d00b9a2010bba388299c14160c597d483c6fc4a4e4051396`
+- Notes module: `8a3fa4537c250143b5fc9c1b9e07daf79239ccc5392fdefb222e75d9c38cd969`
+
+After a live Safari reload, clicking the pill produced the system prompt to open
+Messages. One-time Allow launched Messages with the recipient recognized as
+Eames and an empty composer. No text was entered or sent, and no persistent
+Always Allow preference was chosen. The live screenshot verified the raised
+position. JavaScript syntax, Notes card tests and diff whitespace checks passed.
+This proves the Mac system handoff; it does not claim the corrected iPhone tap
+has succeeded. Keep Trevor's next phone observation as the acceptance evidence.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve

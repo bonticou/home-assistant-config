@@ -323,3 +323,11 @@ There was no agent-initiated restart or actual message send; physical iPhone
 conversation handoff remains untested. See the
 [implementation and verification record](audit-history/2026-12-24-ask-eames-glass-pill.md)
 for deployment, recovery and verification evidence.
+
+Trevor then confirmed the pill was visible but tapping did not open Eames, and
+requested a higher thumb position. The shared launcher now opens its recipient
+through a native external link and sits 84px above the safe area. Resource v72
+is deployed and read back. A real click in live Safari opened Messages addressed
+to Eames with an empty composer; nothing was sent. The revised iPhone result
+remains awaiting his observation, and the original phone failure is not treated
+as stale-cache proof or dismissed by the successful Mac check.

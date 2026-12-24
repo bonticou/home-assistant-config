@@ -1,6 +1,6 @@
 # Audit History
 
-- [December 24: Ask Eames glass pill](2026-12-24-ask-eames-glass-pill.md): selected design and direct Messages link activated through the existing admin connection; all six pages checked in live Safari, with no owner desktop sign-in needed.
+- [December 24: Ask Eames glass pill](2026-12-24-ask-eames-glass-pill.md): visible on all six pages; raised for thumb reach and external handoff corrected after the phone tap failed. A live Mac click opens Messages to Eames; revised phone outcome unverified.
 
 - [December 23: Calm action confirmations](2026-12-23-calm-action-confirmations.md): shared Home pickup and Notes design, tap-only behavior deployed and checked in Safari.
 
