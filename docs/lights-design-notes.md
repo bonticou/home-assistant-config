@@ -1212,3 +1212,11 @@ selection. Static validation passed; Safari verified expanded/collapsed layout,
 all three destinations, Escape return and narrow rendering at approximately
 288px product width. Physical iPhone presentation remains unverified. No live
 HA configuration or device behavior changed.
+
+Trevor rejected the horizontal rules framing Schedules & settings. The revised
+`lights-quiet-settings.html` preview removes both outer rules and the expanded
+menu's row dividers, grouping by alignment and spacing instead. The preview
+starts collapsed and keeps the icon, label, chevron and existing destinations.
+This follows the shared guide's selective-emphasis rule and Trevor's explicit
+correction. Static validation and Safari review of both states passed; this is
+a preview-only correction, with no live deployment.
