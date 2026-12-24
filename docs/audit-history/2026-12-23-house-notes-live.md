@@ -444,3 +444,22 @@ unverified. No purchase, ticket activation, replacement or renewal was performed
 Visual guidance: reused the shared action-button typography and spacing,
 following the shared guide's consistent roles, grouping and restrained emphasis.
 No new visual treatment was added. Physical phone rendering was not inspected.
+
+
+### Pango direct-launch correction — pending phone setup
+
+Trevor rejected the App Store detour and wants the NWP button to open Pango
+itself. Additional public checks did not verify a direct U.S. Pango URL scheme
+or universal link. Apple's public app lookup identifies the correct app as
+`com.mobydom.pango4`; this bundle identifier is not a launch URL. The checked
+Pango website association files and Apple's cached association endpoints for
+its main and account domains returned 404. This does not prove that no launch
+link exists on another domain.
+
+[Apple's supported shortcut URL
+route](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios)
+can invoke a saved shortcut named Open Pango, containing only Open App → Pango.
+Trevor was asked whether to use that one-time iPhone setup or supply a working
+direct link. The request is pending. No guessed scheme, uninstalled shortcut
+reference or additional live change was deployed; the existing App Store link
+remains an interim implementation, not completion of this corrected request.
