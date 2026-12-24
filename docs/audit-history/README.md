@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 24: Ask Eames glass pill](2026-12-24-ask-eames-glass-pill.md): selected design deployed with the private Messages recipient; resource refresh and live visual verification await owner HA sign-in.
+
 - [December 23: Calm action confirmations](2026-12-23-calm-action-confirmations.md): shared Home pickup and Notes design, tap-only behavior deployed and checked in Safari.
 
 - [December 23: Home reminder header layer](2026-12-23-home-reminder-header-layer.md): lowered the garbage banner below fixed navigation; overlap reproduced, fix deployed and read back; final browser check blocked by connection loss.

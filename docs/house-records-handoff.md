@@ -306,3 +306,15 @@ An implementation is prepared locally, but its separate lifecycle fixture expose
 a ShadowRoot `:scope >` lookup that could create repeated launcher elements. The
 lookup was corrected to use the unique tag; browser re-verification and live
 deployment are still outstanding. No HA file was changed during this work.
+
+### Glass pill selected and deployed — December 24, 2026
+
+Trevor selected **Glass pill** and authorized adding it to every primary dashboard
+page with a direct link to his existing Eames iMessage chat. The selected green
+artwork, shared pill and private recipient module are deployed and hash-verified.
+The six-page local browser lifecycle and destination checks pass. The active
+frontend resource is still observed at v17; v18 refresh and live visual checks
+remain pending owner HA sign-in because the saved login was rejected and the
+saved-browser fallback is locked. No actual message was sent. Follow the
+[implementation and verification record](audit-history/2026-12-24-ask-eames-glass-pill.md)
+to finish the existing deployment without repeating approval or changing accounts.

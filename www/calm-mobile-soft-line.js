@@ -88,6 +88,8 @@ const styles = `
   .calm-nav-symbol { display: inline-grid; place-items: center; vertical-align: middle; }
   .calm-nav-symbol ha-svg-icon { --mdc-icon-size: 24px; }
   .calm-nav-symbol + .calm-nav-label { font: inherit; }
+  /* The final controls must scroll clear of the shared floating Messages link. */
+  #view { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 680px) {
     .narrow:not(.edit-mode):not(.embedded):has(> .header .calm-plaque) > #view {
       --view-container-padding-top: var(--calm-nav-height);
@@ -169,6 +171,7 @@ const svgNS = "http://www.w3.org/2000/svg";
 let mountedRoot;
 let observer;
 let timer;
+let eamesLauncherModule;
 
 function findDashboard(scope, tag) {
   if (!scope) return null;
@@ -261,11 +264,16 @@ function decorate(root) {
       if (root.isConnected) refreshLightsIcons(root);
     });
   }
+  // Loading this optional link must never prevent the normal home navigation.
+  eamesLauncherModule ??= import("./ask-eames-launcher.js?v=1").catch(() => null);
+  eamesLauncherModule.then(module => {
+    if (root === mountedRoot && isCalmMobile()) module?.mountAskEames(root);
+  });
 }
 
 function detach() {
   observer?.disconnect();
-  mountedRoot?.querySelectorAll("[data-calm-soft-line], .calm-plaque, .calm-nav-symbol, .calm-nav-label")
+  mountedRoot?.querySelectorAll("[data-calm-soft-line], .calm-plaque, .calm-nav-symbol, .calm-nav-label, calm-ask-eames")
     .forEach(node => node.remove());
   mountedRoot = undefined;
 }
