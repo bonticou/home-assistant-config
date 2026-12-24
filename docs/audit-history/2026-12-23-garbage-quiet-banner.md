@@ -100,3 +100,32 @@ visually inspected at phone width; final 320-pixel inspection confirms two text
 lines, a 62-pixel banner, the exact existing line-2 color (239, 205, 150), a
 44-pixel completion target and no horizontal overflow. Detail opening and
 dismissal worked locally. Physical iPhone rendering remains unverified.
+
+## Applied Slim with Recycling loop
+
+Trevor selected **1 — Recycling loop** and explicitly requested application.
+Replaced the large banner with the compact two-row grid, using the exact loop
+path from the selected mock. The second line now contains only the recycling
+materials in the existing warm color; the usual non-paper stream reads
+“Glass, cans & plastic.” Paper/cardboard wording remains derived from its own
+scheduled stream. Holiday/exception messages remain complete and action guards
+are unchanged.
+
+Timing and the fuller instructions stay in Details. Tightened its padding and
+type spacing, and specified the header/body grid rows to remove unused rows.
+The existing pickup-date completion payload and confirmation are identical;
+no automation, helper or notification policy changed.
+
+Nine JavaScript templates compile; non-paper, paper/cardboard, holiday and
+unavailable fixtures pass. Repository/deployment YAML parse and structural
+comparison preserve all unrelated data and existing repo/live differences.
+Admin deployment `2d82490a7238469bb838fa8ba6187ed7` also includes the separately
+requested [single-line Home systems subtitles](2026-12-23-home-system-subtitles.md).
+Real HA config validation passed with no reload or restart. Independent live
+dashboard readback matches
+`06478fb7c019bc4da6ea7ecfd6c845135506c4a86b32638f1267ece945303dab`.
+
+Fresh connected Safari verified the exact loop, two banner text lines, warm
+materials, compact completion control, smaller centered Details sheet and
+retained timing. Opening the banner only opens details. Completion was not
+executed for QA. Physical iPhone verification remains outstanding.

@@ -302,3 +302,8 @@ out controls. Its centered task sheet preserves the established Notes typography
 restrained close control and optional supporting detail. The existing collection
 schedule, holiday handling, push rules and confirmed current-pickup action remain
 authoritative. See [implementation and live checks](audit-history/2026-12-23-garbage-quiet-banner.md).
+
+The later approved **Slim + Recycling loop** replaces this initial banner
+layout. Keep its two text lines compact: title, then the scheduled recycling
+materials in warm pale yellow. Timing stays in its smaller Details sheet.
+The implementation history linked above preserves both selections and checks.

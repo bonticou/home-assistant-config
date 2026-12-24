@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 23: Single-line Home systems subtitles](2026-12-23-home-system-subtitles.md): removed the shared two-line override; long status text truncates with an ellipsis, deployed and Safari checked.
+
 - [2026-12-23 Vacation garage visits](2026-12-23-vacation-garage-visits.md): occasional varied evening starts with existing five-minute quiet cleanup and brief away-light exclusions; deployed and loaded.
 
 - [December 23: Garbage and recycling Quiet banner](2026-12-23-garbage-quiet-banner.md): selected navy Home reminder, separate confirmed completion and centered bespoke details; deployed with live readback and Safari checks.
