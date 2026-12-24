@@ -12,6 +12,10 @@ A real live-dashboard click in the preceding revision opened Messages addressed
 to Eames on the Mac; the revised iPhone result still needs owner observation.
 No owner desktop sign-in is required.
 
+**Latest exploration:** Trevor is considering a smaller icon-only Messages
+control in place of the top-right three-dot dashboard menu. Three previews are
+prepared for selection; the centered v73 pill remains the deployed design.
+
 ## Implementation and design
 
 The shared Notes resource starts one `calm-ask-eames` element across
@@ -170,6 +174,34 @@ and Notes module
 Syntax and whitespace checks passed; live Safari reload and screenshot verified
 one pill centered near the original lower position. The previous Mac click
 test remains the handoff evidence; no new phone success is inferred.
+
+## Small top-right Messages icon options — December 24
+
+Trevor asked to explore a smaller, unnamed control replacing the top-right
+three dots, using a cute Messages icon. This turn prepares options rather than
+selecting or deploying a replacement. No live HA files or resources changed.
+
+The conversation preview compares **Soft bubble** (a rounded outline bubble on
+a glass circle), **Little smile** (a warm filled bubble with a small smile, no
+surrounding badge), and **Two bubbles** (overlapping bubbles on a glass rounded
+square). All three occupy the current menu position beside the house plaque,
+have no visible name, and remove the bottom pill from the proposed composition.
+The preview's control is inert and contains no private recipient or send action.
+The local preview source is `.tmp/ask-eames-mocks/eames-header-options.html`;
+it is response content, not a committed frontend module or a deployed resource.
+
+The already consulted [shared visual guide](../../../../ames/foundation/VISUAL_STYLE.md)
+informs stable header alignment, scarce emphasis, a familiar message silhouette
+and real-size verification. The 24–27px marks inside 44px targets are design
+judgments. The existing house palette, typography, plaque and navigation remain
+recognizable around each option. A host-provided icon-size control is optional;
+the default comparison works without it.
+
+Static validation passed. Browser inspection at 320px and 736px verified the
+top-right placement, icon-only controls, all three carousel transitions, 44px
+targets and unclipped labels. The narrow product surface was 280px wide with
+no internal horizontal overflow. No layout has been chosen and no phone
+acceptance or replacement-menu behavior is claimed by these mocks.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve
