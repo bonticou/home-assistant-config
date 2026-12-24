@@ -29,7 +29,11 @@ sensor:
         {% set bedtime_start = as_timestamp(today_at('20:15')) + (pace + (shuffle(range(-8, 9) | list, seed=seed ~ 'bedtime-start') | first)) * 60 %}
         {% set bedtime_end = as_timestamp(today_at('21:00')) + (pace + (shuffle(range(-8, 9) | list, seed=seed ~ 'bedtime-end') | first)) * 60 %}
         {% set morning_start = -14 + (shuffle(range(-6, 7) | list, seed=seed ~ 'morning-sun') | first) / 10 %}
-        {{ dict(day=day, version=2, profile=profile, lead_room=lead,
+        {# Retain v2 seeds for existing rooms; garage draws do not re-roll them. #}
+        {% set garage_count = shuffle([0, 0, 0, 1] if profile == 'early_night' else [0, 0, 0, 0, 1, 1, 1, 1, 1, 2], seed=seed ~ 'garage-count') | first %}
+        {% set garage_first = late - (shuffle(range(65, 136) | list, seed=seed ~ 'garage-first') | first) * 60 %}
+        {% set garage_last = late - (shuffle(range(8, 36) | list, seed=seed ~ 'garage-last') | first) * 60 %}
+        {{ dict(day=day, version=3, profile=profile, lead_room=lead,
           late_at=late, quiet_at=quiet, evening_elevation=evening_elevation,
           family_elevation=evening_elevation if lead == 'family' else evening_elevation - gap,
           office_elevation=evening_elevation if lead == 'office' else evening_elevation - gap,
@@ -44,6 +48,7 @@ sensor:
           interior_offset=shuffle(range(-3, 4) | list, seed=seed ~ 'interior-level') | first,
           exterior_offset=shuffle(range(-3, 4) | list, seed=seed ~ 'exterior-level') | first,
           morning_start=morning_start, morning_end=4,
+          garage_starts=([garage_first] if garage_count > 0 else []) + ([garage_last] if garage_count == 2 else []),
           morning_lead=shuffle(['office', 'family'], seed=seed ~ 'morning-lead') | first,
           morning_gap=(shuffle(range(15, 31) | list, seed=seed ~ 'morning-gap') | first) / 10) }}
 
@@ -63,6 +68,22 @@ sensor:
         evening
       {% else %}off{% endif %}
     attributes:
+      # Admit only the opening minute. The existing garage quiet-time rule owns
+      # shutoff, so refreshes cannot hold the light on or restart it five minutes later.
+      garage_starting: >-
+        {% set p = state_attr('sensor.vacation_lighting_plan', 'schedule') %}
+        {% set t = as_timestamp(now()) %}
+        {% set g = namespace(starting=false) %}
+        {% if p is mapping and p.day == now().date().isoformat()
+              and is_state('input_boolean.vacation_mode', 'on')
+              and is_state('input_boolean.away_motion_security_guest_stay', 'off')
+              and is_state('sun.sun', 'below_horizon')
+              and is_state_attr('sun.sun', 'rising', false) %}
+          {% for start in p.garage_starts | default([]) %}
+            {% if start <= t < start + 60 %}{% set g.starting = true %}{% endif %}
+          {% endfor %}
+        {% endif %}
+        {{ g.starting }}
       detail_phase: >-
         {% set p = state_attr('sensor.vacation_lighting_plan', 'schedule') %}
         {% set e = state_attr('sun.sun', 'elevation') %}
@@ -97,6 +118,13 @@ sensor:
             {% if e <= p.wynn_elevation and t < p.bedtime_end %}{% set r.rooms = r.rooms + ['wynn'] %}{% endif %}
             {% if p.mudroom_first <= t < p.mudroom_first + p.mudroom_duration * 60
                   or p.mudroom_last <= t < p.mudroom_last + p.mudroom_duration * 60 %}{% set r.rooms = r.rooms + ['mudroom'] %}{% endif %}
+            {# Six minutes covers the one-minute start admission and existing
+               five-minute quiet shutoff; it is never an all-evening exemption. #}
+            {% set g = namespace(active=false) %}
+            {% for start in p.garage_starts | default([]) %}
+              {% if e < 0 and start <= t < start + 360 %}{% set g.active = true %}{% endif %}
+            {% endfor %}
+            {% if g.active %}{% set r.rooms = r.rooms + ['garage'] %}{% endif %}
           {% elif e < 0 %}{% set r.rooms = ['foyer'] %}
           {% elif is_state('binary_sensor.foyer_chandelier_schedule_active', 'on')
                 and is_state('input_boolean.foyer_chandelier_sleep_hold', 'off') %}

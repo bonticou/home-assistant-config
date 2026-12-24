@@ -125,6 +125,9 @@ functional verification work; no physical actions were used for this review.
 
 ## Selected Night plan and implementation
 
+December 23 follow-through: Trevor added occasional short garage visits to the
+same daily plan. See [garage behavior and deployment evidence](2026-12-23-vacation-garage-visits.md).
+
 Trevor selected option two, **Night plan**, and requested quiet left-side
 iconography, especially sunrise and sunset. He confirmed natural occupancy
 activity **and** the overnight glow, plus a pause for houseguests. He then

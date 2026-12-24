@@ -1162,6 +1162,27 @@ vacation_activity_apply:
           - key: entry
             lights: []
             switches: [switch.exterior_mud_room_stairs]
+    # Start a brief visit without taking over garage shutoff. Its existing
+    # five-quiet-minute automation retains real motion/arrival protection.
+    # No delay, repeat-on, opener command, or outside-window off is introduced.
+    - if:
+        - condition: template
+          value_template: >-
+            {{ is_state('input_boolean.vacation_mode', 'on')
+               and is_state('input_boolean.away_motion_security_guest_stay', 'off')
+               and not is_state('person.bonticou', 'home')
+               and not is_state('person.casey', 'home')
+               and 'garage' in active_rooms
+               and is_state_attr('sensor.vacation_activity_window', 'garage_starting', true) }}
+        - condition: state
+          entity_id: switch.garage_garage_lights
+          state: 'off'
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.garage_garage_lights
+          continue_on_error: true
+
     # No delayed jobs survive a pause/return. Reconcile the present plan, with
     # a fresh mode/guest guard before each room. Missing devices are retried by
     # the ordinary sync, independently of the available rooms.

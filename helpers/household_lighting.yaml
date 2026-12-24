@@ -28,7 +28,8 @@ sensor:
             'mudroom': ['light.mudroom_main_lights', 'light.mudroom_nook_lights'],
             'wynn': ['light.wynn_s_room_chandelier', 'light.wynn_s_room_ceiling_lights'],
             'exterior': ['light.exterior_yard_lights', 'light.deck_deck_lights', 'light.back_patio_light'],
-            'entry': ['switch.exterior_mud_room_stairs']
+            'entry': ['switch.exterior_mud_room_stairs'],
+            'garage': ['switch.garage_garage_lights']
           } %}
           {% if rooms is sequence and rooms is not string %}
             {% for room in rooms %}{% set vacation.ids = vacation.ids + loads.get(room, []) %}{% endfor %}

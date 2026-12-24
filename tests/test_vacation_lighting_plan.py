@@ -35,7 +35,7 @@ class Model:
             return result
         self.context = {'now': lambda: self.now,
                         'today_at': lambda s: self.now.replace(hour=int(s[:2]), minute=int(s[3:5]), second=0, microsecond=0),
-                        'as_timestamp': lambda d: d.timestamp() if isinstance(d, datetime) else float(d),
+                        'as_timestamp': lambda d, default=None: d.timestamp() if isinstance(d, datetime) else float(d),
                         'shuffle': shuffle, 'states': lambda e: self.values.get(e, 'unknown'),
                         'state_attr': lambda e, a: self.attrs.get((e, a)),
                         'is_state': lambda e, v: self.values.get(e, 'unknown') == v,
@@ -115,6 +115,8 @@ class VacationPlanTests(unittest.TestCase):
     def test_daily_variation_is_bounded_stable_and_not_a_repeating_rotation(self):
         signatures = set()
         profiles = set()
+        garage_counts = set()
+        garage_times = set()
         for day in range(120):
             dt = datetime(2026, 12, 1, 18, tzinfo=TZ) + timedelta(days=day)
             m = Model(dt)
@@ -131,8 +133,84 @@ class VacationPlanTests(unittest.TestCase):
             self.assertTrue(-14.6 <= p['morning_start'] <= -13.4)
             signatures.add((p['late_at'] % 86400, p['quiet_at'] % 86400, p['family_elevation'], p['move_at'] % 86400))
             profiles.add(p['profile'])
+            starts = p['garage_starts']
+            garage_counts.add(len(starts))
+            garage_times.update(t % 86400 for t in starts)
+            self.assertIn(len(starts), [0, 1] if p['profile'] == 'early_night' else [0, 1, 2])
+            if starts:
+                self.assertTrue(65 * 60 <= p['late_at'] - starts[0] <= 135 * 60)
+                self.assertLess(starts[-1] + 360, p['quiet_at'])
+            if len(starts) == 2:
+                self.assertTrue(8 * 60 <= p['late_at'] - starts[1] <= 35 * 60)
+                self.assertGreaterEqual(starts[1] - starts[0], 30 * 60)
         self.assertEqual(len(signatures), 120)
         self.assertEqual(profiles, {'family_evening', 'office_evening', 'early_night'})
+        self.assertEqual(garage_counts, {0, 1, 2})
+        self.assertGreater(len(garage_times), 30)
+
+    def garage_model(self, seconds=0, **kwargs):
+        start = datetime(2026, 12, 23, 19, tzinfo=TZ)
+        m = Model(start + timedelta(seconds=seconds), **kwargs)
+        m.plan['garage_starts'] = [start.timestamp()]
+        m.refresh()
+        m.available()
+        m.values['switch.garage_garage_lights'] = 'off'
+        return m
+
+    def test_garage_starts_once_then_leaves_shutoff_to_existing_owner(self):
+        for seconds in [-1, 0, 30, 60, 299, 359, 360, 600]:
+            m = self.garage_model(seconds)
+            calls = [call for call in m.run() if 'switch.garage_garage_lights' in call[1]]
+            self.assertEqual(calls, [('switch.turn_on', ['switch.garage_garage_lights'], {})]
+                             if 0 <= seconds < 60 else [])
+            self.assertEqual('garage' in m.attrs['sensor.vacation_activity_window', 'active_rooms'],
+                             0 <= seconds < 360)
+        m = self.garage_model()
+        m.values['switch.garage_garage_lights'] = 'on'
+        self.assertFalse(any('switch.garage_garage_lights' in ids for _, ids, _ in m.run()))
+
+    def test_garage_respects_guest_return_sun_and_availability_guards(self):
+        for field, value in [('input_boolean.away_motion_security_guest_stay', 'on'),
+                             ('input_boolean.away_motion_security_guest_stay', 'unknown'),
+                             ('input_boolean.vacation_mode', 'off'),
+                             ('person.bonticou', 'home'), ('person.casey', 'home'),
+                             ('switch.garage_garage_lights', 'unavailable')]:
+            m = self.garage_model()
+            m.values[field] = value
+            m.refresh()
+            self.assertFalse(any('switch.garage_garage_lights' in ids for _, ids, _ in m.run()))
+        for elevation, rising in [(5, False), (-8, True)]:
+            m = self.garage_model(elevation=elevation, rising=rising)
+            self.assertFalse(any('switch.garage_garage_lights' in ids for _, ids, _ in m.run()))
+
+    def test_garage_away_exemption_is_only_the_brief_planned_visit(self):
+        inv = yaml.safe_load((ROOT/'helpers/household_lighting.yaml').read_text())['sensor'][0]['attributes']['away_notification_exclusions']
+        for seconds, guest, mode, expected in [(0, 'off', 'on', True), (359, 'off', 'on', True),
+                                               (360, 'off', 'on', False), (0, 'on', 'on', False),
+                                               (0, 'off', 'off', False)]:
+            m = self.garage_model(seconds, guest=guest, mode=mode)
+            self.assertEqual('switch.garage_garage_lights' in m.render(inv), expected)
+
+    def test_garage_cleanup_retains_five_quiet_minutes_and_real_activity_guards(self):
+        from types import SimpleNamespace
+        rule = next(r for r in yaml.safe_load((ROOT/'automations/10-lighting-security.yaml').read_text())
+                    if r['id'] == 'garage_light_auto_off')
+        self.assertTrue(rule['initial_state'])
+        self.assertIn({'minutes': 5}, [t.get('for') for t in rule['triggers']])
+        m = self.garage_model()
+        old = m.now - timedelta(minutes=6)
+        class States(dict):
+            def __missing__(self, key):
+                return None
+        states = States({'switch.garage_garage_lights': SimpleNamespace(state='on', last_changed=old)})
+        self.assertTrue(m.condition(rule['conditions'][0], {'states': states}))
+        camera = 'binary_sensor.g6_instant_motion_3'
+        for state, age, expected in [('on', 600, False), ('off', 100, False), ('off', 301, True)]:
+            states[camera] = SimpleNamespace(state=state, last_changed=m.now-timedelta(seconds=age))
+            self.assertEqual(m.condition(rule['conditions'][1], {'states': states}), expected)
+        targets = str(rule['actions'])
+        self.assertIn('switch.garage_garage_lights', targets)
+        self.assertNotIn('cover.', targets)
 
     def test_guest_pause_unknown_guest_and_return_produce_no_commands(self):
         for guest in ['on', 'unknown', 'unavailable']:
