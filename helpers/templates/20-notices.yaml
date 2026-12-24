@@ -64,6 +64,8 @@
             is_state('binary_sensor.mta_pass_due', 'on'),
             is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
             is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
+            is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.ny_biennial_2027_filed_at') in ['unknown', 'unavailable', 'none', ''] and today >= '2027-06-30',
+            is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.northwest_renewal_2027_reviewed_at') in ['unknown', 'unavailable', 'none', ''] and today >= '2027-11-30',
             is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
             (is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') and wine_filter_due not in ['unknown', 'unavailable', 'none', ''] and wine_filter_due <= today)
               or (is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') and wine_cleaning_due not in ['unknown', 'unavailable', 'none', ''] and wine_cleaning_due <= today),
@@ -136,6 +138,8 @@
               is_state('binary_sensor.mta_pass_due', 'on'),
               is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
               is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
+              is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.ny_biennial_2027_filed_at') in ['unknown', 'unavailable', 'none', ''] and today >= '2027-06-30',
+              is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.northwest_renewal_2027_reviewed_at') in ['unknown', 'unavailable', 'none', ''] and today >= '2027-11-30',
               is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
               (is_state('binary_sensor.wine_cave_charcoal_filter_due', 'on') and wine_filter_due not in ['unknown', 'unavailable', 'none', ''] and wine_filter_due <= today)
                 or (is_state('binary_sensor.wine_cave_cabinet_cleaning_due', 'on') and wine_cleaning_due not in ['unknown', 'unavailable', 'none', ''] and wine_cleaning_due <= today),
@@ -186,6 +190,8 @@
               states('input_datetime.mta_pass_expiration_date'),
               states('sensor.bonticou_llc_de_franchise_tax_due_date'),
               states('sensor.casey_winston_llc_wy_annual_report_due_date'),
+              '2027-06-30' if (is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.ny_biennial_2027_filed_at') in ['unknown', 'unavailable', 'none', '']) else '',
+              '2027-11-30' if (is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.northwest_renewal_2027_reviewed_at') in ['unknown', 'unavailable', 'none', '']) else '',
               states('sensor.garbage_recycling_next_pickup'),
               robison_tune if robison_tune >= today else (now().year + 1) ~ '-03-25',
               robison_price if robison_price >= today else (now().year + 1) ~ '-08-20',
@@ -253,6 +259,8 @@
               states('input_datetime.mta_pass_expiration_date'),
               states('sensor.bonticou_llc_de_franchise_tax_due_date'),
               states('sensor.casey_winston_llc_wy_annual_report_due_date'),
+              '2027-06-30' if (is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.ny_biennial_2027_filed_at') in ['unknown', 'unavailable', 'none', '']) else '',
+              '2027-11-30' if (is_state('input_boolean.business_admin_reminders_enabled', 'on') and states('input_text.northwest_renewal_2027_reviewed_at') in ['unknown', 'unavailable', 'none', '']) else '',
               states('sensor.garbage_recycling_next_pickup'),
               robison_tune if robison_tune >= today else (now().year + 1) ~ '-03-25',
               robison_price if robison_price >= today else (now().year + 1) ~ '-08-20',
@@ -939,6 +947,69 @@
                   ]
                 }] %}
               {% endif %}
+            {% endif %}
+            {% set northwest_due = '2027-11-30' %}
+            {% set northwest_notice_start = '2027-11-16' %}
+            {% set northwest_active = today >= northwest_notice_start %}
+            {% if is_state('input_boolean.business_admin_reminders_enabled', 'on')
+               and states('input_text.northwest_renewal_2027_reviewed_at') in ['unknown', 'unavailable', 'none', '']
+               and (northwest_active or northwest_due <= horizon) %}
+              {% set ns.items = ns.items + [{
+                'id': 'northwest-roth-registered-agent-renewal-2027',
+                'title': 'Northwest registered-agent renewal',
+                'emoji': '📋',
+                'icon': 'mdi:file-document-outline',
+                'group': 'Business admin',
+                'state': 'due' if northwest_active else 'upcoming',
+                'severity': 'watch' if northwest_active else 'info',
+                'date': northwest_due,
+                'due_prefix': 'Term ends',
+                'show_in_upcoming': true,
+                'basis_date': northwest_notice_start,
+                'basis_prefix': 'review from',
+                'narrative': 'Review the Roth LLC registered-agent renewal before the current service term ends.',
+                'details': {
+                  'summary': 'Confirm the renewal terms and decide whether to continue the registered-agent service.',
+                  'facts': ['Review from: November 16, 2027', 'Current term ends: November 30, 2027'],
+                  'after_action': 'Mark reviewed dismisses this reminder. It does not renew or cancel the service.',
+                  'tracking': 'This is a one-time reminder, separate from the Wyoming annual report.'
+                },
+                'actions': ([
+                  {'label': 'Mark reviewed', 'service': 'script.northwest_renewal_2027_mark_reviewed', 'confirm': true, 'inline': false}
+                ] if northwest_active and states('input_text.northwest_renewal_2027_reviewed_at') not in ['unknown', 'unavailable'] else [])
+              }] %}
+            {% endif %}
+            {% set ny_biennial_due = '2027-06-30' %}
+            {% set ny_biennial_notice_start = '2027-06-01' %}
+            {% set ny_biennial_active = today >= ny_biennial_notice_start %}
+            {% if is_state('input_boolean.business_admin_reminders_enabled', 'on')
+               and states('input_text.ny_biennial_2027_filed_at') in ['unknown', 'unavailable', 'none', '']
+               and (ny_biennial_active or ny_biennial_due <= horizon) %}
+              {% set ns.items = ns.items + [{
+                'id': 'bonticou-real-assets-ny-biennial-2027',
+                'title': 'Bonticou Real Assets: NY biennial statement',
+                'emoji': '📋',
+                'icon': 'mdi:file-document-outline',
+                'group': 'Business admin',
+                'state': 'due' if ny_biennial_active else 'upcoming',
+                'severity': 'watch' if ny_biennial_active else 'info',
+                'date': ny_biennial_due,
+                'due_prefix': 'Due',
+                'show_in_upcoming': true,
+                'basis_date': ny_biennial_notice_start,
+                'basis_prefix': 'filing opens',
+                'url': 'https://filing.dos.ny.gov/eBiennialWeb/home',
+                'narrative': 'File the New York biennial statement by June 30.',
+                'details': {
+                  'summary': 'File the biennial statement with the New York Department of State.',
+                  'facts': [{'label': 'Business name', 'value': 'Bonticou Real Assets LLC', 'copy_value': 'Bonticou Real Assets LLC'}, {'label': 'NY DOS ID', 'value': '7625803', 'copy_value': '7625803'}, 'Filing opens: June 1, 2027', 'Due: June 30, 2027', 'State fee: $9'],
+                  'after_action': 'After the state accepts the statement, Mark filed dismisses this reminder. It does not submit or pay.',
+                  'tracking': 'Keep the state confirmation with the LLC records.'
+                },
+                'actions': ([
+                  {'label': 'Mark filed', 'service': 'script.ny_biennial_2027_mark_filed', 'confirm': true, 'inline': false}
+                ] if ny_biennial_active and states('input_text.ny_biennial_2027_filed_at') not in ['unknown', 'unavailable'] else [])
+              }] %}
             {% endif %}
             {% set wy_llc_due = states('sensor.casey_winston_llc_wy_annual_report_due_date') %}
             {% if is_state('input_boolean.business_admin_reminders_enabled', 'on')

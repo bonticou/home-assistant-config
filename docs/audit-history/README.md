@@ -30,6 +30,10 @@
 
 - [2026-12-20 Somm menu inventory link](2026-12-20-somm-menu-inventory-link.md): Wine inventory actions open the stable private menu PDF; refresh and inventory authority preserved; live config and click destination verified.
 
+- [2026-12-01 New York biennial filing reminder](2026-12-01-ny-biennial-reminder.md): dated filing window, official destination, copyable business identity and state fee; live and visually reviewed.
+
+- [2026-11-30 Northwest agent renewal reminder](2026-11-30-northwest-agent-renewal-reminder.md): one-time Business admin item with separate review and term-end dates; live and visually reviewed, future completion action not activated.
+
 - [2026-11-29 Protect recorder migration](2026-11-29-casey-closet-recorder-migration.md): dedicated key created after confirmation; six cameras and closet connected with verified TLS and preserved entity IDs; real motion timestamp catch-up turned the closet light on, three-minute quiet shutoff verified; old conflicting HA entry retained disabled.
 
 - [2026-11-20 Dishwasher completion notification](2026-11-20-dishwasher-notifications.md): quiet ProgramFinished-only push, durable cycle/attempt guards, conservative interruption suppression; no fault alert; natural cycle and phone receipt pending.

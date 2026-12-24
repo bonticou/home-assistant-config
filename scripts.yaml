@@ -6069,6 +6069,21 @@ basement_humidity_snooze_24h:
         clear: true
     - action: script.basement_humidity_clear_alert
 
+northwest_renewal_2027_mark_reviewed:
+  alias: Northwest Renewal 2027 Mark Reviewed
+  description: Dismisses only the dated 2027 reminder without renewing or cancelling anything.
+  mode: single
+  sequence:
+    - condition: template
+      value_template: >-
+        {{ is_state('input_boolean.business_admin_reminders_enabled', 'on')
+           and now().strftime('%Y-%m-%d') >= '2027-11-16' }}
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.northwest_renewal_2027_reviewed_at
+      data:
+        value: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+
 garden_planning_2027_mark_done:
   alias: Garden Planning 2027 Mark Done
   description: Completes only the one-time April 9, 2027 gardening planning task.
@@ -6165,6 +6180,21 @@ away_lights_report_result:
               tag: away-lights-result
               group: away-security
               url: /calm-mobile/lights
+
+ny_biennial_2027_mark_filed:
+  alias: NY Biennial 2027 Mark Filed
+  description: Dismisses only the dated 2027 NY reminder; does not file or pay.
+  mode: single
+  sequence:
+    - condition: template
+      value_template: >-
+        {{ is_state('input_boolean.business_admin_reminders_enabled', 'on')
+           and now().strftime('%Y-%m-%d') >= '2027-06-01' }}
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.ny_biennial_2027_filed_at
+      data:
+        value: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
 
 mta_pass_send_reminder:
   alias: MTA Pass Send Reminder

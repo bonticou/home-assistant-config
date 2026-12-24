@@ -909,6 +909,14 @@ input_text:
     name: Garden Planning 2027 Done At
     max: 32
     # Restored timestamp; deliberately no initial value.
+  northwest_renewal_2027_reviewed_at:
+    name: Northwest Renewal 2027 Reviewed At
+    max: 32
+    # Restored timestamp; deliberately no initial value.
+  ny_biennial_2027_filed_at:
+    name: NY Biennial 2027 Filed At
+    max: 32
+    # Restored timestamp; deliberately no initial value.
   garden_planning_2027_notified_at:
     name: Garden Planning 2027 Notified At
     max: 32
