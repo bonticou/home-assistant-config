@@ -1189,3 +1189,26 @@ variants, including narrow rendering and local simulated on/off transitions;
 the partially unavailable state retained its warning and appropriate off icon.
 No live HA state or configuration changed. The preview remains illustrative,
 with six sample rooms rather than a full functional dashboard replica.
+
+### Selected combination: soft cards and a scene strip
+
+Trevor chose option one's soft room cards with the compact scene strip and
+requested a better Schedules & settings dropdown. The updated conversation
+preview `lights-soft-cards-scene-strip.html` combines those treatments and keeps
+the restored off icons, on counts, brightness and unavailable distinctions.
+
+Schedules & settings is a full-width disclosure below the Vacation stripe,
+above Rooms. It expands in place into three calm, labeled rows: Schedules
+(Door, stairs & foyer), Overrides (Guest and sleep holds), and Vacation lighting.
+The rows retain the existing three destinations from the current dashboard
+configuration. The preview starts expanded to show the proposed treatment;
+collapsing it restores the compact page. Detail destinations are illustrative,
+not an implemented replacement for their existing controls.
+
+The shared guide and previously checked Butterick spacing and border passages
+inform the aligned text, restrained separators and close grouping within the
+disclosure. The chosen soft room surfaces and compact scenes follow Trevor's
+selection. Static validation passed; Safari verified expanded/collapsed layout,
+all three destinations, Escape return and narrow rendering at approximately
+288px product width. Physical iPhone presentation remains unverified. No live
+HA configuration or device behavior changed.
