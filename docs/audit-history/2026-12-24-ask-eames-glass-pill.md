@@ -4,10 +4,11 @@ Trevor selected **Glass pill**, approved it on every primary dashboard page,
 and requested a direct link to his existing iMessage chat with Eames. His
 supplied recipient is stored in the ignored, separately deployed
 `www/ask-eames-target.js`; it is not recorded here. The rejected monochrome
-character is not used. **Latest correction:** Trevor confirmed the pill is
-visible but reported that tapping it did not open Eames. The link now uses the
-Companion app's external-opening path, and the pill sits higher for thumb reach.
-Resource v72 is active. A real live-dashboard click opened Messages addressed
+character is not used. **Latest placement:** Trevor rejected the higher
+right-hand position and requested centered, near the original height. The pill
+is now horizontally centered, 8px above its original safe-area-aware position.
+The link uses the Companion app's external-opening path. Resource v73 is active.
+A real live-dashboard click in the preceding revision opened Messages addressed
 to Eames on the Mac; the revised iPhone result still needs owner observation.
 No owner desktop sign-in is required.
 
@@ -17,7 +18,7 @@ The shared Notes resource starts one `calm-ask-eames` element across
 Home, Notes, Lights, Water, Irrigation and Cellar. It removes the element on exit
 from the primary dashboard and hides it in editing/embedded layouts. A 52px
 glass pill displays the approved simplified green Eames and the **Ask Eames**
-label at the bottom right, with safe-area clearance. Extra bottom space lets
+label at the bottom center, with safe-area clearance. Extra bottom space lets
 the final controls scroll above it. The link uses a recipient-only `sms:` URI,
 with no message body, intermediate sheet, send operation or assistant backend.
 
@@ -149,6 +150,26 @@ Always Allow preference was chosen. The live screenshot verified the raised
 position. JavaScript syntax, Notes card tests and diff whitespace checks passed.
 This proves the Mac system handoff; it does not claim the corrected iPhone tap
 has succeeded. Keep Trevor's next phone observation as the acceptance evidence.
+
+## Centered, near-original height — December 24
+
+Trevor rejected the higher placement: "Maybe the same height as before or a teeny touch
+higher, but centered." The final placement uses horizontal centering and the
+original `max(20px, safe area)` bottom clearance plus 8px. Matching scroll
+padding was reduced. The approved glass pill, character and external Messages
+link are retained. This follows the shared guide's stable alignment and
+medium-specific spacing rules; the 8px adjustment is implementation judgment.
+
+Reviewed deployment `76a15b607a7f4e2ca8665e56d15a5b7b` applied only placement,
+scroll clearance and the v4 import. HA validation passed without reload or
+restart. The guarded resource update and independent readback confirmed v73.
+Independent live file hashes matched the launcher
+`fedb99f9146100baebd64f98bf594658b050780bfe15faae1c37fb768f46234e`
+and Notes module
+`8926aedaa9db9e854612bcdf20efbf78115563a525240c277eea5e348b533a4d`.
+Syntax and whitespace checks passed; live Safari reload and screenshot verified
+one pill centered near the original lower position. The previous Mac click
+test remains the handoff evidence; no new phone success is inferred.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve

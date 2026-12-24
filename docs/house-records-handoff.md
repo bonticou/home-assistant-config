@@ -331,3 +331,9 @@ is deployed and read back. A real click in live Safari opened Messages addressed
 to Eames with an empty composer; nothing was sent. The revised iPhone result
 remains awaiting his observation, and the original phone failure is not treated
 as stale-cache proof or dismissed by the successful Mac check.
+
+Latest placement correction: Trevor rejected the higher right-hand version and
+asked for centered at the original height or a tiny bit higher. The shared pill
+is now horizontally centered, 8px above the original safe-area-aware clearance.
+Resource v73 and both frontend hashes were independently read back; live Safari
+verified the lower centered placement. The external Messages link is retained.
