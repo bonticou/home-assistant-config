@@ -1107,3 +1107,19 @@ The drawings are design proposals. Static validation passed; all six shapes
 and carousel navigation were reviewed in the in-app browser at 390 pixels,
 and the 320-pixel check showed the paired proofs without horizontal overflow.
 Physical iPhone and live HA presentation remain separate checks.
+
+### Round globe with curled filaments
+
+Trevor favored the first outline, Round globe, and requested a few versions
+with curls. The comparison in `.tmp/ha-home-design/curled-bulb-options.html`
+retains that exact shell and base while varying the interior: Single curl,
+Twin curls, Loose coil and Heart curl. The 24-pixel tab and 16-pixel shortcut
+proofs keep the existing neutral and warm colors. The interior starts at a
+lighter 1.35-unit stroke to leave the curls open at small sizes.
+
+The earlier shared-style reasoning still applies: preserve the chosen outline,
+keep emphasis restrained and judge detail at actual display size. Static checks
+passed. All four curl variants and carousel navigation were visually reviewed
+in the in-app browser at 390 pixels; the 320-pixel layout check found no
+horizontal overflow. No curl treatment has been selected or deployed, and no
+Home Assistant configuration or device state changed.
