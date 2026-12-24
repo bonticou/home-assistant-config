@@ -273,3 +273,36 @@ The Mac Messages search returned no Eames conversation; Google Contacts supplied
 only an email contact, which is not evidence of the iMessage recipient. Requested
 the phone number or iMessage email from Trevor before wiring the live target.
 No message was sent and no launcher was deployed during these lookups.
+
+### Supplied Messages recipient and revised button mocks — December 23, 2026
+
+Trevor supplied Eames's iMessage phone number. Its normalized recipient is kept
+in the ignored `www/ask-eames-target.js`, with no body, query or send operation.
+The exact number stays out of committed reports. He then reiterated that the
+actual character should be simplified and requested several button mockups.
+
+The built-in image-generation tool edited the original Eames artwork into
+[this proposed flat-color character](../www/icons/eames-simplified.png), preserving
+the green pepper body, curled stem, kind eyes, smile and waving pose. The source
+image remains unchanged. Prompt: “Simplify this exact character into a clean small
+app-button icon, preserving his identity, silhouette and waving pose. Replace
+pixel texture, wrinkled microdetail, sparkles and shiny ridges with three restrained
+flat green tones, broad smooth folds and a clean dark-green edge. Keep the body
+proportions, expression, stem, eyes, arms and feet. Single centered complete
+character on a genuinely transparent background; no badge, button, typography,
+background or shadow.” The tool produced the raster; no hand-drawn replacement
+face was used. The returned source file was copied without changing its bytes.
+
+The new inline preview compares **Glass pill**, **Round chat** and **Eames badge**
+with the same new artwork. These remain proposals, with no selected layout or
+live deployment. It follows the already cited shared visual-guide principles:
+consistent icon use, restrained glass, readable labels and breathing room.
+Static validation passed. Browser inspection at 320px and 736px verified the
+variants and the local destination hint; the narrow badge retained more than
+41px between content and button after the spacing correction. The preview only
+names Messages and does not launch or send anything.
+
+An implementation is prepared locally, but its separate lifecycle fixture exposed
+a ShadowRoot `:scope >` lookup that could create repeated launcher elements. The
+lookup was corrected to use the unique tag; browser re-verification and live
+deployment are still outstanding. No HA file was changed during this work.
