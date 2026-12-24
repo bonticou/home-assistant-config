@@ -1090,3 +1090,20 @@ reload, exact readback and live Safari checks passed; no physical mode toggle
 was used for QA. Updated phone rendering remains unverified. The
 [implementation record](audit-history/2026-12-22-vacation-lighting-design-review.md#purposeful-status-and-onoff-controls)
 retains the decision, source boundaries and checks.
+
+## December 23, 2026 — Light bulb icon alternatives
+
+Trevor requested other light bulb ideas. The comparison in
+`.tmp/ha-home-design/light-bulb-options.html` offers Round globe, Classic bulb,
+Edison bulb, Solid bulb, Radiant bulb and Loop filament. Each is shown at
+24 pixels for the top tabs and 16 pixels in a Lights shortcut, using the
+existing neutral and warm lighting colors. No option has been selected or
+deployed; the previews perform no Home Assistant actions.
+
+The [shared visual style guide](../../../ames/foundation/VISUAL_STYLE.md) and
+previously checked [Butterick border guidance](https://practicaltypography.com/rules-and-borders.html)
+inform the quiet grouping, restrained emphasis and realistic icon-size proofs.
+The drawings are design proposals. Static validation passed; all six shapes
+and carousel navigation were reviewed in the in-app browser at 390 pixels,
+and the 320-pixel check showed the paired proofs without horizontal overflow.
+Physical iPhone and live HA presentation remain separate checks.
