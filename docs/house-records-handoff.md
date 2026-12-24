@@ -255,3 +255,21 @@ and computer use denied inspection of the desktop ChatGPT/Codex app. No alternat
 access to that restricted app was attempted. Requested the direct Eames link from
 Trevor; it remains required before wiring or deployment. The public Dots page is
 not substituted for a verified personal-conversation destination.
+
+### Correction: actual Eames and iMessage destination — December 23, 2026
+
+Trevor rejected the simplified monochrome icon as an unrecognizable ghost-like
+character. Do not reuse that mark. Retain the established Eames artwork while
+any further simplification is reviewed. His latest instruction is for **Ask Eames
+to open his existing iMessage chat with Eames**; this supersedes the proposed
+ChatGPT conversation target and its URL request. The floating control must open
+Messages directly, without an embedded chat, intermediate sheet or automatic send.
+
+Apple documents recipient links as `sms:NUMBER` or `sms:EMAIL` in its
+[current messaging URL reference](https://developer.apple.com/documentation/messages/preparing-your-app-to-be-the-default-messaging-app.md).
+Use the actual existing-chat recipient, with no message body or other parameters.
+Opening the expected iPhone conversation still requires an actual device check.
+The Mac Messages search returned no Eames conversation; Google Contacts supplied
+only an email contact, which is not evidence of the iMessage recipient. Requested
+the phone number or iMessage email from Trevor before wiring the live target.
+No message was sent and no launcher was deployed during these lookups.
