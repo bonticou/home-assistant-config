@@ -1137,3 +1137,37 @@ HA validation and exact readbacks passed, and Safari showed the selected coil
 in both places together. Physical iPhone rendering remains untested. The
 [deployment and diagnostic evidence](audit-history/2026-12-23-loose-coil-lights-icon.md)
 records the guarded deployments and preserved concurrent focus styling.
+
+
+## Lights page refinement concepts after the Notes redesign
+
+Trevor requested small visual updates and ideas, not deployment. Read-only live
+Safari inspection confirmed Room focus still uses a heavy sans-serif title,
+four large scene tiles, a Schedules & settings disclosure and rounded room
+cards. The existing room organization and explicit device controls remain the
+basis of the proposals. The newly selected Loose coil icon is retained.
+
+The conversation preview `lights-page-refinements.html` in this thread's
+visualization directory compares **Soft cards**, **Open rows** and **Scene
+strip**. Soft cards is closest to the existing layout; Open rows is the
+assistant's recommendation for continuity with Notes and Environment; Scene
+strip reduces the scene area to one row. All use the established italic
+Baskerville page heading, quiet Vacation stripe beneath scenes, aligned status
+text and progressively disclosed room controls. The first six rooms and sample
+states are shown. Office uplights are labeled intentionally unplugged, retaining
+Trevor's prior context. No option has been selected.
+
+The shared visual guide and the checked [Butterick heading
+passage](https://practicaltypography.com/headings.html) and [spacing
+passage](https://practicaltypography.com/space-above-and-below.html) inform fewer
+competing levels, lighter emphasis and closer grouping. The italic page title
+follows Trevor's existing house identity; it is not attributed to Butterick's
+preference for bold headings. Type and controls reuse the existing font roles.
+
+Static fragment checks passed. Native Safari reviewed all three variants at
+390px product width and a narrow, approximately 288px product width using 300%
+zoom. Room expansion, local brightness/power feedback, scene selection, variant
+navigation and opening/closing settings were exercised. The final change only
+hides redundant Off text beside an off room. The in-app browser was unavailable;
+physical iPhone presentation is unverified. Preview actions are local only. No
+live light, scene, schedule, dashboard configuration or frontend file changed.
