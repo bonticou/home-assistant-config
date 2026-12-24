@@ -2,6 +2,16 @@
 
 A human-readable map of the Home Assistant device model. The full audit dump is in [device-inventory-detail.md](device-inventory-detail.md); this page is the quick view.
 
+## MTA monthly ticket — December 23 addition
+
+The monthly train ticket is a separate Notes item named **MTA pass**. Added
+four durable helpers (`input_datetime.mta_pass_expiration_date`,
+`mta_pass_snooze_until`, `mta_pass_renewed_at`, and
+`input_text.mta_pass_renewed_expiration_date`), three template entities,
+four scripts and two automations. Renewal and snooze actions bind to the exact
+ticket cycle; parking helpers and their 1-/3-month options remain separate.
+The JSON includes these 13 YAML entities; baseline global totals remain dated.
+
 ## Master Evening motion — December 12
 
 Master thermostat motion now brings the bedroom lantern and linked sconces to

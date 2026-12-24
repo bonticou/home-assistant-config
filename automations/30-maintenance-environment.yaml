@@ -2874,3 +2874,45 @@
   max: 10
   trace:
     stored_traces: 20
+
+- id: mta_pass_expiration_reminder
+  alias: "MTA Pass — Monthly Reminder"
+  description: Reminds Trevor at 7:30 AM, starting five days before the monthly train ticket expires.
+  triggers:
+    - trigger: time
+      at: "07:30:00"
+  actions:
+    - action: script.mta_pass_send_reminder
+  mode: single
+
+- id: mta_pass_notification_actions
+  alias: "MTA Pass — Notification Actions"
+  description: Handles only the exact monthly ticket cycle named by the push action.
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+  conditions:
+    - condition: template
+      value_template: >-
+        {% set a = trigger.event.data.action | default('') %}
+        {% set cycle = states('input_datetime.mta_pass_expiration_date') %}
+        {{ cycle not in ['unknown', 'unavailable', 'none', '']
+           and a in ['MTA_PASS_RENEWED_' ~ cycle, 'MTA_PASS_SNOOZE_' ~ cycle] }}
+  actions:
+    - variables:
+        cycle: "{{ trigger.event.data.action[-10:] }}"
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.action == 'MTA_PASS_RENEWED_' ~ cycle }}"
+          sequence:
+            - action: script.mta_pass_mark_renewed
+              data:
+                cycle: "{{ cycle }}"
+      default:
+        - action: script.mta_pass_snooze
+          data:
+            cycle: "{{ cycle }}"
+            days: 1
+  mode: queued
+  max: 5

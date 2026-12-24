@@ -24,7 +24,7 @@ lovelace:
   resources:
     - url: /local/calm-mobile-scrollbars.js?v=6
       type: module
-    - url: /local/house-notices-card.js?v=62
+    - url: /local/house-notices-card.js?v=64
       type: module
     - url: /local/radon-air-quality-card.js?v=14
       type: module
@@ -876,6 +876,20 @@ input_datetime:
     name: NWP Parking Pass Replaced At
     has_date: true
     has_time: true
+  # Monthly train ticket, independent of the NWP parking-pass cycle.
+  # No initial values: preserve the live cycle and snooze across reload/restart.
+  mta_pass_expiration_date:
+    name: MTA Pass Expiration Date
+    has_date: true
+    has_time: false
+  mta_pass_snooze_until:
+    name: MTA Pass Snooze Until
+    has_date: true
+    has_time: true
+  mta_pass_renewed_at:
+    name: MTA Pass Renewed At
+    has_date: true
+    has_time: true
   metro_north_commute_last_notified_at:
     name: Metro-North Commute Last Notified At
     has_date: true
@@ -917,6 +931,9 @@ input_text:
     # Restored JSON: candidate, since, last sent state and notification time.
   nwp_parking_pass_replaced_expiration_date:
     name: NWP Parking Pass Replaced Expiration Date
+    max: 10
+  mta_pass_renewed_expiration_date:
+    name: MTA Pass Renewed Expiration Date
     max: 10
   water_latest_alert_kind:
     name: Water Latest Alert Kind

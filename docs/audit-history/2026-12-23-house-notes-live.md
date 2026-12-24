@@ -360,3 +360,52 @@ your dot shortcut in Messaging and Call modes; actual named shortcuts and phone
 launch behavior still need setup/verification. Sources:
 [Dot channels](https://learn.chatgpt.com/docs/dots/channels) and
 [Apple shortcut URLs](https://support.apple.com/en-ie/guide/shortcuts/apd624386f42/10.0/ios/27).
+
+## Separate monthly MTA pass
+
+Trevor clarified that the monthly train ticket should be its own item named
+**MTA pass**, on the same reminder timeline as NWP parking. Added an independent
+train-ticket entry, with its own expiration, handled-cycle ledger, renewal
+stamp and snooze. Initial expiration is December 31, 2026, matching the existing
+parking timeline at Trevor's direction; this is not evidence of a ticket purchase.
+The reminder window opens December 26 and sends at 7:30 AM, five days before
+expiration, then each morning until renewed or snoozed.
+
+Renewed advances only the train ticket, by one calendar month; it cannot select
+three months. Completion and push-snooze actions carry the exact expiration
+cycle, so duplicate taps and old notifications cannot change a newer cycle.
+Month ends, year changes and leap years are handled. An overdue renewal catches
+up to the current ticket month. The NWP reminder, saved values and 1-/3-month
+choices are unchanged. Each item has its own notification tag. No purchase,
+completion, snooze or test push was performed during deployment.
+
+The Notes row uses the existing date treatment and shared detail sheet, with
+short ticket-specific copy and optional reminder mechanics under More details.
+No self-link is shown as an Open page action. Shared visual-guide rules applied:
+stable date/title alignment, consistent type roles and restrained emphasis.
+
+Deployment `fb1e21f93e214b47acfc02484fc74e2e` added the separate item, followed by
+`f0f7966f426b4bdbb1b8ca32f2521fd1` for wording that also fits an overdue ticket.
+Live configuration validation and independent file-hash readbacks passed.
+Script/template/automation reloads completed; input-datetime and input-text
+helpers were reloaded through the supported YAML controls. No Core restart.
+The two automations read back on, the completion script is loaded, the expiration
+reads December 31 and reminder-open date December 26, with the due sensor off.
+The active frontend uses v64.
+
+Six focused production-template tests passed: monthly/year/leap rollover,
+duplicate/stale/missing-cycle handling, five-day and 7:30 boundaries, missing
+helper guards, restored snooze/daily idempotence, DST-local snoozes and separate
+timeline/action data. JavaScript syntax, YAML parsing, inventory coverage and
+whitespace checks passed. Existing scripts, helper definitions and live
+monolithic automations were compared semantically and preserved. Inventory
+records the 13 new YAML entities; Recorder inventory was regenerated without a
+database copy, retaining the earlier Environment and House notes commentary.
+Recording policy is unchanged.
+
+Live Safari at about 384 CSS px showed MTA pass and NWP parking pass as separate
+December 31 rows and opened/closed the MTA detail sheet without clipping. The
+final wording-only adjustment was verified by live content readback. Physical
+phone gestures and the next eligible scheduled push remain naturally untested.
+These are HA-owned reminder controls; a new source-record/Eames adapter was not
+added or represented as qualified.

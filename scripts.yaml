@@ -6165,3 +6165,183 @@ away_lights_report_result:
               tag: away-lights-result
               group: away-security
               url: /calm-mobile/lights
+
+mta_pass_send_reminder:
+  alias: MTA Pass Send Reminder
+  description: Reminds at 7:30 AM starting five days before the monthly train ticket expires, until renewed or snoozed.
+  icon: mdi:train
+  mode: single
+  sequence:
+    # Read the durable cycle and native timestamp directly, including on the
+    # exact minute that the next morning's snooze expires.
+    - condition: template
+      value_template: >-
+        {% set expires = states('input_datetime.mta_pass_expiration_date') %}
+        {% set renewed = states('input_datetime.mta_pass_renewed_at') %}
+        {% set renewed_cycle = states('input_text.mta_pass_renewed_expiration_date') %}
+        {% set snooze_ts = state_attr('input_datetime.mta_pass_snooze_until', 'timestamp') | float(0) %}
+        {% if expires in ['unknown', 'unavailable', 'none', ''] %}
+          false
+        {% else %}
+          {% set reminder_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=5) %}
+          {% set renewed_current_cycle = renewed_cycle == expires
+             and renewed not in ['unknown', 'unavailable', 'none', '']
+             and renewed[:10] >= reminder_opens.strftime('%Y-%m-%d') %}
+          {{ not renewed_current_cycle
+             and snooze_ts <= as_timestamp(now())
+             and now() >= today_at('07:30:00')
+             and now().strftime('%Y-%m-%d') >= reminder_opens.strftime('%Y-%m-%d') }}
+        {% endif %}
+    - variables:
+        expires: "{{ states('input_datetime.mta_pass_expiration_date') }}"
+        expires_label: >-
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ strptime(expires, '%Y-%m-%d').strftime('%B %d, %Y') }}
+          {% else %}
+            the saved expiration date
+          {% endif %}
+        days_until: >-
+          {% if expires not in ['unknown', 'unavailable', ''] %}
+            {{ ((strptime(expires, '%Y-%m-%d')).date() - now().date()).days }}
+          {% else %}
+            999
+          {% endif %}
+        reminder_phrase: >-
+          {% set days = days_until | int(999) %}
+          {% if days < 0 %}
+            expired on {{ expires_label | trim }}
+          {% elif days == 0 %}
+            expires today
+          {% elif days == 1 %}
+            expires tomorrow
+          {% else %}
+            expires {{ expires_label | trim }}
+          {% endif %}
+    - action: script.notify_trevor_phone
+      data:
+        title: >-
+          {% set days = days_until | int(999) %}
+          {% if days == 1 %}
+            🚆 MTA pass expires tomorrow
+          {% elif days == 0 %}
+            🚆 MTA pass expires today
+          {% elif days < 0 %}
+            🚆 MTA pass expired
+          {% else %}
+            🚆 Buy your next MTA pass
+          {% endif %}
+        message: >-
+          Your monthly train ticket {{ reminder_phrase | trim }}.
+          Buy your monthly train ticket, then mark Renewed.
+        data:
+          group: personal-admin
+          tag: mta-pass
+          url: /calm-mobile/notices
+          actions:
+            - action: "{{ 'MTA_PASS_RENEWED_' ~ expires }}"
+              title: Renewed
+            - action: "{{ 'MTA_PASS_SNOOZE_' ~ expires }}"
+              title: Snooze 1d
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.mta_pass_snooze_until
+      data:
+        datetime: "{{ (today_at('07:30:00') + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S') }}"
+
+mta_pass_mark_renewed:
+  alias: MTA Pass Mark Renewed
+  description: Records the named train-ticket cycle as renewed and advances it by one calendar month.
+  icon: mdi:train
+  mode: single
+  fields:
+    cycle:
+      description: Exact expiration date from the reminder being handled.
+      required: true
+      example: "2026-12-31"
+  sequence:
+    # A repeated tap or an old notification cannot advance another month.
+    - condition: template
+      value_template: >-
+        {{ cycle | default('') == states('input_datetime.mta_pass_expiration_date')
+           and cycle | default('') not in ['unknown', 'unavailable', 'none', ''] }}
+    - variables:
+        pass_months: 1
+        pass_now: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        current_expiration: "{{ states('input_datetime.mta_pass_expiration_date') }}"
+        replacement_start: >-
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% if current_expiration not in ['unknown', 'unavailable', 'none', ''] %}
+            {% set next_day = (strptime(current_expiration, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d') %}
+            {{ next_day if next_day > today else today }}
+          {% else %}
+            {{ today }}
+          {% endif %}
+        replacement_expiration: >-
+          {% set pass_len = pass_months | int(1) %}
+          {% set start = strptime(replacement_start | trim, '%Y-%m-%d') %}
+          {% set month_number = start.month + pass_len - 1 %}
+          {% set expiry_year = start.year + (((month_number - 1) / 12) | int) %}
+          {% set expiry_month = ((month_number - 1) % 12) + 1 %}
+          {% if expiry_month == 12 %}
+            {% set first_next = strptime('%04d-01-01' | format(expiry_year + 1), '%Y-%m-%d') %}
+          {% else %}
+            {% set first_next = strptime('%04d-%02d-01' | format(expiry_year, expiry_month + 1), '%Y-%m-%d') %}
+          {% endif %}
+          {{ (first_next - timedelta(days=1)).strftime('%Y-%m-%d') }}
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.mta_pass_expiration_date
+      data:
+        date: "{{ replacement_expiration | trim }}"
+    - action: input_datetime.set_datetime
+      target:
+        entity_id:
+          - input_datetime.mta_pass_renewed_at
+          - input_datetime.mta_pass_snooze_until
+      data:
+        datetime: "{{ pass_now }}"
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.mta_pass_renewed_expiration_date
+      data:
+        value: >-
+          {{ current_expiration if current_expiration not in ['unknown', 'unavailable', 'none', ''] else '' }}
+    - action: script.mta_pass_clear_notification
+
+mta_pass_snooze:
+  alias: MTA Pass Snooze
+  description: Snoozes the monthly train ticket reminder to 7:30 AM after the chosen number of days.
+  icon: mdi:alarm-snooze
+  mode: restart
+  fields:
+    cycle:
+      description: Exact expiration date of the reminder being snoozed.
+      required: true
+    days:
+      description: Days to snooze the monthly train ticket reminder
+      example: 1
+  sequence:
+    - condition: template
+      value_template: >-
+        {{ cycle | default('') == states('input_datetime.mta_pass_expiration_date')
+           and cycle | default('') not in ['unknown', 'unavailable', 'none', ''] }}
+    - variables:
+        snooze_days: "{{ days | default(1) | int(1) }}"
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.mta_pass_snooze_until
+      data:
+        datetime: "{{ (today_at('07:30:00') + timedelta(days=snooze_days)).strftime('%Y-%m-%d %H:%M:%S') }}"
+    - action: script.mta_pass_clear_notification
+
+mta_pass_clear_notification:
+  alias: MTA Pass Clear Notification
+  description: Clears the active monthly train ticket notification tag.
+  icon: mdi:train
+  mode: restart
+  sequence:
+    - action: script.notify_trevor_phone
+      data:
+        message: clear_notification
+        data:
+          tag: mta-pass

@@ -7,12 +7,12 @@ A recording-focused inventory for Home Assistant Recorder. This sits next to the
 | Thing | Count |
 | --- | --- |
 | Configured retention | 30 days |
-| Entities reviewed | 2636 |
-| Recorder candidates | 1615 |
+| Entities reviewed | 2649 |
+| Recorder candidates | 1628 |
 | Excluded by Recorder config | 664 |
 | Disabled in registry | 357 |
-| Low stateful-need candidates | 176 |
-| Medium stateful-need candidates | 494 |
+| Low stateful-need candidates | 178 |
+| Medium stateful-need candidates | 500 |
 | High stateful-need candidates | 530 |
 
 ## Data Quality
@@ -45,6 +45,14 @@ includes annual filing cycles and source-backed property-tax installments. A
 restored text helper stores three daily property-tax send stamps. Recording
 policy is unchanged; database row counts remain unmeasured.
 
+### Monthly MTA pass
+
+A separate monthly train-ticket reminder adds four durable helpers, three
+low-frequency templates, four scripts and two automations. Its exact cycle and
+snooze timestamp survive restarts independently of Recorder. Parking remains
+separate. Recording policy is unchanged; no database copy was available for
+this inventory update.
+
 ## Current Recorder Config
 
 | Setting | Value |
@@ -58,14 +66,14 @@ policy is unchanged; database row counts remain unmeasured.
 
 | Category | Entities | Low | Medium | High | DB rows | Live attr bytes |
 | --- | --- | --- | --- | --- | --- | --- |
-| derived_summary_or_dashboard_state | 146 | 146 | 0 | 0 |  |  |
+| derived_summary_or_dashboard_state | 148 | 148 | 0 | 0 |  |  |
 | camera_or_event_state | 18 | 18 | 0 | 0 |  |  |
 | integration_config_or_update_state | 8 | 8 | 0 | 0 |  |  |
 | infrastructure_health_diagnostic | 2 | 2 | 0 | 0 |  |  |
 | signal_quality_diagnostic | 2 | 2 | 0 | 0 |  |  |
 | event_or_safety_history | 433 | 0 | 0 | 433 |  |  |
-| operational_state_history | 422 | 0 | 422 | 0 |  |  |
-| uncategorized | 415 | 0 | 0 | 0 |  |  |
+| operational_state_history | 428 | 0 | 428 | 0 |  |  |
+| uncategorized | 420 | 0 | 0 | 0 |  |  |
 | physical_timeseries | 97 | 0 | 0 | 97 |  |  |
 | infrastructure_or_camera_misc | 72 | 0 | 72 | 0 |  |  |
 
@@ -73,16 +81,16 @@ policy is unchanged; database row counts remain unmeasured.
 
 | Domain | Recorder candidates | Low | Medium | High | Unknown | DB rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| sensor | 471 | 111 | 20 | 235 | 105 |  |
-| binary_sensor | 295 | 4 | 49 | 152 | 90 |  |
-| automation | 191 | 14 | 177 | 0 | 0 |  |
-| script | 154 | 10 | 144 | 0 | 0 |  |
-| input_datetime | 92 | 5 | 0 | 13 | 74 |  |
+| sensor | 473 | 113 | 20 | 235 | 105 |  |
+| binary_sensor | 296 | 4 | 49 | 152 | 91 |  |
+| automation | 193 | 14 | 179 | 0 | 0 |  |
+| script | 158 | 10 | 148 | 0 | 0 |  |
+| input_datetime | 95 | 5 | 0 | 13 | 77 |  |
 | switch | 88 | 8 | 0 | 67 | 13 |  |
 | device_tracker | 74 | 0 | 74 | 0 | 0 |  |
 | input_boolean | 46 | 2 | 0 | 8 | 36 |  |
 | light | 42 | 0 | 3 | 2 | 37 |  |
-| input_text | 32 | 4 | 0 | 5 | 23 |  |
+| input_text | 33 | 4 | 0 | 5 | 24 |  |
 | valve | 30 | 0 | 0 | 30 | 0 |  |
 | media_player | 27 | 0 | 27 | 0 | 0 |  |
 | input_number | 22 | 0 | 0 | 4 | 18 |  |

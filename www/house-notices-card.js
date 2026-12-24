@@ -1282,6 +1282,7 @@ class HouseNoticesCard extends HTMLElement {
     let summary = raw.brief_summary || raw.summary || item.narrative || "";
     if (!item.record) {
       if (id.startsWith("nwp-parking-pass-")) summary = "Apply for the next parking pass before this one expires.";
+      else if (id.startsWith("mta-pass-")) summary = "Buy your monthly train ticket.";
       else if (id.startsWith("bonticou-de-franchise-tax-")) summary = "Pay the annual Delaware LLC tax through the state portal.";
       else if (id.startsWith("casey-winston-wy-annual-report-")) summary = "File the annual report through Wyoming’s portal.";
       else if (id.startsWith("garbage-recycling-")) summary = item.narrative || summary;
@@ -1311,6 +1312,7 @@ class HouseNoticesCard extends HTMLElement {
     if (!note && !item.record && id === "ting-watch") note = "Open Ting for guidance. This alert cannot shut off power.";
     if (!note && !item.record && id === "away-security") note = "Garage closing checks the camera, nearby motion and the door path first.";
     if (!note && !item.record && id.startsWith("nwp-parking-pass-")) note = "Mark replaced only after the new pass is confirmed.";
+    if (!note && !item.record && id.startsWith("mta-pass-")) note = "Mark Renewed after the ticket is purchased.";
     return {
       summary:this.friendlyDates(summary), essentialFacts, note,
       supportingSummary:raw.summary && raw.summary !== summary ? this.friendlyDates(raw.summary) : "",

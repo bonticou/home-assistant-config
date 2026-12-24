@@ -61,6 +61,7 @@
             is_state('binary_sensor.casey_passport_renewal_due', 'on') and states('input_datetime.casey_passport_expiration_date') <= today,
             is_state('binary_sensor.casey_driver_license_renewal_due', 'on') and states('input_datetime.casey_driver_license_expiration_date') <= today,
             is_state('binary_sensor.nwp_parking_pass_due', 'on'),
+            is_state('binary_sensor.mta_pass_due', 'on'),
             is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
             is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
             is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
@@ -132,6 +133,7 @@
               is_state('binary_sensor.casey_passport_renewal_due', 'on') and states('input_datetime.casey_passport_expiration_date') <= today,
               is_state('binary_sensor.casey_driver_license_renewal_due', 'on') and states('input_datetime.casey_driver_license_expiration_date') <= today,
               is_state('binary_sensor.nwp_parking_pass_due', 'on'),
+              is_state('binary_sensor.mta_pass_due', 'on'),
               is_state('binary_sensor.bonticou_llc_de_franchise_tax_due', 'on') and llc_due not in ['unknown', 'unavailable', 'none', ''] and llc_due <= today,
               is_state('binary_sensor.casey_winston_llc_wy_annual_report_due', 'on') and wy_llc_due not in ['unknown', 'unavailable', 'none', ''] and wy_llc_due <= today,
               is_state('binary_sensor.garbage_recycling_takeout_due', 'on') and garbage_due not in ['unknown', 'unavailable', 'none', ''] and garbage_due <= today,
@@ -181,6 +183,7 @@
               states('input_datetime.casey_passport_expiration_date'),
               states('input_datetime.casey_driver_license_expiration_date'),
               states('input_datetime.nwp_parking_pass_expiration_date'),
+              states('input_datetime.mta_pass_expiration_date'),
               states('sensor.bonticou_llc_de_franchise_tax_due_date'),
               states('sensor.casey_winston_llc_wy_annual_report_due_date'),
               states('sensor.garbage_recycling_next_pickup'),
@@ -247,6 +250,7 @@
               states('input_datetime.casey_passport_expiration_date'),
               states('input_datetime.casey_driver_license_expiration_date'),
               states('input_datetime.nwp_parking_pass_expiration_date'),
+              states('input_datetime.mta_pass_expiration_date'),
               states('sensor.bonticou_llc_de_franchise_tax_due_date'),
               states('sensor.casey_winston_llc_wy_annual_report_due_date'),
               states('sensor.garbage_recycling_next_pickup'),
@@ -790,6 +794,52 @@
                   'actions': ([{'label': 'Replaced (1-mo)', 'service': 'script.nwp_parking_pass_mark_replaced', 'data': {'months': 1}, 'confirm': true, 'inline': false},
                     {'label': 'Replaced (3-mo)', 'service': 'script.nwp_parking_pass_mark_replaced', 'data': {'months': 3}, 'confirm': true, 'inline': false},
                     {'label': 'Snooze 1d', 'service': 'script.nwp_parking_pass_snooze', 'data': {'days': 1}, 'inline': false}] if nwp_active else [])
+                }] %}
+              {% endif %}
+            {% endif %}
+            {% set mta_expires = states('input_datetime.mta_pass_expiration_date') %}
+            {% if mta_expires not in ['unknown', 'unavailable', 'none', ''] %}
+              {% set mta_reminder = states('sensor.mta_pass_reminder_opens') %}
+              {% set mta_renewed = states('input_datetime.mta_pass_renewed_at') %}
+              {% set mta_renewed_cycle = states('input_text.mta_pass_renewed_expiration_date') %}
+              {% set mta_renewed_current_cycle = mta_renewed_cycle == mta_expires
+                 and mta_renewed not in ['unknown', 'unavailable', 'none', '']
+                 and mta_reminder not in ['unknown', 'unavailable', 'none', '']
+                 and mta_renewed[:10] >= mta_reminder %}
+              {% set mta_active = is_state('binary_sensor.mta_pass_due', 'on') %}
+              {% if not mta_renewed_current_cycle and (mta_active or (mta_expires >= today and mta_expires <= horizon)) %}
+                {% set mta_days_until = ((strptime(mta_expires, '%Y-%m-%d')).date() - now().date()).days %}
+                {% set ns.items = ns.items + [{
+                  'id': 'mta-pass-' ~ mta_expires,
+                  'title': 'MTA pass',
+                  'emoji': '🚆',
+                  'icon': 'mdi:train',
+                  'group': 'Personal admin',
+                  'state': 'active' if mta_active else 'upcoming',
+                  'severity': 'watch' if mta_active else 'info',
+                  'date': mta_expires,
+                  'due_prefix': 'Expires',
+                  'badge': 'expires tomorrow' if mta_days_until == 1 else 'expires today' if mta_days_until == 0 else 'expired' if mta_days_until < 0 else 'buy now' if mta_active else '',
+                  'badge_class': 'due' if mta_active else '',
+                  'show_in_upcoming': true,
+                  'basis_date': mta_reminder,
+                  'basis_prefix': 'reminder opens',
+                  'narrative': states('sensor.mta_pass_status'),
+                  'url': '',
+                  'entity_id': 'sensor.mta_pass_status',
+                  'details': {
+                    'summary': 'Buy your monthly train ticket.',
+                    'facts': [
+                      'Ticket: Monthly train pass',
+                      'Expiration: ' ~ strptime(mta_expires, '%Y-%m-%d').strftime('%B %d, %Y'),
+                      'Reminders start: ' ~ (strptime(mta_reminder, '%Y-%m-%d').strftime('%B %d, %Y') if mta_reminder not in ['unknown', 'unavailable', 'none', ''] else 'unknown'),
+                      'Current status: ' ~ states('sensor.mta_pass_status')
+                    ],
+                    'after_action': 'Renewed closes this ticket cycle and moves its expiration forward by one calendar month. The NWP parking pass is tracked separately.',
+                    'tracking': 'Reminders start five days before expiration at 7:30 AM and repeat each morning until renewed or snoozed. Mark Renewed only after buying the ticket. Upcoming shows the expiration date; Needs Attention follows the open, unsnoozed reminder window.'
+                  },
+                  'actions': ([{'label': 'Renewed', 'service': 'script.mta_pass_mark_renewed', 'data': {'cycle': mta_expires}, 'confirm': true, 'inline': false},
+                    {'label': 'Snooze 1d', 'service': 'script.mta_pass_snooze', 'data': {'cycle': mta_expires, 'days': 1}, 'inline': false}] if mta_active else [])
                 }] %}
               {% endif %}
             {% endif %}

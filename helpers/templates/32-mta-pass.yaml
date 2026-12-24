@@ -1,0 +1,69 @@
+- sensor:
+      - name: "MTA Pass Reminder Opens"
+        unique_id: mta_pass_reminder_opens
+        device_class: date
+        icon: mdi:train
+        state: >
+          {% set expires = states('input_datetime.mta_pass_expiration_date') %}
+          {% if expires not in ['unknown', 'unavailable', 'none', ''] %}
+            {{ (strptime(expires, '%Y-%m-%d') - timedelta(days=5)).strftime('%Y-%m-%d') }}
+          {% else %}
+            unknown
+          {% endif %}
+
+- sensor:
+      - name: "MTA Pass Status"
+        unique_id: mta_pass_status
+        icon: mdi:train
+        state: >
+          {% set expires = states('input_datetime.mta_pass_expiration_date') %}
+          {% set renewed = states('input_datetime.mta_pass_renewed_at') %}
+          {% set renewed_cycle = states('input_text.mta_pass_renewed_expiration_date') %}
+          {% set snooze_ts = state_attr('input_datetime.mta_pass_snooze_until', 'timestamp') | float(0) %}
+          {% set snoozed = snooze_ts > as_timestamp(now()) %}
+          {% if expires in ['unknown', 'unavailable', 'none', ''] %}
+            Missing expiry
+          {% else %}
+            {% set reminder_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=5) %}
+            {% set renewed_current_cycle = renewed_cycle == expires
+               and renewed not in ['unknown', 'unavailable', 'none', '']
+               and renewed[:10] >= reminder_opens.strftime('%Y-%m-%d') %}
+            {% set days_until = ((strptime(expires, '%Y-%m-%d')).date() - now().date()).days %}
+            {% if renewed_current_cycle %}
+              Renewed
+            {% elif snoozed %}
+              Snoozed
+            {% elif days_until < 0 %}
+              Expired
+            {% elif days_until == 0 %}
+              Expires today
+            {% elif days_until == 1 %}
+              Expires tomorrow
+            {% elif days_until <= 5 %}
+              Buy next month’s ticket
+            {% else %}
+              Expires {{ strptime(expires, '%Y-%m-%d').strftime('%b %d, %Y') }}
+            {% endif %}
+          {% endif %}
+
+- binary_sensor:
+      - name: "MTA Pass Due"
+        unique_id: mta_pass_due
+        state: >
+          {% set expires = states('input_datetime.mta_pass_expiration_date') %}
+          {% set renewed = states('input_datetime.mta_pass_renewed_at') %}
+          {% set renewed_cycle = states('input_text.mta_pass_renewed_expiration_date') %}
+          {% set snooze_ts = state_attr('input_datetime.mta_pass_snooze_until', 'timestamp') | float(0) %}
+          {% set snoozed = snooze_ts > as_timestamp(now()) %}
+          {% if expires in ['unknown', 'unavailable', 'none', ''] %}
+            false
+          {% else %}
+            {% set reminder_opens = strptime(expires, '%Y-%m-%d') - timedelta(days=5) %}
+            {% set renewed_current_cycle = renewed_cycle == expires
+               and renewed not in ['unknown', 'unavailable', 'none', '']
+               and renewed[:10] >= reminder_opens.strftime('%Y-%m-%d') %}
+            {{ not snoozed
+               and not renewed_current_cycle
+               and now().strftime('%Y-%m-%d') >= reminder_opens.strftime('%Y-%m-%d') }}
+          {% endif %}
+        icon: mdi:train
