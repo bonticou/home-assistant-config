@@ -1,0 +1,66 @@
+# Garbage and recycling Quiet banner — December 23, 2026
+
+## Request and decision
+
+Trevor supplied the existing mint Home reminder and requested new designs.
+After rejecting generic concepts that missed the current project style, he
+selected **1 — Quiet banner** from the revised Home-context study. This authorizes
+the banner presentation and matching task details; it does not change collection
+dates, the source calendar, push policy or completion semantics.
+
+## Context and findings
+
+Reviewed the June 11 sticky-bar audit, current Home/Notes design, shared visual
+guide, operations map and administrative deployment runbooks. Live and local
+banner definitions matched. The existing sticky sensor already owns normal
+evening/morning admission, holiday exceptions and action availability. The
+confirmed completion script stamps the specific pickup; no new helper or
+automation is needed for this design.
+
+The approved treatment is navy glass with restrained warm accents, a small
+unframed recycling icon, regular operational text and separate Details and
+Taken out controls. The Home greeting retains its existing Baskerville italic
+role. Main-card taps cannot mutate the household model.
+
+## Implementation
+
+- Replaced the mint presentation with Quiet banner above the existing greeting.
+- Split the authoritative narrative into a timing line and recycling summary.
+  Holiday/exception messages remain complete; missing data is not shown as healthy.
+- Preserved the existing pickup-date payload, confirmation and action guard.
+- Added a centered, frosted Details sheet with a regular Baskerville title,
+  one close control, the same timing/materials and the same confirmed completion.
+- Put the pickup date, curb-return instructions, cycle explanation and named
+  official source under More details. Corrected literal Markdown discovered
+  during live QA to explicit HTML paragraphs, emphasis and a named link.
+
+Applied the [shared visual guide](../../../../ames/foundation/VISUAL_STYLE.md),
+reusing the checked Butterick [hierarchy](https://practicaltypography.com/headings.html)
+and [spacing](https://practicaltypography.com/space-above-and-below.html) principles
+and Brown's [responsive typesetting](https://alistapart.com/article/flexible-typesetting/).
+Preserve established font jobs, group related text by space and keep emphasis
+scarce. Exact dimensions and colors are implementation judgments.
+
+## Checks and deployment
+
+- Repository and deployment YAML parse successfully; ten JavaScript templates compile.
+- Evening, morning, holiday-delay and unavailable-state fixtures pass.
+- Parsed comparison proves the original completion action is identical and all
+  unrelated dashboard data is unchanged. Existing repository/live differences
+  were preserved by preparing the deployment from the exact live baseline.
+- Device inventory coverage passes: 183 active control references recorded.
+- Admin deployments `d4b6314251cb4c058bb2b32fd2e78da2` and
+  `847a271e104a46cc9ad2dd0826fa13ef` applied successfully with real HA config
+  validation and exact file readback. No reload domain or Core restart needed.
+- Final dashboard SHA256:
+  `b4b08b3ce4134006558f7eae765ce23f05ef8a7dcea456ed97daec646bb89eb9`.
+- Connected Safari verified the new live banner, normal evening timing/materials,
+  separate controls, centered frosted sheet, single close control, optional
+  supporting details and Escape dismissal. Completion was not executed for QA.
+
+Fresh Safari rendering also verified the corrected supporting paragraphs, 7:00 AM
+emphasis and the functional named Official schedule link. Physical iPhone
+rendering remains unverified. Future schedule/source coverage
+and service facts retain their existing owners; this presentation change does
+not extend the dated calendar or qualify Eames intake. Review drift before
+using either administrative backup for recovery.

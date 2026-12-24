@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 23: Garbage and recycling Quiet banner](2026-12-23-garbage-quiet-banner.md): selected navy Home reminder, separate confirmed completion and centered bespoke details; deployed with live readback and Safari checks.
+
 - [2026-12-23 Loose coil Lights icon](2026-12-23-loose-coil-lights-icon.md): selected globe/coil shared by tab and shortcut; guarded deployment, loading-order repair and live Safari verification.
 
 - [2026-12-23 Navigation focus underline](2026-12-23-navigation-focus-underline.md): intermittent label underline replaced with neutral icon focus fill; selection pill retained, deployed and keyboard/pointer checked in Safari.

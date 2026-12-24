@@ -293,3 +293,12 @@ confirmation, cancel, focus return, reverse Tab wrapping and reminder clearing
 were checked. Baskerville is installed locally and the greeting's computed
 family matches the project stack. These are local previews, not actual iPhone
 or live HA verification. No production assets, rules, helpers or state changed.
+
+### Selected and implemented: Quiet banner
+
+Trevor selected **1 — Quiet banner** from the revised study. The Home reminder
+now uses that presentation above the greeting, with separate Details and Taken
+out controls. Its centered task sheet preserves the established Notes typography,
+restrained close control and optional supporting detail. The existing collection
+schedule, holiday handling, push rules and confirmed current-pickup action remain
+authoritative. See [implementation and live checks](audit-history/2026-12-23-garbage-quiet-banner.md).
