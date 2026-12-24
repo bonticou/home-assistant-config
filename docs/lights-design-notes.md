@@ -1123,3 +1123,17 @@ passed. All four curl variants and carousel navigation were visually reviewed
 in the in-app browser at 390 pixels; the 320-pixel layout check found no
 horizontal overflow. No curl treatment has been selected or deployed, and no
 Home Assistant configuration or device state changed.
+
+Trevor selected **Loose coil**, option three, for the top Lights tab and the
+Home shortcut. Both now share `calm:lights` and the same filled path, derived
+from the exact approved SVG in `www/icons/lights-loose-coil.svg`. Existing
+shortcut actions and state colors remain. The current Soft line resource is
+`/local/calm-mobile-soft-line.js?v=17`.
+
+Live QA caught a custom-icon loading-order fallback that left the shortcut
+blank. A scoped, once-per-element refresh through the public icon property
+resolved it. Syntax, source-path, provider and YAML semantic checks passed;
+HA validation and exact readbacks passed, and Safari showed the selected coil
+in both places together. Physical iPhone rendering remains untested. The
+[deployment and diagnostic evidence](audit-history/2026-12-23-loose-coil-lights-icon.md)
+records the guarded deployments and preserved concurrent focus styling.

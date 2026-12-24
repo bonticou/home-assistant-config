@@ -931,8 +931,7 @@ views:
                   action: more-info
               - type: template
                 entity: sensor.away_security_active_lights
-                icon: >-
-                  {{ 'mdi:lightbulb-on-outline' if states('sensor.away_security_active_lights') | int(0) > 0 else 'mdi:lightbulb-off-outline' }}
+                icon: calm:lights
                 icon_color: >-
                   {{ 'amber' if states('sensor.away_security_active_lights') | int(0) > 0 else 'grey' }}
                 content: Lights
@@ -2997,7 +2996,7 @@ views:
 
   - title: Lights
     path: lights
-    icon: mdi:lightbulb-outline
+    icon: calm:lights
     type: masonry
     cards:
       - type: custom:lights-room-focus-card

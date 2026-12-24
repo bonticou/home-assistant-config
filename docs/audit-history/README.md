@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-23 Loose coil Lights icon](2026-12-23-loose-coil-lights-icon.md): selected globe/coil shared by tab and shortcut; guarded deployment, loading-order repair and live Safari verification.
+
 - [2026-12-23 Navigation focus underline](2026-12-23-navigation-focus-underline.md): intermittent label underline replaced with neutral icon focus fill; selection pill retained, deployed and keyboard/pointer checked in Safari.
 
 - [2026-12-23 Centered thermostat popup](2026-12-23-centered-thermostat-popup.md): one compact glass sheet with inline Mode/Fan and range targets, centered with headroom and no native header; deployed and live Safari checked.
