@@ -1386,6 +1386,11 @@ views:
               ha-dialog-header, slot[name="header"], ha-icon-button {
                 display: none !important;
               }
+              /* Keep the compact surface centered even when HA's phone layout sets zero margins. */
+              wa-dialog::part(dialog), .mdc-dialog__surface {
+                margin-top: auto !important;
+                margin-bottom: auto !important;
+              }
         popup_styles: &thermostat_popup_styles
           - style: all
             styles: |
@@ -1413,21 +1418,26 @@ views:
               - classic
             styles: |
               ha-dialog {
-                --thermostat-popup-top: clamp(12px, 22dvh, calc(100dvh - 435px));
-                --thermostat-popup-width: min(344px, calc(100vw - 36px));
+                --thermostat-popup-clearance: max(32px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+                --thermostat-popup-width: min(344px, calc(100vw - 48px));
                 --ha-dialog-width-md: var(--thermostat-popup-width) !important;
                 --ha-dialog-width-full: var(--thermostat-popup-width) !important;
-                --ha-dialog-border-radius: 0px !important;
+                --ha-dialog-border-radius: 24px !important;
                 --ha-dialog-min-height: 0px !important;
-                --dialog-surface-margin-top: var(--thermostat-popup-top) !important;
-                --ha-dialog-max-height: calc(100dvh - var(--thermostat-popup-top) - max(12px, env(safe-area-inset-bottom))) !important;
+                --vertical-align-dialog: center !important;
+                --dialog-surface-margin-top: auto !important;
+                --ha-dialog-max-height: calc(100dvh - var(--thermostat-popup-clearance) - var(--thermostat-popup-clearance)) !important;
+                --mdc-dialog-min-height: 0px !important;
+                --mdc-dialog-max-height: var(--ha-dialog-max-height) !important;
               }
               .content {
                 width: var(--thermostat-popup-width) !important;
                 box-sizing: border-box;
               }
               .content .container {
-                overflow: visible;
+                overflow: auto;
+                max-height: var(--ha-dialog-max-height);
+                overscroll-behavior: contain;
                 box-sizing: border-box;
                 position: relative;
                 padding: 14px !important;
@@ -1461,42 +1471,6 @@ views:
                 - name: Dining Room
                   temperature: sensor.main_floor_2_temperature
                   humidity: sensor.main_floor_2_humidity
-            - type: custom:button-card
-              name: Thermostat settings
-              icon: mdi:chevron-right
-              show_state: false
-              tap_action:
-                action: fire-dom-event
-                browser_mod:
-                  service: browser_mod.sequence
-                  data:
-                    sequence:
-                      # Replace the face before opening the native dial so the two sheets cannot overlap.
-                      - service: browser_mod.close_popup
-                        data: {}
-                      - service: browser_mod.more_info
-                        data:
-                          entity: climate.dining_room
-                          ignore_popup_card: true
-              styles: &thermostat_settings_styles
-                card:
-                  - min-height: 44px
-                  - padding: 0 3px
-                  - border: 0
-                  - border-top: '1px solid rgba(198, 215, 236, 0.12)'
-                  - border-radius: 0
-                  - box-shadow: none
-                  - background: transparent
-                grid:
-                  - grid-template-areas: '"n i"'
-                  - grid-template-columns: 1fr 17px
-                name:
-                  - justify-self: start
-                  - font-size: 13px
-                  - font-weight: 520
-                icon:
-                  - color: '#aebacc'
-                  - width: 16px
       - type: custom:popup-card
         popup_card_id: master-climate-quick-popup
         target:
@@ -1531,24 +1505,6 @@ views:
                 - name: Ecobee sensor
                   temperature: sensor.master_sensor_new_temperature_2
                   battery: sensor.master_sensor_new_battery_2
-            - type: custom:button-card
-              name: Thermostat settings
-              icon: mdi:chevron-right
-              show_state: false
-              tap_action:
-                action: fire-dom-event
-                browser_mod:
-                  service: browser_mod.sequence
-                  data:
-                    sequence:
-                      # Replace the face before opening the native dial so the two sheets cannot overlap.
-                      - service: browser_mod.close_popup
-                        data: {}
-                      - service: browser_mod.more_info
-                        data:
-                          entity: climate.master_2
-                          ignore_popup_card: true
-              styles: *thermostat_settings_styles
       - type: vertical-stack
         cards:
           - type: custom:mushroom-title-card

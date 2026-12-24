@@ -1,5 +1,7 @@
 # Audit History
 
+- [2026-12-23 Centered thermostat popup](2026-12-23-centered-thermostat-popup.md): one compact glass sheet with inline Mode/Fan and range targets, centered with headroom and no native header; deployed and live Safari checked.
+
 - [December 23: Brief, human Notes popups](2026-12-23-notes-popup-density.md): shared brief-first sheets, optional supporting detail, readable phone layout and visible actions/safety guidance.
 
 - [December 23: Delaware tax cycle and owner-action reconciliation](2026-12-23-delaware-cycle-reconciliation.md)

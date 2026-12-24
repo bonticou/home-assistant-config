@@ -125,3 +125,16 @@ Deployed and checked in live Safari with resource version 3. Configuration
 validation and exact live readback passed. No thermostat setting changed during
 verification. Updated physical-phone rendering remains unverified. See the
 [cleanup and deployment record](audit-history/2026-12-22-thermostat-glass-cleanup.md).
+
+### One centered popup — December 23, 2026
+
+Trevor clarified that the thermostat should be one compact centered sheet with
+headroom and no stock header. This supersedes the separate native-settings
+handoff above. Both faces now include Mode and Fan alongside the target; heat/cool
+mode exposes both targets within the same sheet. Room sensors remain a disclosure.
+The dialog stays bounded and centers again as content height changes.
+
+Deployed with resource version 4, HA validation and exact readback. Six focused
+control tests passed. A fresh live Safari tab verified Main Floor's new controls
+and centered header-free layout without changing equipment settings. Physical
+iPhone rendering remains unverified. See the [implementation and recovery record](audit-history/2026-12-23-centered-thermostat-popup.md).
