@@ -210,3 +210,23 @@ companion target, 24px bottom clearance and more than 37px between content and
 the companion. No horizontal overflow or browser console errors were observed.
 The close control uses neutral focus fill. These are preview measurements, not
 physical-phone or live Home Assistant verification. No HA deployment was made.
+
+### Feasibility check — December 23, 2026
+
+The proposed embedded composer is a mock, not an established connection to the
+existing Eames. The current [Dot channel reference](https://learn.chatgpt.com/docs/dots/channels)
+supports native mobile/desktop ChatGPT and desktop web, explicitly excluding
+mobile web. No external website embed or personal-Dot messaging API was found in
+the reviewed channel documentation or current native tool catalog. The documented
+desktop `codex://` links concern local chats and do not establish a mobile Eames
+link. Existing reverse-initiation and contextual-link limits above remain open.
+
+The [October mobile release note](https://learn.chatgpt.com/docs/whats-new/dots-october-9-2026)
+documents choosing to launch ChatGPT directly into the Dot conversation. A global
+launcher into native Eames is therefore the recommended direction; the exact
+HA-to-Eames iPhone link and automatic room/page context still require actual
+verification. [ChatKit](https://developers.openai.com/api/docs/guides/chatkit)
+can embed chat backed by a custom server-side agent, but that documentation does
+not establish access to the existing Eames, his conversation or connected context.
+No new backend, connection, message, launch-setting change or HA deployment was
+performed during this documentation check.
