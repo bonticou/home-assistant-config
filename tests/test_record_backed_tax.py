@@ -16,7 +16,8 @@ class TaxRecordTests(unittest.TestCase):
         self.now = datetime(2026, 12, 23, 12)
         self.records = [dict(id='school-tax-jan-2027', kind='tax_cycle', sync_state='recorded',
                              cycle_state='open', due_on='2027-02-01', opens_on='2027-01-01',
-                             summary='Checked source deadline.', facts=['Portal verified.'])]
+                             title='School tax · second installment',
+                             summary='Checked source deadline.', facts=['Town tax website checked.'])]
         for key, due, opens in [('school-tax-sep-2026','2026-09-30','2026-09-01'),
                                 ('town-tax-apr-2026','2026-04-30','2026-04-01')]:
             self.records.append(dict(id=key, kind='tax_cycle', sync_state='recorded', cycle_state='paid',
@@ -43,6 +44,36 @@ class TaxRecordTests(unittest.TestCase):
         self.assertNotIn('town-tax-apr-2026',items)
         self.assertNotIn('school-tax-sep-2026',items)
         self.assertEqual(items['school-tax-jan-2027']['actions'],[])
+        self.assertEqual(items['school-tax-jan-2027']['title'],'School tax · second installment')
+
+    def test_unrecorded_bill_is_an_expected_window_and_weekend_moves_forward(self):
+        self.records=[]
+        self.now=datetime(2026,1,1,12)
+        item=next(i for i in self.timeline() if i['id']=='school-tax-jan-2026')
+        self.assertEqual(item['date'],'2026-02-02')  # January 31 is Saturday.
+        self.now=datetime(2027,1,1,12)
+        item=next(i for i in self.timeline() if i['id']=='school-tax-jan-2027')
+        self.assertEqual(item['date'],'2027-02-01')  # January 31 is Sunday.
+        self.assertEqual(item['due_prefix'],'Expected deadline')
+        self.assertIn('bill and amount are not on record yet',item['narrative'])
+        self.now=datetime(2028,4,1,12)
+        item=next(i for i in self.timeline() if i['id']=='town-tax-apr-2028')
+        self.assertEqual(item['date'],'2028-05-01')  # April 30 is Sunday.
+        self.now=datetime(2029,9,1,12)
+        item=next(i for i in self.timeline() if i['id']=='school-tax-sep-2029')
+        self.assertEqual(item['date'],'2029-10-01')  # September 30 is Sunday.
+
+    def test_unlinked_due_sensors_match_weekend_extension(self):
+        self.records=[]
+        self.now=datetime(2027,1,1,12)
+        groups=yaml.safe_load((ROOT/'helpers/templates/30-house-care.yaml').read_text())
+        sensor=next(s for g in groups for s in g.get('sensor',[]) if s.get('unique_id')=='school_tax_january_due_date')
+        self.assertEqual(self.env.from_string(sensor['state']).render().strip(),'2027-02-01')
+        scripts=yaml.safe_load((ROOT/'scripts.yaml').read_text())
+        for name in ['property_tax_send_reminder','property_tax_mark_paid']:
+            variables=next(s['variables'] for s in scripts[name]['sequence'] if 'due' in s.get('variables',{}))
+            rendered=self.env.from_string(variables['due']).render(tax_kind='school',month_number=1,bill_year='2027')
+            self.assertEqual(rendered.strip(),'2027-02-01')
 
     def test_completed_cycle_does_not_suppress_next_year(self):
         self.records[0]['cycle_state']='paid'

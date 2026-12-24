@@ -207,8 +207,8 @@
                 {% for tax_month in [1, 4, 9] %}
                   {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax_month | int) + 1), '%Y-%m-%d') %}
                   {% set last_day = first_next_month - timedelta(days=1) %}
-                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
                   {% if due >= today and due <= horizon %}
                     {% set ns.dates = ns.dates + [due] %}
                   {% endif %}
@@ -276,8 +276,8 @@
                 {% for tax_month in [1, 4, 9] %}
                   {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax_month | int) + 1), '%Y-%m-%d') %}
                   {% set last_day = first_next_month - timedelta(days=1) %}
-                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
                   {% if due >= today and due <= horizon %}
                     {% set ns.dates = ns.dates + [due] %}
                   {% endif %}
@@ -471,8 +471,8 @@
                 'details': {
                   'summary': env.labels | join(', '),
                   'facts': env_facts,
-                  'after_action': 'Snooze basement 24h clears the active basement humidity push and pauses repeat basement humidity notifications until tomorrow. It does not disable environment monitoring.',
-                  'tracking': 'Home Assistant keeps watching the basement climate sensor and will surface the issue again after the snooze if humidity is still high.'
+                  'after_action': 'Snooze basement 24h clears the active basement humidity push and pauses repeat basement humidity notifications until tomorrow. It does not disable environment monitoring.' if basement_humidity_active else '',
+                  'tracking': 'Home Assistant keeps watching the basement climate sensor and will surface the issue again after the snooze if humidity is still high.' if basement_humidity_active else 'Home Assistant continues watching the room conditions.'
                 },
                 'actions': [{'label': 'Snooze basement 24h', 'service': 'script.basement_humidity_snooze_24h', 'inline': false}] if basement_humidity_active else []
               }] %}
@@ -602,6 +602,11 @@
                 'basis_date': states('input_datetime.espresso_last_water_backflush')[:10],
                 'basis_prefix': 'last water backflush',
                 'narrative': states('sensor.espresso_maintenance_status'),
+                'details': {
+                  'brief_summary': 'Backflush the Profitec GO with water and clean it with Cafiza.' if water_due == cafiza_due else 'Clean the Profitec GO with Cafiza.' if cafiza_due and cafiza_due == espresso_dates[0] else 'Backflush the Profitec GO with water only.',
+                  'facts': ['Last water backflush: ' ~ states('input_datetime.espresso_last_water_backflush')[:10], 'Last Cafiza clean: ' ~ states('input_datetime.espresso_last_cafiza_clean')[:10]],
+                  'after_action': 'Mark the cleaning done after completing it. The next date follows the existing Saturday maintenance schedule.'
+                },
                 'url': '/calm-mobile/home',
                 'entity_id': 'sensor.espresso_maintenance_status',
                 'actions': espresso_actions
@@ -739,7 +744,7 @@
                   'state': 'due' if is_state(doc.state_entity, 'on') else 'upcoming',
                   'severity': 'watch' if is_state(doc.state_entity, 'on') else 'info',
                   'date': doc.expires,
-                  'due_prefix': 'Due',
+                  'due_prefix': 'Expires',
                   'badge': 'due',
                   'badge_class': 'due',
                   'show_in_upcoming': true,
@@ -867,8 +872,8 @@
                   {% set bill = '%04d-%02d-01' | format(tax_year, tax.bill_month | int) %}
                   {% set first_next_month = strptime('%04d-%02d-01' | format(tax_year, (tax.bill_month | int) + 1), '%Y-%m-%d') %}
                   {% set last_day = first_next_month - timedelta(days=1) %}
-                  {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-                  {% set due = (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
+                  {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+                  {% set due = (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') %}
                   {% set linked = state_attr('sensor.house_records', 'records') | default([], true) | selectattr('id', 'eq', tax.id ~ '-' ~ tax_year) | selectattr('kind', 'eq', 'tax_cycle') | selectattr('sync_state', 'in', ['recorded', 'waiting']) | list %}
                   {% set source = linked[0] if linked else {} %}
                   {% set due = source.due_on if linked else due %}
@@ -878,20 +883,20 @@
                   {% if not paid and (active or (due >= today and due <= horizon)) %}
                     {% set ns.items = ns.items + [{
                       'id': tax.id ~ '-' ~ tax_year,
-                      'title': tax.title ~ ' ' ~ tax_year,
+                      'title': source.title if linked else tax.title ~ ' ' ~ tax_year,
                       'emoji': tax.emoji,
                       'icon': 'mdi:bank-outline',
                       'group': 'Property',
                       'state': 'due' if active else 'upcoming',
                       'severity': 'watch' if active else 'info',
                       'date': due,
-                      'due_prefix': 'Due',
+                      'due_prefix': 'Due' if linked else 'Expected deadline',
                       'badge': 'due',
                       'badge_class': 'due',
                       'show_in_upcoming': true,
                       'basis_date': bill,
                       'basis_prefix': 'bill opens',
-                      'narrative': source.summary if linked else 'Property tax reminder remains open until marked paid.',
+                      'narrative': source.summary if linked else 'The bill and amount are not on record yet. Check North Castle’s tax payment website when it is issued.',
                       'details': {'summary': source.summary, 'facts': source.facts, 'after_action': 'Tell Eames when this installment is paid. Its owning record and this reminder are reconciled together.', 'tracking': 'A payment confirmation closes only this installment.'} if linked else {},
                       'url': tax.url,
                       'entity_id': 'input_boolean.tax_reminders_enabled',

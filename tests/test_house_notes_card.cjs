@@ -4,7 +4,7 @@ const vm = require('node:vm');
 let Card;
 const root = {innerHTML:'', querySelectorAll:()=>[], querySelector:()=>null};
 class Element {attachShadow(){this.shadowRoot={...root};return this.shadowRoot;} }
-const context = {HTMLElement:Element,customElements:{define:(name,klass)=>{Card=klass;},get:()=>undefined},window:{customCards:[],confirm:()=>false},console,Intl,Date,Set,Map,JSON,Number,String,Array,Math,document:{}};
+const context = {HTMLElement:Element,customElements:{define:(name,klass)=>{Card=klass;},get:()=>undefined},window:{customCards:[],confirm:()=>false},console,Intl,Date,URL,Set,Map,JSON,Number,String,Array,Math,document:{}};
 vm.runInNewContext(fs.readFileSync('www/house-notices-card.js','utf8'),context);
 const card = new Card();card.setConfig({});
 const tomorrow = new Date(Date.now()+86400000).toISOString().slice(0,10);
@@ -23,7 +23,7 @@ assert.match(card.shadowRoot.innerHTML,/Notes from the desk/);
 assert.equal(card.shadowRoot.innerHTML.includes('With Eames'),true);
 assert.match(card.shadowRoot.innerHTML,/Needs attention/);
 assert.match(card.shadowRoot.innerHTML,/Coming up/);
-assert.match(card.shadowRoot.innerHTML,/Further ahead/);
+assert.match(card.shadowRoot.innerHTML,/All upcoming dates/);
 assert.doesNotMatch(card.shadowRoot.innerHTML,/>Recent</);
 assert.equal(card.isAttentionItem({state:'due',date:inWeek}),true);
 assert.equal(card.recordNeedsAttention(card.houseRecords()[0]),false);
@@ -72,7 +72,7 @@ card._hass.states['input_text.de_cycle']={state:'2025'};
 assert.equal(card.recordNeedsAttention(reported),true);
 assert.match(card.recordNotice(reported).badge,/Reminder changed/);
 
-assert.match(card.renderDetailSheet(card.recordNotice(reported)),/Estate · Checked/);
+assert.match(card.renderDetailSheet(card.recordNotice(reported)),/Estate · Reminder checked/);
 
 // A record opens as a short note; attribution and history remain available
 // without turning a missing receipt into another instruction to the owner.
@@ -146,3 +146,53 @@ prevented=false;
 listener({key:'Escape',defaultPrevented:false,preventDefault(){prevented=true;},stopPropagation(){}});
 assert.equal(prevented,false);
 card.disconnectedCallback();assert.equal(listener,null);
+
+// Observed navigation/content failures: a live alert is not a dated event,
+// self-links cannot pretend to be useful destinations, and paused renewal is
+// distinct from expiry or completion.
+assert.equal(card.isInUpcomingWindow({state:'active',date:tomorrow}),false);
+assert.equal(card.isInUpcomingWindow({state:'active',date:tomorrow,show_in_upcoming:true}),true);
+assert.equal(card.destination({id:'nwp-parking-pass-2026',url:'/calm-mobile/notices'}),null);
+assert.equal(card.destination({id:'piano-tuning',url:'/calm-mobile/home'}),null);
+const pausedPassport=card.renderDetailSheet({id:'trevor-passport',title:'Trevor passport',date:inWeek,state:'upcoming',narrative:'Snoozed',url:'/calm-mobile/notices'});
+assert.match(pausedPassport,/Expires /);assert.match(pausedPassport,/Renewal reminders are paused/);
+assert.match(pausedPassport,/U.S. passport renewal/);assert.doesNotMatch(pausedPassport,/Open page|data-open="\/calm-mobile\/notices"/);
+const tax=card.recordNotice({id:'school-tax-jan-2027',kind:'tax_cycle',title:'School tax',sync_state:'recorded',cycle_state:'open',due_on:inWeek,summary:'Second installment, unpaid at the December 20 check.',facts:['Amount: $12,162.62','Parcel: example-parcel']});
+const taxFirst=card.renderDetailSheet(tax).split('<details')[0];
+assert.match(taxFirst,/Amount: \$12,162.62/);assert.match(taxFirst,/data-copy-value="example-parcel"/);
+assert.match(taxFirst,/North Castle tax bills/);assert.doesNotMatch(taxFirst,/Open page|portal/);
+const paidTax=card.recordNotice({...tax.record,cycle_state:'paid'});
+assert.equal(paidTax.record_summary,'Paid');assert.equal(paidTax.date,'');
+const env=card.noticeDetail({id:'environment-guard',narrative:'Bedroom low temp',details:{after_action:'Snooze basement 24h',tracking:'Basement humidity'},actions:[]});
+assert.equal(env.summary,'Master low temp');assert.equal(env.afterAction,'');assert.doesNotMatch(env.tracking,/humidity/i);
+assert.equal(card.noticeDetail({id:'espresso-maintenance',narrative:'Clean',details:{brief_summary:'Backflush with water only.'}}).summary,'Backflush with water only.');
+
+// Keyboard containment is behavioral: Tab enters the sheet from the page,
+// wraps at either end, and leaves normal movement inside the sheet alone.
+let focus='';
+const controlA={focus:()=>focus='first'},controlB={focus:()=>focus='last'};
+card.sheetControls=()=>[controlA,controlB];card.connectedCallback();card._detailItemId='test';
+function tab(active,shiftKey=false){card.shadowRoot.activeElement=active;let blocked=false;listener({key:'Tab',shiftKey,defaultPrevented:false,preventDefault(){blocked=true;},stopPropagation(){}});return blocked;}
+assert.equal(tab(null),true);assert.equal(focus,'first');
+assert.equal(tab(controlB),true);assert.equal(focus,'first');
+assert.equal(tab(controlA,true),true);assert.equal(focus,'last');
+assert.equal(tab(controlA),false);
+card._detailItemId=null;card.disconnectedCallback();
+console.log('Named destinations, tax facts, calendar semantics and keyboard containment checks passed.');
+
+// The future Delaware item must not borrow this year's paid status. Its tax
+// year comes from the linked owning record for that exact next deadline.
+card._hass.states['sensor.house_records'].attributes.records=[{...reported,facts:['Next tax year: 2026']}];
+const futureTax={id:'bonticou-de-franchise-tax-2027',title:'Delaware tax',state:'upcoming',date:'2027-06-01',basis_date:'2027-05-01',details:{facts:['Current status: Paid for 2026']}};
+const futureSheet=card.renderDetailSheet(futureTax);
+assert.match(futureSheet,/Next annual LLC tax/);assert.match(futureSheet,/Reminders begin May 1, 2027/);
+assert.match(futureSheet,/Tax year: 2026/);assert.doesNotMatch(futureSheet,/Paid for 2026|this year/);
+const futureNy=card.renderDetailSheet({...filing,basis_date:'2027-06-01',details:{...filing.details,facts:[...filing.details.facts,'Due: June 30, 2027']}});
+assert.match(futureNy.split('<details')[0],/Filing opens Jun 1, 2027/);
+assert.doesNotMatch(futureNy,/Due: June 30, 2027/);
+for(const id of ['wine-warranty','wine-cleaning','wine-charcoal','wine-rating-plate'])assert.equal(card.destination({id,url:'/calm-mobile/wine'}),null);
+assert.equal(card.noticeDetail({id:'piano-tuning',basis_date:'2026-09-11',basis_prefix:'based on',basis_suffix:'tuning'}).supportingFacts[0],'Last tuning: Sep 11, 2026');
+assert.match(card.noticeDetail({id:'northwest-roth-registered-agent-renewal-2027',narrative:'Review the Roth LLC registered-agent renewal.'}).summary,/Roth LLC/);
+console.log('Future-cycle status, filing window, care destination and supporting-date checks passed.');
+
+assert.doesNotMatch(card.renderDetailSheet({...futureTax,state:"due"}),/Paid for 2026|this year/);

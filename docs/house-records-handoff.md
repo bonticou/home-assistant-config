@@ -145,6 +145,12 @@ own Ames journal. The card compares verified maintenance records with the live
 helper and due sensor so a later manual change cannot keep showing “checked.”
 This is a check of specific records, not a continuous connection heartbeat.
 
+The Notes disclosure labels `verified_at` as **Reminder checked**. That timestamp
+is delivery/helper verification, not a fresh payment, registry or source check.
+Source-check dates remain separately attributed in the owning record and its
+facts. Paid installments, reported completions and future action windows remain
+distinct in both record rows and detail sheets.
+
 The admin app provides bounded operations over its existing authenticated SSH
 and local Unix socket: `records_sync`, `records_status`, `records_actions`, and
 `records_ack`, plus `records_frontend` for the fixed Notes resource and notification

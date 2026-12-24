@@ -29,6 +29,28 @@ Trevor's placement correction: center these sheets vertically on phones as well
 as larger screens. Keep safe-area margins and a viewport-bounded height; expanded
 content scrolls inside the body while the title and close control stay reachable.
 
+## Named destinations and precise states — December 23, 2026
+
+Trevor's school-tax example exposed vague “portal” copy and generic “Open page”
+buttons. Name the institution and destination: **North Castle tax bills**, **New
+York biennial filing**, or **U.S. passport renewal**. A link must reach the useful
+task or information; omit placeholder Notes/Home links that merely return to the
+same section. A record and its calendar entry should offer the same useful route.
+Keep the amount and any required lookup identifier visible and copyable. Do not
+refresh a source-check date merely because wording or delivery changed.
+
+Use **Paid**, **Filed**, the last service date, or the next deadline where those
+facts are known. A future annual payment window without a recorded bill is an
+**expected deadline**, not a newly verified unpaid bill. Passport/license dates
+are expiration dates; a snooze pauses reminders and does not imply renewal.
+Live alerts belong in Needs attention, not the calendar by their observation
+timestamp. Explicitly dated action-window items may still appear in both.
+
+Match supporting instructions to the actual condition: room-temperature alerts
+must not inherit basement-humidity snooze instructions. Keyboard Tab/Shift-Tab
+stay inside an open sheet; closing returns focus to the originating row without
+a colored perimeter around the close control.
+
 ## Core rule
 
 Do not send reminder, task, or workflow "Details" actions to HA `more-info`

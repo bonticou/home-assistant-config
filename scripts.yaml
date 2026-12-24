@@ -2674,8 +2674,8 @@ property_tax_send_reminder:
           {% else %}
             {% set first_next_month = strptime('%04d-%02d-01' | format(now().year, (month_number | int) + 1), '%Y-%m-%d') %}
             {% set last_day = first_next_month - timedelta(days=1) %}
-            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
           {% endif %}
         tax_label: "{{ 'School' if tax_kind == 'school' else 'Town' }}"
         school_tax_icon: "\U0001F4DA\U0001F4B8"
@@ -2798,8 +2798,8 @@ property_tax_mark_paid:
           {% else %}
             {% set first_next_month = strptime('%04d-%02d-01' | format(now().year, (month_number | int) + 1), '%Y-%m-%d') %}
             {% set last_day = first_next_month - timedelta(days=1) %}
-            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
           {% endif %}
     - choose:
         - conditions:

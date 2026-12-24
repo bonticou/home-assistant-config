@@ -12,11 +12,21 @@ class HouseNoticesCard extends HTMLElement {
     this._collapsedSections = new Set(["upcoming"]);
     this._dismissedHistoryIds = new Set();
     this._closeOnEscape = event => {
-      if (event.key !== "Escape" || event.defaultPrevented || !this._detailItemId) return;
+      if (event.defaultPrevented || !this._detailItemId) return;
+      if (event.key === "Tab") {
+        const controls = this.sheetControls();
+        const index = controls.indexOf(this.shadowRoot.activeElement);
+        if (index < 0 || (event.shiftKey ? index === 0 : index === controls.length - 1)) {
+          event.preventDefault();
+          event.stopPropagation();
+          (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
+        }
+        return;
+      }
+      if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      this._detailItemId = null;
-      this.render();
+      this.closeDetail();
     };
   }
 
@@ -96,6 +106,8 @@ class HouseNoticesCard extends HTMLElement {
   }
 
   isInUpcomingWindow(item) {
+    // A live alert's observation timestamp is not a scheduled deadline.
+    if (["active", "watch"].includes(item?.state) && item.show_in_upcoming !== true) return false;
     const date = this.parseDate(item?.date);
     if (!date) return false;
     const today = this.dayStart(new Date());
@@ -279,6 +291,7 @@ class HouseNoticesCard extends HTMLElement {
   render() {
     if (!this.shadowRoot) return;
     const detailScroll = this.captureDetailScroll();
+    const focusIndex = this._detailItemId ? this.sheetControls().indexOf(this.shadowRoot.activeElement) : -1;
     const timelineState = this._hass?.states?.[this.timelineEntity];
     const historyState = this._hass?.states?.[this.historyEntity];
     const items = this.normalizeItems(this.parseJson(timelineState?.attributes?.items_json, []));
@@ -985,7 +998,7 @@ class HouseNoticesCard extends HTMLElement {
         button:focus-visible { outline:none; background:rgba(148,163,184,.12); text-decoration:underline; text-underline-offset:4px; }
         @media(max-width:360px) { .wrap{padding-inline:3px}.page-head{margin-inline:1px}.row.compact .title{font-size:15px}.row.compact .meta{font-size:12px} }
       </style>
-      <div class="wrap">
+      <div class="wrap" ${detailItem ? "inert" : ""}>
         ${this.showTitle && this._page === "home" ? `
           <header class="page-head">
             <h1 class="page-title">${this.escape(this.cardTitle)}</h1>
@@ -999,7 +1012,7 @@ class HouseNoticesCard extends HTMLElement {
           ${attention.length ? this.renderSection("Needs attention", attention, { attention: true }) : `<p class="quiet-state">Nothing needs attention.</p>`}
           ${near.length ? this.renderSection("Coming up", near, { upcoming: true }) : ""}
           ${waiting.length ? `<button class="calendar-link" data-house-page="waiting"><span>Waiting on confirmation</span><span>${waiting.length} items <span aria-hidden="true">›</span></span></button>` : ""}
-          <button class="calendar-link" data-house-page="calendar"><span>Further ahead</span><span>${upcoming.length} dates <span aria-hidden="true">›</span></span></button>
+          <button class="calendar-link" data-house-page="calendar"><span>All upcoming dates</span><span>${upcoming.length} dates <span aria-hidden="true">›</span></span></button>
           ${history.length ? this.renderHistory(history) : ""}
         `}
 
@@ -1008,6 +1021,19 @@ class HouseNoticesCard extends HTMLElement {
     `;
     this.bindEvents();
     this.restoreDetailScroll(detailScroll);
+    if (detailItem && focusIndex >= 0) this.sheetControls()[focusIndex]?.focus({preventScroll:true});
+  }
+
+  sheetControls() {
+    return [...(this.shadowRoot.querySelector("[data-detail-sheet]")?.querySelectorAll("button, a[href], summary") || [])]
+      .filter(el => !el.disabled && el.getClientRects().length);
+  }
+
+  closeDetail() {
+    const id = this._detailItemId;
+    this._detailItemId = null;
+    this.render();
+    [...this.shadowRoot.querySelectorAll("[data-detail-for]")].find(el => el.getAttribute("data-detail-for") === id)?.focus({preventScroll:true});
   }
 
   captureDetailScroll() {
@@ -1137,12 +1163,22 @@ class HouseNoticesCard extends HTMLElement {
       (record.helper_entity && helper !== record.helper_value) ||
       (record.due_entity && due !== record.next_due) ||
       Boolean(record.completion_entity && this._hass?.states?.[record.completion_entity]?.state !== record.completion_value));
-    const status = drifted ? "Reminder changed · needs checking" : reported ? "Completion reported" : ({verified:"Record saved · reminder checked",pending:"Record saved · reminder pending",needs_review:"Needs review",waiting:"Waiting on confirmation",recorded:"Record saved"}[record.sync_state] || "Status needs checking");
+    let status = drifted ? "Reminder changed · needs checking" : reported ? "Completion reported" : ({verified:"Record saved · reminder checked",pending:"Record saved · reminder pending",needs_review:"Needs review",waiting:"Waiting on confirmation",recorded:"Record saved"}[record.sync_state] || "Status needs checking");
     const formatLine = line => line.replace(/\b\d{4}-\d{2}-\d{2}\b/g, date => this.formatDate(date));
     const sourceDate = (record.facts || []).map(line => /^(?:Cycle deadline|Next deadline|Actual deadline): (\d{4}-\d{2}-\d{2})$/.exec(line)).find(Boolean)?.[1];
     const paid = ["paid", "reported_paid"].includes(record.cycle_state);
     const date = record.next_due || (!paid && (record.due_on || sourceDate)) || "";
+    if (!drifted && !this.recordNeedsAttention(record) && !reported) {
+      if (paid) status = record.cycle_state === "reported_paid" ? "Payment reported" : "Paid";
+      else if (record.kind === "annual_cycle") status = `Filed · next due ${this.formatDate(date)}`;
+      else if (record.kind === "tax_cycle" && date) status = `Due ${this.formatDate(date)}`;
+      else if (record.service_date) status = `${record.kind === "piano_tuning" ? "Tuned" : "Cleaned"} ${this.formatDate(record.service_date)}`;
+      else if (date) status = `Due ${this.formatDate(date)}`;
+    }
     let brief = record.summary || "";
+    if (paid) brief = "This bill is paid.";
+    else if (record.id === "alarm-permit") brief = "Paid. North Castle’s permit confirmation is still unverified.";
+    else if (record.id === "water-heater-warranty") brief = "Registration is processed. We’re waiting for the manufacturer’s warranty letter and its terms.";
     if (record.kind === "annual_cycle") {
       brief = record.completion_basis === "owner_reported"
         ? record.id === "bonticou-de-franchise-tax" ? "You recall paying the prior cycle. The receipt is still unconfirmed." : "The prior cycle was reported complete. Its receipt is still unconfirmed."
@@ -1153,13 +1189,18 @@ class HouseNoticesCard extends HTMLElement {
       const opens = (record.facts || []).map(line => /^Filing window opens: (\d{4}-\d{2}-\d{2})$/.exec(line)).find(Boolean)?.[1];
       brief = opens ? `Filing opens ${this.formatDate(opens)}.` : "The next biennial statement is on file.";
     }
+    const destinationFacts = record.id === "bonticou-real-assets-ny-biennial-2027"
+      ? (this.parseJson(this._hass?.states?.[this.timelineEntity]?.attributes?.items_json, []).find(item => item.id === record.id)?.details?.facts || [])
+        .filter(fact => this.factCopyValue(fact) || /^State fee:/.test(this.detailLine(fact))) : [];
     return {
       id:`record:${record.id}`, title:record.title || "House record", state:"quiet",
       badge:status, record_summary:status, group:"With Eames", record,
       source_label:record.source_label || "Owning record", narrative:record.summary || "",
       date, due_prefix:record.next_due ? "Next due" : "Due",
       details:{brief_summary:brief, summary:record.summary || "",
-        facts:(record.facts || []).map(formatLine),
+        facts:[...(record.facts || []).map(line => /^(?:Parcel|File number|DOS ID): /i.test(line)
+          ? {label:line.split(": ")[0],value:line.split(": ").slice(1).join(": "),copy_value:line.split(": ").slice(1).join(": ")}
+          : formatLine(line)), ...destinationFacts],
         note:drifted ? "The live reminder differs from this record and needs checking." : ["pending", "needs_review"].includes(record.sync_state) ? "The record is saved; its reminder still needs checking." : "",
         source:(record.source_label || "").split(" · ")[0], checked_at:record.verified_at || "",
         timeline:(record.timeline || []).map(formatLine)}
@@ -1206,7 +1247,7 @@ class HouseNoticesCard extends HTMLElement {
 
   renderDetail(item) {
     const actions = this.isAttentionItem(item) && Array.isArray(item.actions) ? item.actions : [];
-    const open = item.url ? `<button data-open="${this.escapeAttr(item.url)}">Open page</button>` : "";
+    const open = this.renderDestination(item);
     const more = `<button class="primary" data-detail-for="${this.escapeAttr(item.id)}">Details</button>`;
     const actionButtons = actions
       .map((action, index) => `<button data-action-for="${this.escapeAttr(item.id)}" data-action-index="${index}">${this.escape(action.label || "Done")}</button>`)
@@ -1223,10 +1264,10 @@ class HouseNoticesCard extends HTMLElement {
     const detail = this.noticeDetail(item);
     const annualRecord = item.record?.kind === "annual_cycle";
     const titleParts = annualRecord ? item.title.split(" · ") : [];
-    const title = titleParts.length > 1 ? titleParts.slice(1).join(" · ") : item.title;
+    const title = this.roomNames(titleParts.length > 1 ? titleParts.slice(1).join(" · ") : item.title);
     const context = titleParts.length > 1 ? titleParts[0] : item.id.startsWith("record:") ? (item.source_label || "").split(" · ")[0] : item.group || "";
     const dateLine = this.parseDate(item.date) && !["active", "watch"].includes(item.state)
-      ? `${item.due_prefix || "Due"} ${this.formatDate(item.date)}` : "";
+      ? `${/^(?:trevor|casey)-(?:passport|license)$/.test(item.id) ? "Expires" : item.due_prefix || "Due"} ${this.formatDate(item.date)}` : "";
     const facts = detail.essentialFacts.map(fact => this.renderFact(fact)).join("");
     const actions = this.renderSheetActions(item);
     const supporting = [
@@ -1235,7 +1276,7 @@ class HouseNoticesCard extends HTMLElement {
       detail.afterAction ? `<p>${this.escape(detail.afterAction)}</p>` : "",
       detail.tracking ? `<p>${this.escape(detail.tracking)}</p>` : "",
       detail.timeline.length ? `<ol class="sheet-history">${detail.timeline.map(step => `<li>${this.escape(this.detailLine(step))}</li>`).join("")}</ol>` : "",
-      detail.source ? `<p class="sheet-source">${this.escape(detail.source)}${detail.checkedAt ? ` · Checked ${this.escape(this.formatDate(detail.checkedAt))}` : ""}</p>` : ""
+      detail.source ? `<p class="sheet-source">${this.escape(detail.source)}${detail.checkedAt ? ` · ${item.record ? "Reminder checked" : "Checked"} ${this.escape(this.formatDate(detail.checkedAt))}` : ""}</p>` : ""
     ].join("");
     return `
       <div class="sheet-backdrop" data-detail-backdrop>
@@ -1273,28 +1314,63 @@ class HouseNoticesCard extends HTMLElement {
       "wine-warranty":"Review the wine cave’s parts and labor coverage.",
       "robison-oil-tune":"Schedule the annual boiler tune-up with Robison.",
       "robison-oil-price":"Compare the next heating oil plan with Robison.",
-      "northwest-roth-registered-agent-renewal-2027":"Review the renewal terms before the current service ends.",
-      "bonticou-real-assets-ny-biennial-2027":"File the biennial statement in New York’s portal.",
+      "bonticou-real-assets-ny-biennial-2027":"File the biennial statement with the New York Department of State.",
       "piano-tuning":"Book the next piano tuning.",
       "dryer-vent-cleaning":"Arrange a dryer vent cleaning.",
-      "dehumidifier-air-filter":"Clean the dehumidifier’s air filter."
+      "dehumidifier-air-filter":"Clean the dehumidifier’s air filter.",
+      "wine-cleaning":"Clean the wine cave cabinet.",
+      "wine-charcoal":"Check and replace the wine cave’s charcoal filter as needed.",
+      "espresso-maintenance":"The next Profitec GO cleaning is scheduled above."
     };
     let summary = raw.brief_summary || raw.summary || item.narrative || "";
-    if (!item.record) {
+    if (!item.record && !raw.brief_summary) {
       if (id.startsWith("nwp-parking-pass-")) summary = "Apply for the next parking pass before this one expires.";
       else if (id.startsWith("mta-pass-")) summary = "Buy your monthly train ticket.";
-      else if (id.startsWith("bonticou-de-franchise-tax-")) summary = "Pay the annual Delaware LLC tax through the state portal.";
-      else if (id.startsWith("casey-winston-wy-annual-report-")) summary = "File the annual report through Wyoming’s portal.";
+      else if (id.startsWith("bonticou-de-franchise-tax-")) summary = "Pay the annual LLC tax with the Delaware Division of Corporations.";
+      else if (id.startsWith("casey-winston-wy-annual-report-")) summary = "File the annual report with the Wyoming Secretary of State.";
       else if (id.startsWith("garbage-recycling-")) summary = item.narrative || summary;
+      else if (id === "northwest-roth-registered-agent-renewal-2027") summary = item.narrative || summary;
       else if (id.startsWith("dehumidifier-air-filter-")) summary = briefs["dehumidifier-air-filter"];
       else if (briefs[id]) summary = briefs[id];
       else if (["ting-watch", "away-security", "environment-guard"].includes(id)) summary = item.narrative || summary;
     }
-    const facts = Array.isArray(raw.facts) ? raw.facts.filter(fact => this.detailLine(fact)) : [];
+    if (!item.record && /^(?:trevor|casey)-(?:passport|license)$/.test(id)) {
+      const documentName = id.endsWith("passport") ? "passport" : "driver’s license";
+      const state = String(item.narrative || "");
+      summary = /snooz/i.test(state) ? "Renewal reminders are paused."
+        : /applied|application/i.test(state) ? `The ${documentName} renewal application is recorded; the existing expiration is shown above.`
+        : /renewed/i.test(state) ? `Renewal is recorded. Keep the new ${documentName}’s expiration current.`
+        : `Plan the ${documentName} renewal before it expires.`;
+    }
+    if (id === "espresso-maintenance" && !raw.brief_summary) {
+      const status = String(item.narrative || "");
+      const basis = item.basis_date ? ` Last water backflush: ${this.formatDate(item.basis_date)}.` : "";
+      summary = /cafiza/i.test(status) ? "The Profitec GO is due for a Cafiza clean."
+        : /water|backflush/i.test(status) ? "The Profitec GO is due for a water backflush."
+        : `Water backflushes run weekly and Cafiza cleaning every 60 days.${basis}`;
+    }
+    const annualNotice = !item.record && /^(?:bonticou-de-franchise-tax-|casey-winston-wy-annual-report-)/.test(id);
+    const futureAnnual = item.state === "upcoming" && annualNotice;
+    if (futureAnnual) summary = item.basis_date ? `Next annual ${id.startsWith("bonticou") ? "LLC tax" : "report"}. Reminders begin ${this.formatDate(item.basis_date)}.` : "The next annual cycle is coming up.";
+    if (!item.record && id === "bonticou-real-assets-ny-biennial-2027" && item.state === "upcoming" && item.basis_date) summary = `Filing opens ${this.formatDate(item.basis_date)}.`;
+    const facts = Array.isArray(raw.facts) ? raw.facts.filter(fact => this.detailLine(fact) && !(annualNotice && /^Current status:/i.test(this.detailLine(fact)))).map(fact => {
+      if (typeof fact !== "string" || !/^(?:Parcel|File number|DOS ID): /i.test(fact)) return fact;
+      const [label,...value] = fact.split(": ");
+      return {label,value:value.join(": "),copy_value:value.join(": ")};
+    }) : [];
+    if (annualNotice && id.startsWith("bonticou-de-franchise-tax-")) {
+      const source = this.houseRecords().find(record => record.id === "bonticou-de-franchise-tax" && record.next_due === item.date);
+      const taxYear = source?.facts?.find(fact => /^Next tax year: \d{4}$/.test(fact));
+      if (taxYear) facts.push(taxYear.replace("Next tax year:", "Tax year:"));
+    }
+    if (!facts.length && item.basis_date && this.parseDate(item.basis_date)) {
+      const label = item.basis_prefix === "based on" ? `Last ${String(item.basis_suffix || "record").replace(/^last /, "")}` : item.basis_prefix || "Based on";
+      facts.push(`${label.charAt(0).toUpperCase() + label.slice(1)}: ${this.formatDate(item.basis_date)}`);
+    }
     // Keep identifiers needed by the destination and consequential fees or
     // safety conditions visible. Provenance and routine history are optional.
     const declared = Array.isArray(raw.essential_facts) ? raw.essential_facts.filter(fact => this.detailLine(fact)) : [];
-    const required = facts.filter(fact => this.factCopyValue(fact) || /^(?:Next tax year|Tax year|State fee|License tax|Fee|Amount|Warning|Hazard status|Your garage door path|Garage camera):/i.test(this.detailLine(fact)));
+    const required = facts.filter(fact => this.factCopyValue(fact) || /^(?:Next tax year|Tax year|State fee|License tax|Fee|Amount(?: paid)?|Warning|Hazard status|Your garage door path|Garage camera):/i.test(this.detailLine(fact)));
     const essentialLines = new Set();
     const essentialFacts = [...declared, ...required].filter(fact => {
       const line = this.detailLine(fact);
@@ -1305,20 +1381,27 @@ class HouseNoticesCard extends HTMLElement {
     const repeatedDate = value => {
       if (!this.parseDate(item.date)) return false;
       const line = this.friendlyDates(this.detailLine(value));
-      return /^(?:Next deadline|Cycle deadline|Actual deadline|Next cycle due|Deadline|Due|Expiration|Current expiration|Expires): /i.test(line)
-        && line.slice(line.indexOf(": ") + 2) === this.formatDate(item.date);
+      const dateText = line.slice(line.indexOf(": ") + 2);
+      const parsed = this.parseDate(dateText);
+      return /^(?:Next deadline|Cycle deadline|Actual deadline|Next cycle due|Source-backed deadline|Next tuning|Next annual reminder|Current term ends|Planning date|Deadline|Due|Expiration|Current expiration|Expires): /i.test(line)
+        && parsed && this.dayStart(parsed).getTime() === this.dayStart(this.parseDate(item.date)).getTime();
     };
     let note = raw.note || "";
     if (!note && !item.record && id === "ting-watch") note = "Open Ting for guidance. This alert cannot shut off power.";
     if (!note && !item.record && id === "away-security") note = "Garage closing checks the camera, nearby motion and the door path first.";
     if (!note && !item.record && id.startsWith("nwp-parking-pass-")) note = "Mark replaced only after the new pass is confirmed.";
     if (!note && !item.record && id.startsWith("mta-pass-")) note = "Mark Renewed after the ticket is purchased.";
+    if (!note && id === "environment-guard") note = "Check the affected rooms and their heating or ventilation.";
+    const basementAction = (item.actions || []).some(action => action.service === "script.basement_humidity_snooze_24h");
+    const cleanSupport = text => this.roomNames(text).replace(/\bportal\b/gi, "website");
+    const technicalRecord = item.record && id === "bonticou-real-assets-ny-biennial-2027";
     return {
-      summary:this.friendlyDates(summary), essentialFacts, note,
-      supportingSummary:raw.summary && raw.summary !== summary ? this.friendlyDates(raw.summary) : "",
-      supportingFacts:facts.filter(fact => !essentialLines.has(this.detailLine(fact)) && !repeatedDate(fact)),
-      afterAction:raw.after_action || raw.afterAction || "",
-      tracking:raw.tracking || "",
+      summary:cleanSupport(this.friendlyDates(summary)), essentialFacts, note,
+      supportingSummary:technicalRecord ? "Preserve the registered-agent and service-of-process addresses unless you intend to change them."
+        : raw.summary && raw.summary !== summary ? cleanSupport(this.friendlyDates(raw.summary)) : "",
+      supportingFacts:facts.filter(fact => !essentialLines.has(this.detailLine(fact)) && !repeatedDate(fact)).map(fact => typeof fact === "string" ? cleanSupport(this.friendlyDates(fact)) : fact),
+      afterAction:annualNotice ? "Recording completion closes this deadline’s cycle; future annual cycles stay active." : id === "environment-guard" && !basementAction ? "" : cleanSupport(raw.after_action || raw.afterAction || ""),
+      tracking:id === "environment-guard" && !basementAction ? "Home Assistant continues watching the room conditions." : cleanSupport(raw.tracking || ""),
       timeline:Array.isArray(raw.timeline) ? raw.timeline.filter(step => this.detailLine(step) && !repeatedDate(step)) : [],
       source:raw.source || "", checkedAt:raw.checked_at || ""
     };
@@ -1328,12 +1411,39 @@ class HouseNoticesCard extends HTMLElement {
     return String(text || "").replace(/\b\d{4}-\d{2}-\d{2}\b/g, date => this.formatDate(date));
   }
 
+  roomNames(text) { return String(text || "").replace(/Primary Bedroom|Bedroom/g, "Master"); }
+
+  destination(item) {
+    const id = item.id.replace(/^record:/, "");
+    if (/^(?:school-tax|town-tax)-/.test(id)) return {url:"https://northcastle.municipaltaxpayments.com/",label:"North Castle tax bills"};
+    if (/^(?:trevor|casey)-passport$/.test(id)) return {url:"https://travel.state.gov/en/passports/renew-replace.html",label:"U.S. passport renewal"};
+    if (/^(?:trevor|casey)-license$/.test(id)) return {url:"https://dmv.ny.gov/driver-license/renew-a-driver-license",label:"New York license renewal"};
+    if (id === "bonticou-real-assets-ny-biennial-2027") return {url:"https://filing.dos.ny.gov/eBiennialWeb/home",label:"New York biennial filing"};
+    // These former Home/Notes links did not lead to the named task.
+    if (["piano-tuning","dryer-vent-cleaning","robison-oil-tune","robison-oil-price","espresso-maintenance","wine-warranty","wine-cleaning","wine-charcoal","wine-rating-plate"].includes(id)) return null;
+    const url = item.url;
+    if (!url || url === "/calm-mobile/notices" || !/^(?:https?:\/\/|\/[^/])/i.test(url)) return null;
+    const labels = {"/calm-mobile/home":"Home dashboard","/calm-mobile/water":"Water dashboard","/calm-mobile/wine":"Cellar dashboard"};
+    let label = item.url_label || labels[url];
+    if (!label && /^https?:/i.test(url)) {
+      const host = new URL(url).hostname;
+      label = /delaware|corp\.delaware/.test(host) ? "Delaware LLC tax payment"
+        : /wyoming|wyobiz/.test(host) ? "Wyoming annual report" : host.replace(/^www\./, "");
+    }
+    return label ? {url,label} : null;
+  }
+
+  renderDestination(item) {
+    const destination = this.destination(item);
+    return destination ? `<button data-open="${this.escapeAttr(destination.url)}">${this.escape(destination.label)}</button>` : "";
+  }
+
   renderSheetActions(item) {
     const actions = this.isAttentionItem(item) && Array.isArray(item.actions) ? item.actions : [];
     const actionButtons = actions
       .map((action, index) => `<button class="${index === 0 ? "primary" : ""}" data-action-for="${this.escapeAttr(item.id)}" data-action-index="${index}">${this.escape(action.label || "Done")}</button>`)
       .join("");
-    const open = item.url ? `<button data-open="${this.escapeAttr(item.url)}">Open page</button>` : "";
+    const open = this.renderDestination(item);
     return `${actionButtons}${open}`;
   }
 
@@ -1466,6 +1576,7 @@ class HouseNoticesCard extends HTMLElement {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         this._detailItemId = null;
+        this.render();
         this.navigate(button.getAttribute("data-open"));
       });
     });
@@ -1481,8 +1592,7 @@ class HouseNoticesCard extends HTMLElement {
     this.shadowRoot.querySelectorAll("[data-close-detail]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
-        this._detailItemId = null;
-        this.render();
+        this.closeDetail();
       });
     });
     this.shadowRoot.querySelectorAll("[data-extra-detail]").forEach((details) => {
@@ -1501,8 +1611,7 @@ class HouseNoticesCard extends HTMLElement {
     this.shadowRoot.querySelectorAll("[data-detail-backdrop]").forEach((backdrop) => {
       backdrop.addEventListener("click", (event) => {
         if (event.target !== backdrop) return;
-        this._detailItemId = null;
-        this.render();
+        this.closeDetail();
       });
     });
     this.shadowRoot.querySelectorAll("[data-detail-sheet]").forEach((sheet) => {

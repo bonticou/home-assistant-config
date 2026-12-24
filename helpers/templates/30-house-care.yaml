@@ -11,12 +11,12 @@
           {% else %}
             {% set first_next_month = strptime(now().year ~ '-02-01', '%Y-%m-%d') %}
             {% set last_day = first_next_month - timedelta(days=1) %}
-            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
           {% endif %}
         attributes:
           bill_date: "{{ now().year }}-01-01"
-          rule: "Linked source deadline; otherwise last-weekday estimate"
+          rule: "Linked source deadline; otherwise month end with North Castle weekend extension"
 
 - sensor:
       - name: "Town Tax Due Date"
@@ -30,12 +30,12 @@
           {% else %}
             {% set first_next_month = strptime(now().year ~ '-05-01', '%Y-%m-%d') %}
             {% set last_day = first_next_month - timedelta(days=1) %}
-            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
           {% endif %}
         attributes:
           bill_date: "{{ now().year }}-04-01"
-          rule: "Linked source deadline; otherwise last-weekday estimate"
+          rule: "Linked source deadline; otherwise month end with North Castle weekend extension"
 
 - sensor:
       - name: "School Tax September Due Date"
@@ -49,12 +49,12 @@
           {% else %}
             {% set first_next_month = strptime(now().year ~ '-10-01', '%Y-%m-%d') %}
             {% set last_day = first_next_month - timedelta(days=1) %}
-            {% set weekend_offset = 2 if last_day.weekday() == 6 else 1 if last_day.weekday() == 5 else 0 %}
-            {{ (last_day - timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
+            {% set weekend_offset = 1 if last_day.weekday() == 6 else 2 if last_day.weekday() == 5 else 0 %}
+            {{ (last_day + timedelta(days=weekend_offset)).strftime('%Y-%m-%d') }}
           {% endif %}
         attributes:
           bill_date: "{{ now().year }}-09-01"
-          rule: "Linked source deadline; otherwise last-weekday estimate"
+          rule: "Linked source deadline; otherwise month end with North Castle weekend extension"
 
 - sensor:
       - name: "Bonticou LLC DE Franchise Tax Due Date"
