@@ -786,7 +786,8 @@
                   'basis_date': nwp_reminder,
                   'basis_prefix': 'reminder opens',
                   'narrative': states('sensor.nwp_parking_pass_status'),
-                  'url': '/calm-mobile/notices',
+                  'url': 'https://apps.apple.com/us/app/pango-parking/id1155906621',
+                  'url_label': 'Pango app',
                   'entity_id': 'sensor.nwp_parking_pass_status',
                   'details': {
                     'summary': 'Apply in advance for the next NWP parking pass. The current pass expires on ' ~ strptime(nwp_expires, '%Y-%m-%d').strftime('%B %d, %Y') ~ '.',
@@ -833,7 +834,8 @@
                   'basis_date': mta_reminder,
                   'basis_prefix': 'reminder opens',
                   'narrative': states('sensor.mta_pass_status'),
-                  'url': '',
+                  'url': 'https://traintime.mta.info/wallet',
+                  'url_label': 'Open TrainTime',
                   'entity_id': 'sensor.mta_pass_status',
                   'details': {
                     'summary': 'Buy your monthly train ticket.',

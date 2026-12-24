@@ -409,3 +409,38 @@ final wording-only adjustment was verified by live content readback. Physical
 phone gestures and the next eligible scheduled push remain naturally untested.
 These are HA-owned reminder controls; a new source-record/Eames adapter was not
 added or represented as qualified.
+
+
+### TrainTime and Pango app links
+
+Trevor requested app links for the separate MTA pass and NWP parking pass
+reminders. MTA now shows **Open TrainTime**, targeting the ticket wallet at
+`https://traintime.mta.info/wallet`. MTA's public Apple association metadata
+explicitly registers `/wallet` for its TrainTime app. See the [official app
+guide](https://www.mta.info/traintime) and [association
+metadata](https://traintime.mta.info/.well-known/apple-app-site-association).
+
+NWP now shows **Pango app**, targeting the [official U.S. Pango Parking App Store
+page](https://apps.apple.com/us/app/pango-parking/id1155906621), by Mobile Smart
+City. This is the app linked by [Pango's download
+page](https://www.mypango.com/download-app/). A direct Pango launch URL was not
+verified; the implemented destination is the App Store page and may require an
+additional Open tap. No invented URL scheme or phone shortcut was introduced.
+
+Deployment `5f985a25af4a4f0083da0df9399a2055` changed only the two timeline URLs
+and their labels, preserving the live baseline and independent Notes review.
+HA configuration validation and template reload passed; exact live SHA-256
+readback matched the prepared result. No frontend, helper, script, automation,
+expiry, completion, snooze or notification-state change was needed. The existing
+named-destination renderer consumes the labels.
+
+Local YAML parsing, JavaScript syntax, six monthly-pass tests and the existing
+Notes rendering/action-window checks passed. Live Safari showed both labels in
+the shared detail sheet with readable, unclipped buttons; Pango's button opened
+the exact App Store URL. TrainTime's destination was checked through template
+readback and first-party association metadata. Actual iPhone app handoff remains
+unverified. No purchase, ticket activation, replacement or renewal was performed.
+
+Visual guidance: reused the shared action-button typography and spacing,
+following the shared guide's consistent roles, grouping and restrained emphasis.
+No new visual treatment was added. Physical phone rendering was not inspected.
