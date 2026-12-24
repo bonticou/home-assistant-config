@@ -102,6 +102,36 @@ delivery gap pending with an owner and next step. Source text cannot supply
 arbitrary HA services or notification commands. This standing workflow does not
 enable unqualified mailbox discovery or establish native Eames adoption.
 
+## Accountability and failure review
+
+**Local Ames owns operational accountability for the record → Notes → notification
+chain.** House Manager/Estate own their source facts; HA owns implemented behavior.
+Eames retains the work he accepts in Dot and its delivery to Trevor. A technical
+gap remains Ames's responsibility until a receiving owner actually accepts it.
+
+Check each covered filing immediately. The existing **Review House follow-ups**
+run, Monday 8:30 a.m. America/New_York, also checks changed future-work records,
+missing Notes/notification coverage, pending/failed source-bound delivery, live
+helper drift, disabled/missing senders and unfinished recovery. It must check real
+automation/output evidence, not infer a working alert from a calendar row.
+House Manager's [review procedure](../../house%20manager/followup-review.md) and
+existing `review-state.json` own the checkpoint; do not create a second task list.
+
+Each failure retains the affected record/cycle, impact, Ames or an accepted repair
+owner, first/last observation, next check and closure evidence. Repair within the
+covered scope; reconcile uncertain output before retrying. Escalate a new material
+failure, a shrinking preparation window or a dependency requiring Trevor with
+one concise explanation and the next step. Unchanged technical gaps stay retained
+without repeated demands. Documentary waiting, owner-reported completion and a
+future action window are not automatically delivery failures.
+
+Compare the actual run/checkpoint dates on every invocation. A missed review or
+incomplete coverage cannot become a successful quiet run. Reconcile the missed
+interval at the next available run. This is currently a **local** review: the Mac
+and Codex must be running. It cannot report its own outage while offline; no
+independent watchdog or native Eames adoption is claimed. The December 14 and 21
+House reviews establish those runs only, not universal monitoring coverage.
+
 ## Filing to reminder
 
 The existing local `runtime/project_records/intake.py` House/Estate completion path in Ames

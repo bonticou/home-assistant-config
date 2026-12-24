@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 24: Notes accountability](2026-12-24-notes-accountability.md): Ames owns operational failures; existing weekly review updated and read back, current reconciliation checked, offline-watchdog limit explicit.
+
 - [December 24: Future work in Notes and notifications](2026-12-24-record-future-work-notifications.md): standing House/HA intake rule, process-based lead time, separate notification verification and preserved alert ownership.
 
 - [December 24: Ask Eames control](2026-12-24-ask-eames-glass-pill.md): centered pill remains live; three smaller icon-only replacements for the top-right menu are previewed for selection. Mac Messages handoff verified; phone outcome unverified.
