@@ -64,3 +64,23 @@ rendering remains unverified. Future schedule/source coverage
 and service facts retain their existing owners; this presentation change does
 not extend the dated calendar or qualify Eames intake. Review drift before
 using either administrative backup for recovery.
+
+## Spacing feedback and compact mockups
+
+Trevor said the deployed result had “Way too much space,” then requested mocks
+before further changes. No additional live edit followed that request. The navy
+palette and type roles remain; the correction concerns the oversized footprint.
+
+The revised study compares Slim (copy beside its action), Two rows (full-width
+title above timing/materials and action), and Plain row (no enclosing card).
+Supporting wording is shortened while the garbage task, recycling stream and
+after-4-PM timing remain visible. Item details open from the copy; completion
+stays separate and confirmed. A compact sheet removes the previous large gaps.
+Reused the spacing guidance above: remove accidental gaps while preserving
+grouping and usable controls.
+
+Fragment syntax passed and all three designs were inspected at 320 and 390 CSS
+pixels. A narrow-width title/time wrap was corrected; Slim measures about 83 CSS
+pixels high at 320, with a 44-pixel completion target and no horizontal overflow.
+The compact detail opening and dismissal also worked locally. These are previews;
+the deployed Quiet banner remains in place pending Trevor's next selection.
