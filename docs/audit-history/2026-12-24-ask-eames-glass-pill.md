@@ -12,9 +12,10 @@ A real live-dashboard click in the preceding revision opened Messages addressed
 to Eames on the Mac; the revised iPhone result still needs owner observation.
 No owner desktop sign-in is required.
 
-**Latest exploration:** Trevor is considering a smaller icon-only Messages
-control in place of the top-right three-dot dashboard menu. Three previews are
-prepared for selection; the centered v73 pill remains the deployed design.
+**Latest exploration:** Trevor is considering a smaller header control in place
+of the top-right three-dot dashboard menu, now also exploring "Ask Eames" in
+text. Four text-based previews supplement the earlier icon options; the centered
+v73 pill remains the deployed design.
 
 ## Implementation and design
 
@@ -202,6 +203,28 @@ top-right placement, icon-only controls, all three carousel transitions, 44px
 targets and unclipped labels. The narrow product surface was 280px wide with
 no internal horizontal overflow. No layout has been chosen and no phone
 acceptance or replacement-menu behavior is claimed by these mocks.
+
+## Text and name options — December 24
+
+Trevor requested more ideas and allowed "Ask Eames" or similar text. The second
+comparison offers **Quiet text** (plain Ask Eames), **Glass label** (a small glass
+capsule), **Chat + name** (a smiling bubble beside Eames), and **Little signature**
+(small ask above an italic Eames). These are new proposals; they do not establish
+a selection or replace the current live pill.
+
+The preview source is `.tmp/ask-eames-mocks/eames-text-options.html`, separate
+from the earlier icon comparison. All variants keep the same top-right position,
+centered house plaque and familiar page context. The shared guide's limited
+emphasis and stable type roles guide the plain UI labels; Little signature
+deliberately echoes the dashboard's existing serif accent rather than adding a
+third font family. Label sizes and capsule measurements are design judgments.
+
+Static validation and browser inspection passed at 320px and 736px. All four
+carousel transitions rendered; the 280px-wide narrow product surface retained
+44px-high targets and no label/plaque overlap. Quiet text had 21px and Glass
+label 9px between target and plaque at the narrow size. The 390px-wide product
+surface had no internal overflow. These are conversation-only previews, with no
+private destination or live HA changes.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve

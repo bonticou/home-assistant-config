@@ -432,3 +432,7 @@ three-dot menu, with a cute message-bubble icon and no visible name. The inline
 comparison offers Soft bubble, Little smile and Two bubbles in the real header
 position. They are proposals only; the centered v73 pill remains live until he
 selects a direction. The preview does not launch Messages or contain a recipient.
+
+He then asked for more ideas including "Ask Eames" in text. Four further header
+options are previewed: Quiet text, Glass label, Chat + name and Little signature.
+Text is now part of the exploration; no replacement has been selected or deployed.
