@@ -1,6 +1,6 @@
 let openConfirmation;
 
-export function confirmCalmAction({ title, message, confirmLabel }) {
+export function confirmCalmAction({ title, confirmLabel }) {
   if (openConfirmation?.open) return Promise.resolve(false);
 
   let previousFocus = document.activeElement;
@@ -30,36 +30,38 @@ export function confirmCalmAction({ title, message, confirmLabel }) {
         -webkit-backdrop-filter: blur(6px);
         backdrop-filter: blur(6px);
       }
-      h2, p, form { margin: 0; }
+      h2, form { margin: 0; }
       h2 {
         font: italic 400 clamp(24px, 8vw, 29px)/1.13 Baskerville, Georgia, serif;
         overflow-wrap: anywhere;
       }
-      p { margin-top: 6px; color: #b6c2d0; overflow-wrap: anywhere; }
-      form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; margin-top: 16px; }
+      form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; margin-top: 14px; }
       button {
         min-height: 44px;
         min-width: 76px;
         max-width: 100%;
         box-sizing: border-box;
-        padding: 6px 14px;
-        border: 0;
-        border-radius: 12px;
-        background: #202d3c;
+        padding: 6px 15px;
+        border: 1px solid #344252;
+        border-radius: 999px;
+        background: #172536;
         color: #f1f4f8;
         font: inherit;
         font-weight: 550;
         overflow-wrap: anywhere;
         cursor: pointer;
       }
-      button[value="confirm"] { background: #efcd96; color: #201b13; }
+      button[value="confirm"] {
+        background: #302b28;
+        border-color: #695641;
+        color: #efcd96;
+      }
       dialog:focus, button:focus { outline: none; }
       button:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-      button[value="cancel"]:focus-visible { background: #2b394a; }
+      button[value="cancel"]:focus-visible { background: #2b394a; text-decoration: none; }
     </style>
-    <dialog aria-labelledby="title" aria-describedby="message">
+    <dialog aria-labelledby="title">
       <h2 id="title"></h2>
-      <p id="message"></p>
       <form method="dialog">
         <button value="cancel" autofocus>Cancel</button>
         <button value="confirm"></button>
@@ -68,7 +70,6 @@ export function confirmCalmAction({ title, message, confirmLabel }) {
   `;
   const dialog = root.querySelector("dialog");
   root.querySelector("h2").textContent = title;
-  root.querySelector("p").textContent = message;
   root.querySelector('[value="confirm"]').textContent = confirmLabel;
   document.body.append(host);
 

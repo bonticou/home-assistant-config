@@ -49,3 +49,24 @@ iPhone rendering were not exercised.
 For scoped recovery, reconcile current dashboard and Notes resource drift
 before rollback. The earlier dashboard state in the first deployment had the
 load-time prompt, so do not restore it as the long-term fallback.
+
+## Compact confirmation follow-up
+
+Trevor asked for an italic serif title, branded buttons, and no body copy. His
+screenshot showed the stock blue OK dialog. The live dashboard already pointed
+both pickup buttons at the branded sheet when checked. The app session that
+produced the screenshot could not be inspected.
+
+The pickup asks “Pickup taken out?” and offers Cancel and Mark taken out. Notes
+uses the note title and the original action label. Both use the Baskerville
+italic heading and matching 44-pixel navy and pale gold buttons. Moving context
+into the heading keeps one point of emphasis and groups the decision with its
+controls. Cancel starts with a subtle neutral fill when focused.
+
+Reviewed deployment `f28220291f324d27a8c22302a2af5735` passed Home Assistant
+validation and exact file readback. The shared module is v2 and both the
+configured and registered Notes resource were read back at v70. A 320-pixel
+fixture verified the compact layout, cancellation and the mock Notes action
+payload. In a fresh live Safari tab, Home pickup and Notes both showed the title
+and two buttons only. Escape returned to the originating view without
+submitting. Physical iPhone rendering was not checked.

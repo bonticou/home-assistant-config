@@ -1758,9 +1758,9 @@ class HouseNoticesCard extends HTMLElement {
     if (!domain || !service) return;
     this._confirmingAction = true;
     try {
-      const { confirmCalmAction } = await import("./calm-confirmation.js?v=1");
+      const { confirmCalmAction } = await import("./calm-confirmation.js?v=2");
       const label = action.label || "Run action";
-      const accepted = await confirmCalmAction({ title: `${label}?`, message: item.title, confirmLabel: label });
+      const accepted = await confirmCalmAction({ title: item.title || label, confirmLabel: label });
       if (!accepted) return;
       if (JSON.stringify(findItem()?.actions?.[index]) !== JSON.stringify(action)) {
         this.dispatchEvent(new CustomEvent("hass-notification", {

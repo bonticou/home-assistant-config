@@ -54,9 +54,10 @@ a colored perimeter around the close control.
 ## Action confirmations
 
 Use the shared [Calm confirmation sheet](../www/calm-confirmation.js) for
-Home pickup completion and Notes actions. Give it a short, specific question,
-one supporting line where needed, Cancel and a named confirmation button.
-Use the existing italic serif title, navy surface and pale gold action.
+Home pickup completion and Notes actions. Put the action's context in a short
+title and use Cancel and a named confirmation button. Keep supporting details in
+the originating surface. Use the italic serif title, navy surface, and rounded
+navy and pale gold buttons.
 Start keyboard focus on Cancel and use quiet focus treatment. Escape and an
 outside tap dismiss the confirmation. Only the explicit action submits it.
 Retain the pickup date or note action the person reviewed. If the note changes
