@@ -1,5 +1,8 @@
 # Garbage and recycling Quiet banner — December 23, 2026
 
+Latest correction: the banner now sits below the fixed navigation layer.
+See the [scroll overlap fix and verification limit](2026-12-23-home-reminder-header-layer.md).
+
 ## Request and decision
 
 Trevor supplied the existing mint Home reminder and requested new designs.
