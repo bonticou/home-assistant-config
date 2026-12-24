@@ -1,4 +1,3 @@
-import artwork from "./ask-eames-artwork.js?v=1";
 import { recipient } from "./ask-eames-target.js?v=1";
 
 // Keep the owner-supplied contact in the ignored, separately deployed target
@@ -14,81 +13,111 @@ if (!customElements.get(tag)) {
       const style = document.createElement("style");
       style.textContent = `
         :host {
-          position: fixed;
-          left: 50%;
-          transform: translateX(-50%);
-          bottom: calc(8px + max(20px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
-          z-index: 3;
+          display: inline-flex;
+          align-items: center;
+          margin-inline: 4px;
           font-family: var(--primary-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
           -webkit-tap-highlight-color: transparent;
         }
-        :host([hidden]) { display: none; }
         a {
           display: flex;
           align-items: center;
-          gap: 7px;
+          justify-content: center;
           box-sizing: border-box;
-          min-height: 52px;
-          padding: 4px 17px 4px 8px;
-          border: 1px solid rgba(205, 218, 235, 0.17);
-          border-radius: 28px;
-          background: var(--card-background-color, #182435);
-          color: var(--primary-text-color, #edf0f4);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 5px 20px rgba(0, 0, 0, 0.18);
+          min-height: 44px;
+          border-radius: 10px;
+          color: var(--primary-text-color, #dbe2eb);
           text-decoration: none;
-          font-size: 14px;
+          font-size: 12.5px;
           font-weight: 500;
-          line-height: 1.2;
+          line-height: 1;
           white-space: nowrap;
         }
-        @supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
-          a {
-            background: linear-gradient(135deg, rgba(51, 65, 82, 0.97), rgba(29, 43, 59, 0.97));
-            -webkit-backdrop-filter: blur(22px);
-            backdrop-filter: blur(22px);
-          }
+        .surface {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          box-sizing: border-box;
+          height: 32px;
+          padding: 0 10px;
+          border: 1px solid color-mix(in srgb, var(--primary-text-color, #c4d3e5) 20%, transparent);
+          border-radius: 10px;
+          background: color-mix(in srgb, var(--primary-background-color, #061321) 96%, var(--primary-text-color, #edf0f4));
+          box-shadow: inset 0 2px 4px rgba(0, 0, 0, .25), inset 0 -1px 0 rgba(196, 211, 229, .03);
         }
         a:focus-visible {
           outline: none;
-          background: color-mix(in srgb, var(--card-background-color, #182435) 80%, var(--primary-text-color, #edf0f4));
         }
-        a:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
-        img { display: block; width: 32px; height: 40px; object-fit: contain; }
+        a:focus-visible .surface { background: color-mix(in srgb, var(--primary-background-color, #061321) 85%, var(--primary-text-color, #edf0f4)); }
+        a:focus-visible .label { text-decoration: underline; text-underline-offset: 4px; }
+        svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
       `;
       const link = document.createElement("a");
       link.setAttribute("aria-label", "Ask Eames in Messages");
+      link.setAttribute("aria-description", "Hold or right-click for dashboard options.");
       // Companion iOS sends new-window links to its system URL opener.
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      const image = document.createElement("img");
-      image.src = artwork;
-      image.alt = "";
-      image.width = 32;
-      image.height = 40;
-      image.draggable = false;
+      const surface = document.createElement("span");
+      surface.className = "surface";
+      const svgNS = "http://www.w3.org/2000/svg";
+      const icon = document.createElementNS(svgNS, "svg");
+      icon.setAttribute("viewBox", "0 0 28 28");
+      icon.setAttribute("aria-hidden", "true");
+      for (const d of ["M24 13c0 5.3-4.3 9-10 9-1.4 0-2.9-.2-4.2-.8L4 23l1.7-5.1C4.6 16.5 4 14.7 4 13 4 7.8 8.3 4 14 4s10 3.8 10 9Z", "M10.5 13.5q3.5 3.4 7 0"]) {
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", d);
+        icon.append(path);
+      }
       const label = document.createElement("span");
-      label.textContent = "Ask Eames";
-      link.append(image, label);
+      label.className = "label";
+      label.textContent = "Eames";
+      surface.append(icon, label);
+      link.append(surface);
       if (target) link.href = target;
+      // Retain the original dashboard menu as the control's secondary action.
+      link.addEventListener("contextmenu", event => {
+        const menu = this.dashboardMenu;
+        if (!menu) return;
+        event.preventDefault();
+        const dropdown = menu.closest("ha-dropdown");
+        if (dropdown && "anchorElement" in dropdown) dropdown.anchorElement = this;
+        menu.click();
+      });
       root.append(style, link);
+    }
+
+    disconnectedCallback() {
+      const dropdown = this.dashboardMenu?.closest("ha-dropdown");
+      if (dropdown?.anchorElement === this) dropdown.anchorElement = undefined;
     }
   });
 }
 
 export function mountAskEames(root) {
   if (!target) return;
-  // ShadowRoot has no element for :scope to match; use the unique tag directly.
+  root.querySelectorAll("[data-calm-eames-spacing]").forEach(element => element.remove());
+  const actions = root.querySelector(".toolbar > .action-items");
+  const editing = root.querySelector(".edit-mode, .embedded");
   let launcher = root.querySelector(tag);
+  if (!actions || editing) { launcher?.remove(); return; }
   if (!launcher) {
     launcher = document.createElement(tag);
-    root.append(launcher);
   }
-  launcher.hidden = Boolean(root.querySelector(".edit-mode, .embedded"));
-  if (!root.querySelector("[data-calm-eames-spacing]")) {
-    const spacing = document.createElement("style");
-    spacing.dataset.calmEamesSpacing = "";
-    spacing.textContent = "#view { padding-bottom: calc(98px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))); }";
-    root.append(spacing);
+  launcher.dashboardMenu = actions.querySelector("#dashboardmenu");
+  if (launcher.parentNode !== actions) actions.append(launcher);
+  if (!root.querySelector("[data-calm-eames-header]")) {
+    const style = document.createElement("style");
+    style.dataset.calmEamesHeader = "";
+    style.textContent = `
+      .toolbar > .action-items:has(> calm-ask-eames) > ha-dropdown:has(> #dashboardmenu) {
+        position: absolute;
+        width: 0;
+        height: 0;
+      }
+      .toolbar > .action-items:has(> calm-ask-eames) #dashboardmenu { display: none; }
+    `;
+    root.append(style);
   }
 }
 
@@ -114,7 +143,7 @@ function detach() {
   observer?.disconnect();
   if (frame) cancelAnimationFrame(frame);
   frame = undefined;
-  mountedRoot?.querySelectorAll("calm-ask-eames, [data-calm-eames-spacing]")
+  mountedRoot?.querySelectorAll("calm-ask-eames, [data-calm-eames-spacing], [data-calm-eames-header]")
     .forEach(element => element.remove());
   mountedRoot = undefined;
 }

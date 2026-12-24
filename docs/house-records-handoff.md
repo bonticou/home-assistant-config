@@ -441,3 +441,10 @@ Trevor chose option 3, Chat + name, as the basis for further exploration and ask
 for a subtle button or outline. Fine outline, Frosted glass, Soft inset and Icon
 halo now compare finishes around that same bubble-and-Eames content. The finish
 is awaiting selection; no header replacement has been deployed.
+
+Trevor selected finish 3, **Soft inset**. It is now deployed in the top-right
+header on every primary dashboard page, replacing the three dots and removing
+the floating pill. Resource v74 and both live hashes were independently verified.
+Live Safari checked all six pages, the original dashboard options through
+right-click, and the normal Messages opening addressed to Eames. No text was
+entered or sent. Physical iPhone tap/hold acceptance remains a separate check.

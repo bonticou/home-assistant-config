@@ -4,7 +4,7 @@
 
 - [December 24: Future work in Notes and notifications](2026-12-24-record-future-work-notifications.md): standing House/HA intake rule, process-based lead time, separate notification verification and preserved alert ownership.
 
-- [December 24: Ask Eames control](2026-12-24-ask-eames-glass-pill.md): centered pill remains live; smaller icon and text replacements for the top-right menu are previewed for selection. Mac Messages handoff verified; phone outcome unverified.
+- [December 24: Ask Eames control](2026-12-24-ask-eames-glass-pill.md): selected Soft inset header button is live on all six pages, replacing the three dots and floating pill; Mac Messages and dashboard-menu actions verified, phone acceptance unverified.
 
 - [December 23: Calm action confirmations](2026-12-23-calm-action-confirmations.md): shared Home pickup and Notes design, tap-only behavior deployed and checked in Safari.
 

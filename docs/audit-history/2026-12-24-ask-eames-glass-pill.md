@@ -1,23 +1,18 @@
-# Ask Eames glass pill — December 24, 2026
+# Ask Eames control — December 24, 2026
 
-Trevor selected **Glass pill**, approved it on every primary dashboard page,
-and requested a direct link to his existing iMessage chat with Eames. His
-supplied recipient is stored in the ignored, separately deployed
-`www/ask-eames-target.js`; it is not recorded here. The rejected monochrome
-character is not used. **Latest placement:** Trevor rejected the higher
-right-hand position and requested centered, near the original height. The pill
-is now horizontally centered, 8px above its original safe-area-aware position.
-The link uses the Companion app's external-opening path. Resource v73 is active.
-A real live-dashboard click in the preceding revision opened Messages addressed
-to Eames on the Mac; the revised iPhone result still needs owner observation.
-No owner desktop sign-in is required.
+**Selected and live:** Trevor chose option 3, **Soft inset**, from the finish
+comparison. The smiling message bubble and **Eames** label now replace the
+top-right three dots on all six primary dashboard pages. The floating pill and
+its extra bottom spacing are removed. Resource v74 is active and live Safari
+checks passed, including an actual Messages opening to Eames and the preserved
+dashboard context menu. Physical iPhone tap/hold acceptance remains unverified.
 
-**Latest exploration:** Trevor chose option 3, **Chat + name**, as the basis for
-further styling at the top right. Four subtle button/outline treatments are
-previewed for selection. This is not a deployment request; the centered v73 pill
-remains live.
+His supplied recipient stays in the ignored, separately deployed
+`www/ask-eames-target.js`; it is not recorded here. No message was sent and no
+owner desktop sign-in is required. The original artwork and prior mockups are
+preserved. Earlier glass-pill decisions and checks remain below as history.
 
-## Implementation and design
+## Original glass pill implementation and design
 
 The shared Notes resource starts one `calm-ask-eames` element across
 Home, Notes, Lights, Water, Irrigation and Cellar. It removes the element on exit
@@ -251,6 +246,44 @@ Static validation passed. Browser inspection at 320px and 736px verified all fou
 carousel transitions, readable labels, no plaque overlap or horizontal overflow,
 and unchanged page context. At the narrow width, Icon halo's target measured
 80×44px with 16px clearance from the plaque. No finish is selected yet.
+
+## Soft inset selected and deployed — December 24
+
+Trevor's final "3" selected **Soft inset** from the four finish previews. The
+current control uses the same smiling bubble and Eames text inside a 32px-high,
+10px-radius inset surface and a 44px-high effective link. Theme-derived colors,
+a thin neutral edge and restrained inset shadows carry the selected device-like
+feel into the real header. The shared visual guide's grouping, scarce emphasis
+and alignment rules remain the source-to-decision basis; dimensions are design
+judgments checked at actual size.
+
+The launcher now mounts inside the existing toolbar action area. It removes
+the old floating control/spacing and hides only the original menu trigger while
+the replacement is present. Its context action opens that original HA dropdown,
+anchored to the new control; edit/embedded modes and leaving the dashboard
+restore the stock menu. The normal action retains the private recipient-only
+`sms:` link with `_blank`, with no message body or send operation. The previous
+bitmap remains available in the repo but is no longer imported by the launcher.
+
+Reviewed deployment `0185e4c0038f45cf9584f97551ca1aa8` applied only the launcher
+and its v5 import. HA configuration validation passed with no domain reload or
+restart. The guarded resource update advanced v73 to v74; independent readback
+confirmed v74 and these live hashes:
+
+- Launcher: `d7b09079eae0791fd89793f1d03e5eff115da29ab7fd12888d5e7cbe7fb1eb8c`
+- Notes module: `94cd38dd145f438bb0d98ad194998253b2c180f9bc965f61be577e21a417c85b`
+
+Syntax, Notes-card regression and whitespace checks passed. The real-browser
+fixture verified one header control on every page, no residual bottom spacer,
+native menu restoration in edit mode and on dashboard exit, and a 32px surface
+inside an 85×44px target. At 320px there was 33px between the plaque and control
+and no horizontal overflow. Live Safari verified the selected appearance, one
+link across Home/Notes/Lights/Water/Irrigation/Cellar, the hidden three-dot trigger,
+right-click opening the original dashboard menu, and a normal click opening
+Messages addressed to Eames with an empty composer. One-time Allow was used;
+no persistent permission or message send occurred. Safari was returned to Home.
+Health passed with no interrupted deployment recovery pending. The Mac results
+do not establish physical iPhone tap or hold behavior.
 
 Recovery: review current file/resource drift before using the guarded deployment
 rollback. Restore the prior resource URL only with matching observations. Preserve
