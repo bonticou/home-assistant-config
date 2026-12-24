@@ -190,3 +190,42 @@ the action/event must opt in explicitly with metadata such as `recent: true`,
 `keep_recent: true`, or `history: recent`, and the reason should be audit,
 safety, money movement, access/security, or another user-visible consequence
 that is genuinely worth seeing later.
+
+## Garbage and recycling card exploration — December 23, 2026
+
+Trevor supplied a screenshot of the Home garbage/recycling bar and requested
+new designs. These are proposals for discussion; no design has been selected
+and no Home Assistant change or deployment is part of this exploration.
+
+| Concept | Design decision | Tradeoff |
+| --- | --- | --- |
+| Refined | Keep the familiar mint surface, reduce competing bold text, and separate timing from the material list | Closest to the existing interface; recommended starting point by Ames |
+| Task card | Lead with “Take the bins out” and place completion in a distinct footer | Strong action hierarchy, with a larger footprint |
+| Collection list | Give household garbage and the recycling stream separate readable rows | Clearest checklist, with more vertical space |
+| Quiet drawer | Let the summary expand to reveal materials and completion | Compact when closed, but adds a tap to read the recycling stream |
+| Time first | Lead with the set-out time above the task | Makes timing prominent, with less emphasis on the task title |
+
+Every concept uses the screenshot's household garbage and glass/cans/plastic
+stream, after 4:00 PM tonight. Completion remains a separately labeled,
+confirmed action for the current pickup. The preview clears its local reminder
+after confirmation. Existing holiday exceptions, morning deadlines, future
+cycles and live state remain owned by the existing implementation; these
+mockups are not live schedule evidence.
+
+Applied the [shared visual guide](../../../ames/foundation/VISUAL_STYLE.md).
+[Butterick's headings guidance](https://practicaltypography.com/headings.html)
+informs the smaller set of type roles and restrained bold emphasis; his
+[spacing guidance](https://practicaltypography.com/space-above-and-below.html)
+informs grouping the title with its materials and separating the action.
+[Tim Brown's flexible typesetting](https://alistapart.com/article/flexible-typesetting/)
+informs checking line length, leading and margins together at phone widths.
+The specific sizes, colors and recommendation are Ames's design judgments,
+not expert endorsements.
+
+Verification: fragment syntax passed. All five concepts were visually checked
+in the in-app browser at 390 CSS pixels; Refined, Task card, Collection list
+and Quiet drawer were also checked at 320 CSS pixels. Drawer collapse/expand,
+completion confirmation, cancel and current-pickup clearing worked locally.
+Narrow-width inspection prompted keeping the time/unit together in the drawer
+and reserving space for button icons. The preview follows light/dark appearance;
+visual inspection used dark appearance, not the actual HA phone client.
