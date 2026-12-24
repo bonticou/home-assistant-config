@@ -245,3 +245,29 @@ records; proposals must preserve that context and current-cycle completion.
 Future card concepts should be assessed in that existing Home composition,
 with type roles retained, rather than as isolated generic task cards. This
 feedback does not select a replacement design or authorize live changes.
+
+### Revised Home-context study
+
+Trevor asked to see revised concepts after the context correction. The new
+preview shows a bounded Home composition using the existing Good evening
+Baskerville italic heading, navy glass and pale-yellow accent; it invents no
+weather, device readings or extra household tasks. Quiet banner preserves the
+notice's position above the greeting. Home row places the notice below it,
+without a surrounding card. Compact + sheet uses a quiet card whose body opens
+the designed Notes detail, with completion on a separate control. Home row is
+Ames's current recommendation for discussion, not Trevor's selected design.
+
+Reused the already-read Butterick/Brown principles linked above: retain
+established type roles, reduce competing emphasis, group related content by
+space and evaluate wrapping in the intended medium. Concrete palette and
+heading rules come from `themes/liquid_glass.yaml`, the Home
+`home_somm_heading` style and the current Notes renderer. The sheet uses a
+regular Baskerville title, centered placement, a neutral close-control focus
+treatment and focus return to the originating action.
+
+All three concepts were inspected at 320 and 390 CSS pixels in the in-app
+browser; the fragment has no horizontal overflow at 320. Local detail opening,
+confirmation, cancel, focus return, reverse Tab wrapping and reminder clearing
+were checked. Baskerville is installed locally and the greeting's computed
+family matches the project stack. These are local previews, not actual iPhone
+or live HA verification. No production assets, rules, helpers or state changed.
