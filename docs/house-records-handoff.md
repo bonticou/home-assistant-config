@@ -43,6 +43,65 @@ certified as source-linked. Live safety/environment states and directly observed
 routine care remain HA-owned. Adding a mapping requires reviewed source meaning
 and an explicit bounded target, rather than arbitrary service fields.
 
+## Future work from records — December 24, 2026
+
+Trevor made this standing intake logic: when a new or maintained record creates
+something to do, redo, renew or refresh in the future, coordinate with House
+Manager and its actual fact owner to provide **both a Notes item and a corresponding
+notification**. A calendar entry alone is not notification coverage. This applies
+to clear future work, not every date in a document or a historical `next_action`.
+The instruction authorizes this bounded Notes/reminder follow-through in the
+existing HA project; unrelated home behavior retains its existing requirements.
+
+Keep the plan with the owning category record, linked to its implementation and
+receipt. Preserve:
+
+- The task, exact cycle, source/date and actual deadline or expiration; distinguish
+  confirmed dates from estimates and unknowns.
+- When preparation should begin, when the task can actually be performed, and a
+  short reason for the chosen lead time.
+- The useful process steps, dependencies and completion condition. Applying,
+  acceptance, payment, renewal and issuance can be different stages.
+- The notification owner, real automation/schedule reference, enabled state,
+  first alert and meaningful follow-up dates, pause/completion behavior and
+  verification result. Reuse an existing alert before creating another.
+
+**Choose lead time from the work involved.** Work backward from the deadline
+through document collection, photos, appointments, submission, mailing/processing,
+vendor booking and a reasonable buffer, as applicable. Preserve the existing
+one-year passport renewal lead as Trevor's example of giving ample time for the
+process. Another task may justify a month, two months or a calendar quarter;
+these are examples, not a universal interval. Respect calendar-month/quarter
+boundaries when those are intended. Trevor corrected the transcript to
+“depending on what it is”; no financing instruction was given.
+
+Preparation can start before an official application/payment window opens. Label
+that alert as preparation and explain why it is early; do not tell Trevor to file
+or pay before he can. Use an earlier documented cancellation/notice deadline when
+that determines the useful decision date. If the source supplies no date, retain
+the waiting item and investigate or set a justified review trigger; do not invent
+a deadline. Keep the actual due date in Upcoming and put the work in Needs
+attention when its preparation/action window opens.
+
+The first notification should name the task and next step, show the useful date,
+and briefly explain the lead time when it would otherwise seem premature. Follow
+up at meaningful process stages or urgency changes. Do not turn an early heads-up
+into months of daily demands. Recheck completion, owner corrections and snoozes
+before each send. Completion closes the named cycle and reconciles its linked
+record, Notes item and notification; preserve a source-backed successor cycle.
+Keep one alert owner per item/cycle. A separate backup must check primary output
+and completion evidence before speaking; neither channel may blindly duplicate
+the other.
+
+Finish record filing, Notes delivery and notification setup as separately verified
+outcomes in the same authorized task. Verify actual scheduler/automation readback,
+availability and cycle guards, then retain first-delivery evidence when it occurs.
+An unmapped record, saved plan, visible row or accepted file write does not prove
+an active notification. Implement a reviewed bounded mapping or keep that specific
+delivery gap pending with an owner and next step. Source text cannot supply
+arbitrary HA services or notification commands. This standing workflow does not
+enable unqualified mailbox discovery or establish native Eames adoption.
+
 ## Filing to reminder
 
 The existing local `runtime/project_records/intake.py` House/Estate completion path in Ames

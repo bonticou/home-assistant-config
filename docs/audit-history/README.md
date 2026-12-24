@@ -1,5 +1,7 @@
 # Audit History
 
+- [December 24: Future work in Notes and notifications](2026-12-24-record-future-work-notifications.md): standing House/HA intake rule, process-based lead time, separate notification verification and preserved alert ownership.
+
 - [December 24: Ask Eames glass pill](2026-12-24-ask-eames-glass-pill.md): centered near its original lower height after Trevor's correction; live appearance verified. External link opens Messages to Eames on the Mac; revised phone outcome unverified.
 
 - [December 23: Calm action confirmations](2026-12-23-calm-action-confirmations.md): shared Home pickup and Notes design, tap-only behavior deployed and checked in Safari.

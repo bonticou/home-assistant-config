@@ -9,6 +9,17 @@ Important notifications must be durable, idempotent, and observable. A restored
 boolean alone is not a reliable guard for "notified today" or "handled this
 cycle" behavior.
 
+## Future work and useful lead time
+
+For record-backed work, follow the [standing future-work contract](house-records-handoff.md#future-work-from-records--december-24-2026).
+Provide both the Notes entry and a verified notification route. Derive the first
+alert from the preparation/process time the task needs, keeping that date separate
+from the actual due/expiration date and any official action-window opening.
+Explain an early alert in plain language and choose meaningful follow-ups.
+Verify existing alert ownership before adding another channel; a visible row or
+saved plan does not prove notification setup. Completion/snooze and current-cycle
+deduplication must agree across Notes, the owning record and the sender.
+
 ## Durable State
 
 Use helpers that encode time or cycle identity:

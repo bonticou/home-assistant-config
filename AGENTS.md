@@ -222,6 +222,17 @@ before changing chart values again.
 
 # Notification Style
 
+Trevor's December 24 standing rule: future work found in a new or maintained
+record belongs in Notes **with a corresponding notification**. Coordinate with
+House Manager and the fact owner; choose preparation and alert dates from the
+actual process, preserving the deadline separately. A month, two months or a
+calendar quarter are examples depending on the task, not fixed defaults. Reuse
+existing alert ownership and reconcile completion across both surfaces. This
+authorizes bounded Notes/reminder follow-through here without a new approval
+for each clear record. Follow the [future-work contract](docs/house-records-handoff.md#future-work-from-records--december-24-2026), including live notification
+readback and pending mapping/delivery gaps. Unrelated HA changes retain their
+existing requirements.
+
 Trevor’s December 23 popup correction: keep every Notes detail sheet brief and human. Lead with the useful date, a short explanation and the relevant action. Keep safety guidance and necessary fees/identifiers visible; put provenance, history and reminder mechanics behind More details. Avoid repeated dates, stock report headings and duplicate Close buttons. Preserve material uncertainty. Apply this across the shared popup renderer, not only the Delaware example; see `docs/notification-detail-surfaces.md`.
 
 Trevor's December 23, 2026 direction: Notes from the desk is a **living record**
