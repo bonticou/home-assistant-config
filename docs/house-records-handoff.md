@@ -183,3 +183,30 @@ Keep source originals, invoice details, private record paths and raw action
 journals outside this repository. UI resources are currently **storage-managed**:
 update the active Resources entry as well as the repo's reference URL. YAML
 resource text alone did not refresh the active card in this deployment.
+
+## Ask Eames entry-point exploration — December 23, 2026
+
+Trevor named the proposed global entry **Ask Eames** and requested ideas/mockups
+for a benign floating chat-style button near the bottom of every page. The
+inline exploration compares **Quiet pill**, **Eames companion** (reusing the
+existing local Eames artwork), and **Bottom dock**. No variant has been selected.
+This is a design exploration; it does not implement a native Eames route or
+change the transport qualifications above. Mock page values are illustrative.
+
+Design reasoning follows the shared
+[visual guide](../../../ames/foundation/VISUAL_STYLE.md), including previously
+consulted Butterick passages on [headings](https://practicaltypography.com/headings.html)
+and [spacing](https://practicaltypography.com/space-above-and-below.html): retain
+serif headings and sans-serif controls, make the entry secondary to household
+content, group the label and icon, and reserve clear space around the floating
+control. The assistant's design judgment is a restrained navy glass surface,
+visible “Ask Eames” label, and stable placement without badges or animation.
+
+The local interactive preview passed the visualization static check and was
+inspected in the in-app browser at 320px and 736px. All six page switches retained
+the dock position. The composer opened in each variant; closing and suggestion
+draft-fill behavior were also checked. The narrowest rendered phone was 278px, with a 54px
+companion target, 24px bottom clearance and more than 37px between content and
+the companion. No horizontal overflow or browser console errors were observed.
+The close control uses neutral focus fill. These are preview measurements, not
+physical-phone or live Home Assistant verification. No HA deployment was made.
