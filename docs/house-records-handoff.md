@@ -312,9 +312,14 @@ deployment are still outstanding. No HA file was changed during this work.
 Trevor selected **Glass pill** and authorized adding it to every primary dashboard
 page with a direct link to his existing Eames iMessage chat. The selected green
 artwork, shared pill and private recipient module are deployed and hash-verified.
-The six-page local browser lifecycle and destination checks pass. The active
-frontend resource is still observed at v17; v18 refresh and live visual checks
-remain pending owner HA sign-in because the saved login was rejected and the
-saved-browser fallback is locked. No actual message was sent. Follow the
+The six-page local browser lifecycle and destination checks pass. Startup now
+uses the shared Notes resource and the existing guarded admin operation to
+refresh its cache version; the prior Soft line v18 plan and owner-desktop sign-in
+dependency are superseded. After Core recovered from its automatic Supervisor
+watchdog restart, the guarded Notes resource update to v71 and independent
+readback passed. Live Safari verified the pill on all six pages, its recipient
+and clear space below the final Cellar content. No owner desktop action is needed.
+There was no agent-initiated restart or actual message send; physical iPhone
+conversation handoff remains untested. See the
 [implementation and verification record](audit-history/2026-12-24-ask-eames-glass-pill.md)
-to finish the existing deployment without repeating approval or changing accounts.
+for deployment, recovery and verification evidence.

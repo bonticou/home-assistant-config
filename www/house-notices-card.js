@@ -1930,3 +1930,11 @@ if (!customElements.get("house-notices-card")) {
 if (!customElements.get("house-notices-card-v2")) {
   customElements.define("house-notices-card-v2", class HouseNoticesCardV2 extends HouseNoticesCard {});
 }
+
+// Lovelace loads this shared resource on every page. Keep the global Eames
+// entry independent of the Notes card and of cached navigation resources.
+if (typeof window.addEventListener === "function") {
+  import("./ask-eames-launcher.js?v=2")
+    .then(module => module.startAskEames())
+    .catch(() => {});
+}

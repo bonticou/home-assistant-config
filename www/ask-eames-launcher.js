@@ -80,4 +80,71 @@ export function mountAskEames(root) {
     root.append(launcher);
   }
   launcher.hidden = Boolean(root.querySelector(".edit-mode, .embedded"));
+  if (!root.querySelector("[data-calm-eames-spacing]")) {
+    const spacing = document.createElement("style");
+    spacing.dataset.calmEamesSpacing = "";
+    spacing.textContent = "#view { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }";
+    root.append(spacing);
+  }
+}
+
+let started = false;
+let mountedRoot;
+let observer;
+let timer;
+let frame;
+const isHouseDashboard = () => /^\/calm-mobile(?:\/|$)/.test(location.pathname);
+
+function findPanel(scope) {
+  if (!scope) return null;
+  const panel = scope.querySelector("ha-panel-lovelace");
+  if (panel) return panel;
+  for (const element of scope.querySelectorAll("*")) {
+    const found = findPanel(element.shadowRoot);
+    if (found) return found;
+  }
+  return null;
+}
+
+function detach() {
+  observer?.disconnect();
+  if (frame) cancelAnimationFrame(frame);
+  frame = undefined;
+  mountedRoot?.querySelectorAll("calm-ask-eames, [data-calm-eames-spacing]")
+    .forEach(element => element.remove());
+  mountedRoot = undefined;
+}
+
+function attach(attempts = 12) {
+  clearTimeout(timer);
+  if (!isHouseDashboard()) { detach(); return; }
+  const panel = findPanel(document.querySelector("home-assistant")?.shadowRoot);
+  const dashboard = panel?.shadowRoot?.querySelector("hui-root");
+  const root = dashboard?.panel?.url_path === "calm-mobile" ? dashboard.shadowRoot : null;
+  if (!root) {
+    detach();
+    if (attempts > 0) timer = setTimeout(() => attach(attempts - 1), 250);
+    return;
+  }
+  if (root === mountedRoot) { mountAskEames(root); return; }
+  detach();
+  mountedRoot = root;
+  mountAskEames(root);
+  observer = new MutationObserver(() => {
+    if (!isHouseDashboard()) { detach(); return; }
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      if (mountedRoot === root && root.isConnected) mountAskEames(root);
+    });
+  });
+  observer.observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:["class"]});
+}
+
+export function startAskEames() {
+  if (started || !target) return;
+  started = true;
+  window.addEventListener("location-changed", () => attach());
+  window.addEventListener("popstate", () => attach());
+  attach();
 }
