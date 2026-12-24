@@ -229,3 +229,19 @@ completion confirmation, cancel and current-pickup clearing worked locally.
 Narrow-width inspection prompted keeping the time/unit together in the drawer
 and reserving space for button icons. The preview follows light/dark appearance;
 visual inspection used dark appearance, not the actual HA phone client.
+
+### Trevor's feedback on these concepts
+
+Trevor said the initial proposals seemed unaware of the current project's style.
+They are not accepted designs; withdraw the initial Refined recommendation as a
+project-fit judgment. The exploration over-weighted the older mint sticky bar
+and did not sufficiently reflect the newer Home and Notes work.
+
+Current implementation context is the navy liquid-glass palette, restrained
+warm pale-yellow accents, Baskerville/Georgia italic section headings with
+regular sans-serif operational text, compact rows and selective disclosure.
+Notes from the desk connects operational reminders with Eames and owning
+records; proposals must preserve that context and current-cycle completion.
+Future card concepts should be assessed in that existing Home composition,
+with type roles retained, rather than as isolated generic task cards. This
+feedback does not select a replacement design or authorize live changes.
