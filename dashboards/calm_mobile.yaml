@@ -55,17 +55,25 @@ views:
                 show_icon: false
                 show_state: false
                 tap_action:
-                  action: call-service
-                  service: script.garbage_recycling_mark_taken_out
-                  service_data:
-                    pickup_date: >-
-                      [[[
-                        return hass.states['sensor.garbage_recycling_home_sticky_bar']?.attributes?.pickup_date
-                          || hass.states['sensor.garbage_recycling_next_pickup']?.state
-                          || '';
-                      ]]]
-                  confirmation:
-                    text: Mark this pickup taken out?
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.javascript
+                    data:
+                      code: |
+                        const toast = (message) => document.querySelector('home-assistant')?.dispatchEvent(
+                          new CustomEvent('hass-notification', { bubbles: true, composed: true, detail: { message } })
+                        );
+                        const pickup = hass.states['sensor.garbage_recycling_home_sticky_bar']?.attributes?.pickup_date
+                          || hass.states['sensor.garbage_recycling_next_pickup']?.state;
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(pickup || '')) return toast('Pickup date unavailable.');
+                        return import('/local/calm-confirmation.js?v=1').then(async ({ confirmCalmAction }) => {
+                          const accepted = await confirmCalmAction({
+                            title: 'Pickup taken out?',
+                            message: 'This clears the reminder for this pickup.',
+                            confirmLabel: 'Mark taken out',
+                          });
+                          if (accepted) await hass.callService('script', 'garbage_recycling_mark_taken_out', { pickup_date: pickup });
+                        }).catch(() => toast('Couldn’t confirm the pickup update.'));
                 styles:
                   card:
                     - min-height: 44px

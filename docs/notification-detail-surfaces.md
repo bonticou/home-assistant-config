@@ -51,6 +51,19 @@ must not inherit basement-humidity snooze instructions. Keyboard Tab/Shift-Tab
 stay inside an open sheet; closing returns focus to the originating row without
 a colored perimeter around the close control.
 
+## Action confirmations
+
+Use the shared [Calm confirmation sheet](../www/calm-confirmation.js) for
+Home pickup completion and Notes actions. Give it a short, specific question,
+one supporting line where needed, Cancel and a named confirmation button.
+Use the existing italic serif title, navy surface and pale gold action.
+Start keyboard focus on Cancel and use quiet focus treatment. Escape and an
+outside tap dismiss the confirmation. Only the explicit action submits it.
+Retain the pickup date or note action the person reviewed. If the note changes
+while the confirmation is open, ask them to review its current action.
+
+See [rollout and verification](audit-history/2026-12-23-calm-action-confirmations.md).
+
 ## Core rule
 
 Do not send reminder, task, or workflow "Details" actions to HA `more-info`

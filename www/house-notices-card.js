@@ -6,13 +6,14 @@ class HouseNoticesCard extends HTMLElement {
     this._hass = null;
     this._expanded = null;
     this._detailItemId = null;
+    this._confirmingAction = false;
     this._page = "home";
     this._calendarOpen = new Set();
     this._detailMoreOpen = new Set();
     this._collapsedSections = new Set(["upcoming"]);
     this._dismissedHistoryIds = new Set();
     this._closeOnEscape = event => {
-      if (event.defaultPrevented || !this._detailItemId) return;
+      if (event.defaultPrevented || !this._detailItemId || this._confirmingAction) return;
       if (event.key === "Tab") {
         const controls = this.sheetControls();
         const index = controls.indexOf(this.shadowRoot.activeElement);
@@ -1744,19 +1745,41 @@ class HouseNoticesCard extends HTMLElement {
   }
 
   async handleAction(itemId, index) {
-    const timelineState = this._hass?.states?.[this.timelineEntity];
-    const items = this.normalizeItems(this.parseJson(timelineState?.attributes?.items_json, []));
-    const item = items.find((candidate) => candidate.id === itemId);
+    if (this._confirmingAction) return;
+    const findItem = () => {
+      const timelineState = this._hass?.states?.[this.timelineEntity];
+      return this.normalizeItems(this.parseJson(timelineState?.attributes?.items_json, []))
+        .find((candidate) => candidate.id === itemId);
+    };
+    const item = findItem();
     const action = item?.actions?.[index];
     if (!item || !action || !action.service) return;
-    if (!window.confirm(`${action.label || "Run action"}?`)) return;
     const [domain, service] = String(action.service).split(".");
     if (!domain || !service) return;
-    await this.recordAction(item, action);
-    await this._hass.callService(domain, service, action.data || {}, action.target || {});
-    this._detailItemId = null;
-    this._expanded = null;
-    this.render();
+    this._confirmingAction = true;
+    try {
+      const { confirmCalmAction } = await import("./calm-confirmation.js?v=1");
+      const label = action.label || "Run action";
+      const accepted = await confirmCalmAction({ title: `${label}?`, message: item.title, confirmLabel: label });
+      if (!accepted) return;
+      if (JSON.stringify(findItem()?.actions?.[index]) !== JSON.stringify(action)) {
+        this.dispatchEvent(new CustomEvent("hass-notification", {
+          bubbles: true, composed: true, detail: { message: "This note changed. Check its current action." },
+        }));
+        return;
+      }
+      await this.recordAction(item, action);
+      await this._hass.callService(domain, service, action.data || {}, action.target || {});
+      this._detailItemId = null;
+      this._expanded = null;
+      this.render();
+    } catch (_error) {
+      this.dispatchEvent(new CustomEvent("hass-notification", {
+        bubbles: true, composed: true, detail: { message: "Couldn’t confirm the action. Check the note and try again." },
+      }));
+    } finally {
+      this._confirmingAction = false;
+    }
   }
 
   async recordAction(item, action) {
